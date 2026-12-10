@@ -29,6 +29,10 @@ export default function () {
   const tx = Object.assign({}, payloads[Math.floor(Math.random() * payloads.length)]);
   tx.ts = Date.now() / 1000;
   tx.tx_id = `k6-${__VU}-${__ITER}`;
+  // Fresh account ids: replaying a small sample at high rate would otherwise turn
+  // every account into a high-velocity outlier. This test measures serving latency.
+  tx.name_orig = `${tx.name_orig}.k6.${__VU}.${__ITER}`;
+  tx.name_dest = `${tx.name_dest}.k6.${__VU}.${__ITER}`;
   const res = http.post(`${BASE_URL}/score`, JSON.stringify(tx), {
     headers: { "Content-Type": "application/json" },
   });

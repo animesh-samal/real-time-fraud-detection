@@ -81,7 +81,7 @@ services:
       <<: *python-env
       MODEL_REFRESH_SECONDS: "15"
       PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
-    tmpfs: ["/tmp/prometheus"]  # multiprocess metrics need an empty directory per start
+    tmpfs: ["/tmp/prometheus:mode=1777"]  # multiprocess metrics need an empty directory per start
     ports: ["8000:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
