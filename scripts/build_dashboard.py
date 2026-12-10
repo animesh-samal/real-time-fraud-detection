@@ -39,7 +39,7 @@ q_fraud = 'sum(rate(fraud_predictions_total{role="champion",decision="fraud"}[5m
 q_dis = "sum(rate(fraud_shadow_disagreements_total[5m])) / sum(rate(fraud_shadow_comparisons_total[5m]))"
 
 panel("stat", "Scored events / s", [(q_rate, "")], 0, 0, 6, 4, "reqps")
-panels[-1]["fieldConfig"]["defaults"]["decimals"] = 0
+panels[-1]["fieldConfig"]["defaults"].update(decimals=0, color={"mode": "fixed", "fixedColor": "blue"})
 panel("stat", "p95 service latency", [(q_p95, "")], 6, 0, 6, 4, "s")
 panels[-1]["fieldConfig"]["defaults"]["thresholds"] = thresholds((None, "green"), (0.05, "yellow"), (0.1, "red"))
 panel("stat", "Flagged as fraud (champion)", [(q_fraud, "")], 12, 0, 6, 4, "percentunit")

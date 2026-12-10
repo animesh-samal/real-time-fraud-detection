@@ -1,0 +1,28 @@
+# Spark in local mode inside one pod: enough for a kind demo. For a real cluster,
+# submit the same job with the Spark operator or spark-submit --master k8s://.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-features
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: spark-features } }
+  template:
+    metadata: { labels: { app: spark-features } }
+    spec:
+      containers:
+        - name: spark
+          image: fraud-spark
+          imagePullPolicy: IfNotPresent
+          envFrom: [{ configMapRef: { name: fraud-config } }]
+          env:
+            - { name: CHECKPOINT_DIR, value: /checkpoints }
+          ports: [{ containerPort: 4040, name: ui }]
+          resources:
+            requests: { cpu: "1", memory: 1500Mi }
+            limits: { memory: 3Gi }
+          volumeMounts: [{ name: checkpoints, mountPath: /checkpoints }]
+      volumes:
+        - name: checkpoints
+          emptyDir: {}

@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bridge
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: bridge } }
+  template:
+    metadata:
+      labels: { app: bridge }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8002"
+    spec:
+      containers:
+        - name: bridge
+          image: fraud-serving
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "fraud.serving.consumer"]
+          envFrom: [{ configMapRef: { name: fraud-config } }]
+          env: [{ name: SCORING_URL, value: http://scoring:8000/score }]
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits: { memory: 512Mi }

@@ -43,8 +43,14 @@ def run(df, bootstrap: str, topic: str, rate: float, loop: bool, wallclock: bool
         for i, rec in enumerate(records):
             rec = {**rec, "tx_id": f"{rec['tx_id']}-{epoch}"}
             if wallclock:
-                # Stamp with send time so online windows line up with real time and
-                # streaming lag stays well under one bucket.
+                # Replaying a month of history in minutes would pile every account's
+                # transactions into the same hour and inflate velocity features. Scope
+                # account ids to one simulated day per replay pass so each account's
+                # history stays about as long as it was in the data, then stamp with
+                # send time so online windows line up with real time.
+                day = int(rec["ts"] // 86400)
+                rec["name_orig"] = f"{rec['name_orig']}.{epoch}.{day}"
+                rec["name_dest"] = f"{rec['name_dest']}.{epoch}.{day}"
                 rec["ts"] = time.time()
             producer.produce(topic, key=rec["name_orig"], value=json.dumps(rec), on_delivery=_on_delivery)
             PRODUCED.inc()
