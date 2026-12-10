@@ -1,0 +1,146 @@
+"""FastAPI scoring service.
+
+The champion decides. The challenger, when loaded, scores the same features after the
+response is sent, so shadow scoring adds no latency to the caller.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import time
+from contextlib import asynccontextmanager
+
+import numpy as np
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi.responses import Response
+from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, generate_latest, multiprocess
+from pydantic import BaseModel, Field
+
+from fraud.features import online_features, to_vector
+from fraud.serving import metrics as m
+from fraud.serving.feature_store import FeatureStore
+from fraud.serving.models import ModelStore
+
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+
+
+class Transaction(BaseModel):
+    tx_id: str
+    ts: float = Field(description="Event time, epoch seconds")
+    type: str
+    amount: float = Field(ge=0)
+    name_orig: str
+    old_balance_orig: float = 0.0
+    new_balance_orig: float = 0.0
+    name_dest: str
+    old_balance_dest: float = 0.0
+    new_balance_dest: float = 0.0
+
+
+class ScoreResponse(BaseModel):
+    tx_id: str
+    score: float
+    is_fraud: bool
+    threshold: float
+    model_version: str
+
+
+def _record(role: str, score: float, threshold: float) -> bool:
+    decision = score >= threshold
+    m.PREDICTIONS.labels(role=role, decision="fraud" if decision else "legit").inc()
+    m.SCORE.labels(role=role).observe(score)
+    return decision
+
+
+async def shadow_score(store: ModelStore, x: np.ndarray, champion_score: float, champion_decision: bool) -> None:
+    challenger = store.get("challenger")
+    if challenger is None:
+        return
+    t0 = time.perf_counter()
+    score = challenger.predict(x)
+    m.INFERENCE_LATENCY.labels(role="challenger").observe(time.perf_counter() - t0)
+    decision = _record("challenger", score, challenger.threshold)
+    m.SHADOW_COMPARISONS.inc()
+    m.SHADOW_SCORE_DELTA.observe(abs(score - champion_score))
+    if decision != champion_decision:
+        m.SHADOW_DISAGREEMENTS.labels(champion_decision="fraud" if champion_decision else "legit").inc()
+
+
+def create_app(feature_store: FeatureStore | None = None, model_store: ModelStore | None = None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        app.state.features = feature_store or FeatureStore.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"))
+        app.state.models = model_store or ModelStore(
+            model_name=os.getenv("MODEL_NAME", "fraud-lgbm"),
+            aliases={
+                "champion": os.getenv("CHAMPION_ALIAS", "champion"),
+                "challenger": os.getenv("CHALLENGER_ALIAS", "challenger"),
+            },
+            model_dir=os.getenv("MODEL_DIR"),
+            refresh_seconds=float(os.getenv("MODEL_REFRESH_SECONDS", "30")),
+        )
+        app.state.models.start()
+        yield
+        app.state.models.stop()
+        await app.state.features.close()
+
+    app = FastAPI(title="Fraud scoring", version="1.0.0", lifespan=lifespan)
+
+    @app.post("/score", response_model=ScoreResponse)
+    async def score(tx: Transaction, request: Request, background: BackgroundTasks) -> ScoreResponse:
+        t0 = time.perf_counter()
+        models: ModelStore = request.app.state.models
+        champion = models.get("champion")
+        if champion is None:
+            m.REQUESTS.labels(status="no_model").inc()
+            raise HTTPException(503, "champion model not loaded")
+        event = tx.model_dump()
+        try:
+            buckets = await request.app.state.features.fetch(event)
+        except Exception as exc:
+            m.REQUESTS.labels(status="feature_error").inc()
+            raise HTTPException(503, f"feature store unavailable: {exc}") from exc
+        t1 = time.perf_counter()
+        m.FEATURE_LATENCY.observe(t1 - t0)
+
+        x = to_vector(online_features(event, buckets), champion.feature_names)
+        s = champion.predict(x)
+        m.INFERENCE_LATENCY.labels(role="champion").observe(time.perf_counter() - t1)
+        decision = _record("champion", s, champion.threshold)
+        background.add_task(shadow_score, models, x, s, decision)
+
+        m.REQUESTS.labels(status="ok").inc()
+        m.LATENCY.observe(time.perf_counter() - t0)
+        return ScoreResponse(
+            tx_id=tx.tx_id, score=s, is_fraud=decision, threshold=champion.threshold, model_version=champion.version
+        )
+
+    @app.get("/healthz")
+    async def healthz() -> dict:
+        return {"status": "ok"}
+
+    @app.get("/readyz")
+    async def readyz(request: Request) -> dict:
+        ready = request.app.state.models.get("champion") is not None and await request.app.state.features.ping()
+        if not ready:
+            raise HTTPException(503, "not ready")
+        return {"status": "ready"}
+
+    @app.get("/models")
+    async def models_info(request: Request) -> dict:
+        return request.app.state.models.info()
+
+    @app.get("/metrics")
+    async def prometheus_metrics() -> Response:
+        if os.getenv("PROMETHEUS_MULTIPROC_DIR"):
+            # Several uvicorn workers: aggregate their metric files.
+            registry = CollectorRegistry()
+            multiprocess.MultiProcessCollector(registry)
+            return Response(generate_latest(registry), media_type=CONTENT_TYPE_LATEST)
+        return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+    return app
+
+
+app = create_app()
