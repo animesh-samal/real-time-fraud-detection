@@ -223,3 +223,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project
+data/
+artifacts/
+mlruns/
+mlflow.db
+loadtest/payloads.json
+loadtest/results/
