@@ -1,0 +1,34 @@
+"""Writes bucket aggregates to Redis. Kept free of Spark imports so it is unit-testable."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+
+from fraud.features import GRANULARITIES, WINDOWS, redis_key
+
+# Keep each bucket a little longer than the widest window that reads it.
+FIELD_TTL = {w.granularity: w.seconds + 2 * w.bucket_seconds for w in WINDOWS}
+
+
+def write_buckets(client, rows: Iterable[tuple], granularity: str, batch_size: int = 1000) -> int:
+    """Upsert ``(role, account, bucket, cnt, total)`` rows as hash fields ``bucket -> "cnt:total"``.
+
+    Streaming aggregation runs in update mode, so each row carries the bucket's full
+    current value and an overwrite is idempotent on replay. Fields expire individually
+    (Redis 7.4+ HEXPIRE) so hot accounts do not accumulate stale buckets.
+    """
+    assert granularity in GRANULARITIES
+    ttl = FIELD_TTL[granularity]
+    pipe = client.pipeline(transaction=False)
+    n = 0
+    for role, account, bucket, cnt, total in rows:
+        key = redis_key(role, account, granularity)
+        field = str(int(bucket))
+        pipe.hset(key, field, f"{int(cnt)}:{float(total):.2f}")
+        pipe.hexpire(key, ttl, field)
+        pipe.expire(key, ttl)
+        n += 1
+        if n % batch_size == 0:
+            pipe.execute()
+    pipe.execute()
+    return n

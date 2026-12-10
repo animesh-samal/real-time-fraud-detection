@@ -1,0 +1,148 @@
+name: fraud
+
+x-python: &python
+  restart: unless-stopped
+  environment: &python-env
+    KAFKA_BOOTSTRAP: redpanda:9092
+    REDIS_URL: redis://redis:6379/0
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    MODEL_NAME: fraud-lgbm
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v25.2.4
+    command: >-
+      redpanda start --mode dev-container --smp 1 --memory 1G
+      --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+    ports: ["19092:19092"]
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 5s
+      retries: 30
+
+  topics:
+    image: redpandadata/redpanda:v25.2.4
+    entrypoint: ["sh", "-c"]
+    command: ["rpk topic create transactions scores -p 6 -X brokers=redpanda:9092 || true"]
+    depends_on: { redpanda: { condition: service_healthy } }
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "1gb", "--maxmemory-policy", "volatile-ttl"]
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  mlflow:
+    build: { context: ., dockerfile: docker/mlflow.Dockerfile }
+    image: fraud-mlflow:dev
+    ports: ["5000:5000"]
+    volumes: ["mlflow-data:/mlflow"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      retries: 30
+
+  trainer:
+    build: { context: ., dockerfile: docker/python.Dockerfile, args: { EXTRAS: training } }
+    image: fraud-training:dev
+    environment: *python-env
+    command:
+      - sh
+      - -c
+      - |
+        python -m fraud.training.train --rows $${TRAIN_ROWS:-1000000} --profile baseline --register --alias champion --if-missing --out /tmp/artifacts &&
+        python -m fraud.training.train --rows $${TRAIN_ROWS:-1000000} --profile deep --register --alias challenger --if-missing --out /tmp/artifacts
+    depends_on: { mlflow: { condition: service_healthy } }
+
+  spark-features:
+    build: { context: ., dockerfile: docker/spark.Dockerfile }
+    image: fraud-spark:dev
+    restart: unless-stopped
+    environment:
+      KAFKA_BOOTSTRAP: redpanda:9092
+      REDIS_URL: redis://redis:6379/0
+      CHECKPOINT_DIR: /checkpoints
+    volumes: ["spark-checkpoints:/checkpoints"]
+    ports: ["4040:4040"]
+    depends_on:
+      topics: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  scoring:
+    <<: *python
+    build: { context: ., dockerfile: docker/python.Dockerfile, args: { EXTRAS: serving } }
+    image: fraud-serving:dev
+    command: ["uvicorn", "fraud.serving.app:app", "--host", "0.0.0.0", "--port", "8000",
+              "--workers", "2", "--no-access-log"]
+    environment:
+      <<: *python-env
+      MODEL_REFRESH_SECONDS: "15"
+      PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
+    tmpfs: ["/tmp/prometheus:mode=1777"]  # multiprocess metrics need an empty directory per start
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
+      interval: 5s
+      retries: 60
+    depends_on:
+      redis: { condition: service_healthy }
+      trainer: { condition: service_completed_successfully }
+
+  bridge:
+    <<: *python
+    image: fraud-serving:dev
+    command: ["python", "-m", "fraud.serving.consumer"]
+    environment:
+      <<: *python-env
+      SCORING_URL: http://scoring:8000/score
+    depends_on:
+      scoring: { condition: service_healthy }
+      topics: { condition: service_completed_successfully }
+
+  producer:
+    <<: *python
+    build: { context: ., dockerfile: docker/python.Dockerfile, args: { EXTRAS: producer } }
+    image: fraud-producer:dev
+    command: ["python", "-m", "fraud.producer"]
+    environment:
+      <<: *python-env
+      RATE: ${PRODUCER_RATE:-200}
+      ROWS: "200000"
+      LOOP: "true"
+    depends_on:
+      bridge: { condition: service_started }
+      spark-features: { condition: service_started }
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes: ["./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/fraud.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+  k6:
+    image: grafana/k6:1.2.0
+    profiles: ["loadtest"]
+    volumes: ["./loadtest:/scripts"]
+    environment:
+      BASE_URL: http://scoring:8000
+      RATE: ${K6_RATE:-500}
+      DURATION: ${K6_DURATION:-2m}
+    command: ["run", "--summary-export=/scripts/results/summary.json", "/scripts/score.js"]
+
+volumes:
+  mlflow-data:
+  spark-checkpoints:

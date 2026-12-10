@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      register_model:
+        description: Train and register a challenger model
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  MLFLOW_DISABLE_TELEMETRY: "true"
+  DO_NOT_TRACK: "true"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -e ".[serving,training,producer,dev]"
+      - run: ruff check src tests
+      - run: pytest -q
+      - name: Validate deployment manifests
+        run: |
+          kubectl kustomize k8s > /dev/null
+          docker compose config -q
+
+  images:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: fraud-serving, dockerfile: docker/python.Dockerfile, extras: serving }
+          - { name: fraud-training, dockerfile: docker/python.Dockerfile, extras: training }
+          - { name: fraud-producer, dockerfile: docker/python.Dockerfile, extras: producer }
+          - { name: fraud-spark, dockerfile: docker/spark.Dockerfile, extras: "" }
+          - { name: fraud-mlflow, dockerfile: docker/mlflow.Dockerfile, extras: "" }
+    env:
+      PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - if: env.PUSH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          build-args: ${{ matrix.extras && format('EXTRAS={0}', matrix.extras) || '' }}
+          push: ${{ env.PUSH == 'true' }}
+          tags: |
+            ghcr.io/${{ github.repository }}/${{ matrix.name }}:${{ github.sha }}
+            ghcr.io/${{ github.repository }}/${{ matrix.name }}:latest
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  register-model:
+    needs: test
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.register_model)
+    runs-on: ubuntu-latest
+    env:
+      # Point at a shared tracking server by setting this secret; otherwise a local
+      # SQLite registry is used and uploaded as a build artifact.
+      MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI || 'sqlite:///mlflow.db' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -e ".[training]"
+      - name: Train, evaluate and register challenger
+        run: >
+          python -m fraud.training.train --rows 500000 --profile deep
+          --register --alias challenger --min-precision 0.3 --out artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-${{ github.sha }}
+          path: |
+            artifacts/
+            mlflow.db
+            mlartifacts/
+          if-no-files-found: ignore

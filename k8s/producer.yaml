@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: producer
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: producer } }
+  template:
+    metadata:
+      labels: { app: producer }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8001"
+    spec:
+      containers:
+        - name: producer
+          image: fraud-producer
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "fraud.producer"]
+          envFrom: [{ configMapRef: { name: fraud-config } }]
+          env:
+            - { name: RATE, value: "200" }
+            - { name: ROWS, value: "200000" }
+            - { name: LOOP, value: "true" }
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 1Gi }

@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fraud
+resources:
+  - namespace.yaml
+  - redpanda.yaml
+  - redis.yaml
+  - mlflow.yaml
+  - trainer-job.yaml
+  - spark-features.yaml
+  - scoring.yaml
+  - bridge.yaml
+  - producer.yaml
+  - prometheus.yaml
+  - grafana.yaml
+configMapGenerator:
+  - name: fraud-config
+    literals:
+      - KAFKA_BOOTSTRAP=redpanda:9092
+      - REDIS_URL=redis://redis:6379/0
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - MODEL_NAME=fraud-lgbm
+      - MLFLOW_DISABLE_TELEMETRY=true
+generatorOptions:
+  disableNameSuffixHash: true
+# CI overrides these with registry images; kind uses locally loaded :dev tags.
+images:
+  - { name: fraud-serving, newTag: dev }
+  - { name: fraud-training, newTag: dev }
+  - { name: fraud-producer, newTag: dev }
+  - { name: fraud-spark, newTag: dev }
+  - { name: fraud-mlflow, newTag: dev }
