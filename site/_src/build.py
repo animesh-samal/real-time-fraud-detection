@@ -1,4 +1,4 @@
-"""Build the Vantix site: wraps each page body in _src/pages with the shared layout.
+"""Build the Cardinel site: wraps each page body in _src/pages with the shared layout.
 
 Usage: python site/_src/build.py
 Front matter: the first lines of each page, `key: value`, end at a line `---`.
@@ -31,15 +31,15 @@ HEAD = """<!DOCTYPE html>
 <meta name="description" content="{desc}">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 {fonts}
-<link rel="stylesheet" href="assets/vantix.css">
+<link rel="stylesheet" href="assets/cardinel.css">
 <script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>
 </head>
 <body>
 """
 
 FOOT = """<footer class="foot"><div class="wrap">
-<a class="logo" href="index.html" style="color:#fff"><img src="assets/logo-mark.svg" alt="">Vantix</a>
-<small>Vantix is a real-time fraud decisioning platform. Performance figures on this site were measured on the Vantix reference stack with synthetic PaySim-style data on a single 4 vCPU host. Results on production data will differ and are established during a pilot.</small>
+<a class="logo" href="index.html" style="color:#fff"><img src="assets/logo-mark.svg" alt="">Cardinel</a>
+<small>Cardinel is a real-time fraud decisioning platform. Performance figures on this site were measured on the Cardinel reference stack with synthetic PaySim-style data on a single 4 vCPU host. Results on production data will differ and are established during a pilot.</small>
 </div></footer>
 """
 
@@ -49,7 +49,7 @@ def header(current: str) -> str:
         f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV
     )
     return (f'<header class="top"><div class="wrap"><a class="logo" href="index.html">'
-            f'<img src="assets/logo-mark.svg" alt="">Vantix</a><nav class="nav" aria-label="Site">{links}</nav></div></header>\n')
+            f'<img src="assets/logo-mark.svg" alt="">Cardinel</a><nav class="nav" aria-label="Site">{links}</nav></div></header>\n')
 
 
 def build() -> None:

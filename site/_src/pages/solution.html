@@ -1,9 +1,9 @@
-title: Vantix solution brief
-desc: Technical solution brief for Vantix, written for architects and engineering buyers. It covers the streaming architecture, the 21 model features, point-in-time correctness, the scoring API contract, shadow deployment, model lifecycle, Kubernetes deployment, observability and measured performance.
+title: Cardinel solution brief
+desc: Technical solution brief for Cardinel, written for architects and engineering buyers. It covers the streaming architecture, the 21 model features, point-in-time correctness, the scoring API contract, shadow deployment, model lifecycle, Kubernetes deployment, observability and measured performance.
 ---
 <section class="hero" style="padding-bottom:32px"><div class="wrap" style="display:block">
 <div class="kicker">Solution brief for technical buyers</div>
-<h1>Vantix separates feature computation from scoring, so each scales on its own.</h1>
+<h1>Cardinel separates feature computation from scoring, so each scales on its own.</h1>
 <p class="lead">Streaming jobs keep behavioural features fresh in an in-memory store. A stateless scoring API reads them in one round trip and decides with an in-memory model. Everything runs as containers on Kubernetes, in your environment.</p>
 </div></section>
 <div class="wrap"><nav class="subnav" aria-label="Sections"><a href="#architecture">Architecture</a><a href="#features">Features</a><a href="#pit">Point-in-time</a><a href="#api">API</a><a href="#shadow">Shadow deployment</a><a href="#lifecycle">Model lifecycle</a><a href="#deploy">Deployment</a><a href="#observe">Observability</a><a href="#performance">Performance</a></nav></div>
@@ -11,7 +11,7 @@ desc: Technical solution brief for Vantix, written for architects and engineerin
 <section id="architecture"><div class="wrap">
 <h2>Architecture</h2>
 <p class="lead">Two paths meet at the feature store: a streaming path that writes behaviour, and a request path that reads it. The model registry feeds the request path without a redeploy.</p>
-<svg viewBox="0 0 1000 390" role="img" aria-label="Vantix architecture: producers write to the event log; a streaming job writes aggregates to the feature store; the scoring API reads features in one round trip, runs champion and challenger models loaded from the registry, returns the decision and exports metrics to Prometheus and Grafana" style="margin-top:24px;width:100%">
+<svg viewBox="0 0 1000 390" role="img" aria-label="Cardinel architecture: producers write to the event log; a streaming job writes aggregates to the feature store; the scoring API reads features in one round trip, runs champion and challenger models loaded from the registry, returns the decision and exports metrics to Prometheus and Grafana" style="margin-top:24px;width:100%">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6F84FF"/></marker></defs>
 <g fill="none" stroke="#6F84FF" stroke-width="2.5" marker-end="url(#a)">
 <path d="M150 90H220"/><path d="M402 90H472"/><path d="M654 90H724"/>
@@ -21,7 +21,7 @@ desc: Technical solution brief for Vantix, written for architects and engineerin
 <g font-family="Inter,Segoe UI,sans-serif" font-size="15" text-anchor="middle">
 <g fill="#0B1033"><rect x="10" y="52" width="140" height="76" rx="12"/><rect x="222" y="52" width="180" height="76" rx="12"/><rect x="474" y="52" width="180" height="76" rx="12"/><rect x="726" y="52" width="180" height="76" rx="12"/><rect x="726" y="200" width="180" height="90" rx="12"/><rect x="726" y="320" width="180" height="56" rx="12"/></g>
 <rect x="474" y="200" width="180" height="90" rx="12" fill="#1F3BFF"/>
-<rect x="474" y="320" width="180" height="56" rx="12" fill="#FF5A36"/>
+<rect x="474" y="320" width="180" height="56" rx="12" fill="#E5243B"/>
 <g fill="#fff" font-weight="700">
 <text x="80" y="86">Producers</text><text x="312" y="86">Event log</text><text x="564" y="86">Streaming job</text><text x="816" y="86">Feature store</text>
 <text x="564" y="236">Scoring API</text><text x="816" y="236">Model registry</text><text x="564" y="353">Decision</text><text x="816" y="346">Metrics</text>
@@ -57,7 +57,7 @@ desc: Technical solution brief for Vantix, written for architects and engineerin
 
 <section id="pit"><div class="wrap g2">
 <div><h2>Point-in-time correctness</h2>
-<p class="lead">Label leakage is the most common reason a fraud model looks excellent offline and disappoints live. Vantix prevents it by construction.</p></div>
+<p class="lead">Label leakage is the most common reason a fraud model looks excellent offline and disappoints live. Cardinel prevents it by construction.</p></div>
 <div>
 <div class="steps" style="grid-template-columns:minmax(0,1fr)">
 <div class="step"><h4>Only closed buckets count</h4><p>A transaction sees aggregates from buckets that closed before it. The event itself and the still-open bucket are excluded, so training never sees the future and live scoring tolerates up to one bucket of streaming lag.</p></div>
@@ -85,7 +85,7 @@ desc: Technical solution brief for Vantix, written for architects and engineerin
 200 OK
 { "tx_id": "t1", "score": 0.97, "is_fraud": true,
   "threshold": 0.41, "model_version": "7" }</pre>
-<p class="note">Example values. Account identifiers can be pseudonymised before they reach Vantix; no card number is required.</p>
+<p class="note">Example values. Account identifiers can be pseudonymised before they reach Cardinel; no card number is required.</p>
 </div>
 </div></section>
 
@@ -112,7 +112,7 @@ desc: Technical solution brief for Vantix, written for architects and engineerin
 </div></section>
 
 <section id="deploy"><div class="wrap g2">
-<div><h2>Deployment</h2><p class="lead">Vantix deploys into your Kubernetes cluster or runs on a single host with Docker Compose for evaluation. Transaction data stays in your environment.</p></div>
+<div><h2>Deployment</h2><p class="lead">Cardinel deploys into your Kubernetes cluster or runs on a single host with Docker Compose for evaluation. Transaction data stays in your environment.</p></div>
 <table class="stack"><thead><tr><th>Area</th><th>What ships</th></tr></thead><tbody>
 <tr><td>Packaging</td><td>Five container images (serving, training, producer, streaming, registry), all running as non-root users</td></tr>
 <tr><td>Orchestration</td><td>Kustomize manifests for every component; tested locally with kind</td></tr>

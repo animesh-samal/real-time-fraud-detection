@@ -1,5 +1,5 @@
-title: Vantix pitch deck
-desc: Pitch deck for Vantix, the real-time fraud decisioning platform, presented as web slides. Eleven 16:9 slides cover the problem, the product, how it works, leakage-proof training, shadow deployment, measured results, operations, security and the proposed pilot. Use arrow keys or the buttons to move between slides.
+title: Cardinel pitch deck
+desc: Pitch deck for Cardinel, the real-time fraud decisioning platform, presented as web slides. Eleven 16:9 slides cover the problem, the product, how it works, leakage-proof training, shadow deployment, measured results, operations, security and the proposed pilot. Use arrow keys or the buttons to move between slides.
 bare: 1
 ---
 <style>
@@ -20,7 +20,7 @@ body{background:#05081A;overflow:hidden}
 .f .flow{display:flex;gap:1cqw;align-items:stretch;margin:auto 0 3cqw}
 .f .flow div{flex:1;background:#F3F5FF;border-radius:1.2cqw;padding:1.6cqw;border-top:.4cqw solid #1F3BFF}
 .f .flow b{display:block;font-size:1.7cqw;margin-bottom:.5cqw}.f .flow span{font-size:1.35cqw;color:#4A5275;line-height:1.35;display:block}
-.f .acc{color:#FF5A36}
+.f .acc{color:#E5243B}
 .ctl{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:12px;color:#A5ACD3;font:14px var(--body)}
 .ctl button,.ctl a{min-width:44px;min-height:40px;border-radius:10px;border:1px solid #232B5C;background:#10163A;color:#ECEFFF;font:600 15px var(--body);padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .ctl a{position:absolute;left:12px}
@@ -29,12 +29,12 @@ body{background:#05081A;overflow:hidden}
 <main class="deck" id="deck">
 
 <section class="slide" id="s-title"><div class="f dark">
-<img src="assets/logo-reverse.svg" alt="Vantix" style="height:4.4cqw;align-self:flex-start">
+<img src="assets/logo-reverse.svg" alt="Cardinel" style="height:4.4cqw;align-self:flex-start">
 <div style="margin:auto 0 3cqw">
 <h1 style="font-size:5.2cqw">Fraud decisions in tens of milliseconds, with models you can change safely.</h1>
 <p class="m" style="font-size:2cqw">Real-time fraud decisioning for card and payment transactions</p>
 </div>
-<div class="sf"><span>Vantix</span><span>Pitch deck</span></div>
+<div class="sf"><span>Cardinel</span><span>Pitch deck</span></div>
 </div></section>
 
 <section class="slide" id="s-problem"><div class="f">
@@ -45,18 +45,18 @@ body{background:#05081A;overflow:hidden}
 <div class="box"><h3>Offline optimism</h3><p class="m">Models trained on features that leak future information look excellent in testing and underperform live.</p></div>
 <div class="box"><h3>Risky releases</h3><p class="m">With no safe way to test a model on live traffic, teams update rarely and fall behind new fraud patterns.</p></div>
 </div>
-<div class="sf"><span>Vantix</span><span>2</span></div>
+<div class="sf"><span>Cardinel</span><span>2</span></div>
 </div></section>
 
 <section class="slide" id="s-product"><div class="f blue">
-<div class="k">Vantix</div>
-<h2>Vantix scores every transaction as it happens, on behaviour from the last hour and day, and proves each new model on live traffic before it decides anything.</h2>
+<div class="k">Cardinel</div>
+<h2>Cardinel scores every transaction as it happens, on behaviour from the last hour and day, and proves each new model on live traffic before it decides anything.</h2>
 <div class="cols">
 <div class="box"><h3>Real-time scoring</h3><p>Score, decision, threshold and model version in one API response.</p></div>
 <div class="box"><h3>Leakage-proof features</h3><p>One feature definition for training and serving, with point-in-time rules.</p></div>
 <div class="box"><h3>Shadow releases</h3><p>Challenger models run silently beside the champion; promotion is one step.</p></div>
 </div>
-<div class="sf"><span>Vantix</span><span>3</span></div>
+<div class="sf"><span>Cardinel</span><span>3</span></div>
 </div></section>
 
 <section class="slide" id="s-how"><div class="f">
@@ -69,7 +69,7 @@ body{background:#05081A;overflow:hidden}
 <div><b>Score</b><span>FastAPI reads 21 features in one round trip; LightGBM decides in memory</span></div>
 <div><b>Observe</b><span>Prometheus and Grafana track latency, fraud rate and model agreement</span></div>
 </div>
-<div class="sf"><span>Vantix</span><span>4</span></div>
+<div class="sf"><span>Cardinel</span><span>4</span></div>
 </div></section>
 
 <section class="slide" id="s-pit"><div class="f">
@@ -80,7 +80,7 @@ body{background:#05081A;overflow:hidden}
 <div class="box"><h3>Tested on the future</h3><p class="m">Models are validated and tested on periods after their training data, the way they are used.</p></div>
 <div class="box"><h3>One definition, tested</h3><p class="m">Training and serving share one feature definition, and a test checks both return identical values.</p></div>
 </div>
-<div class="sf"><span>Vantix</span><span>5</span></div>
+<div class="sf"><span>Cardinel</span><span>5</span></div>
 </div></section>
 
 <section class="slide" id="s-shadow"><div class="f dark">
@@ -92,7 +92,7 @@ body{background:#05081A;overflow:hidden}
 <div class="box"><h3>Promote</h3><p class="m">One command moves the champion alias; pods swap with zero downtime.</p></div>
 <div class="box"><h3>Roll back</h3><p class="m">The previous champion stays registered for instant reinstatement.</p></div>
 </div>
-<div class="sf"><span>Vantix</span><span>6</span></div>
+<div class="sf"><span>Cardinel</span><span>6</span></div>
 </div></section>
 
 <section class="slide" id="s-results"><div class="f">
@@ -105,7 +105,7 @@ body{background:#05081A;overflow:hidden}
 <div><div class="num">1:668</div><p class="m">fraud to genuine in 1 million transactions</p></div>
 </div>
 <p class="m" style="font-size:1.25cqw;margin-top:2.4cqw">Reference stack with synthetic PaySim-style data, full stack on one 4 vCPU host, k6 for 60 s. At 800 events/s the same host reached p95 186 ms; production adds scoring replicas.</p>
-<div class="sf"><span>Vantix</span><span>7</span></div>
+<div class="sf"><span>Cardinel</span><span>7</span></div>
 </div></section>
 
 <section class="slide" id="s-ops"><div class="f">
@@ -116,23 +116,23 @@ body{background:#05081A;overflow:hidden}
 <div class="box"><h3>Gated delivery</h3><p class="m">CI runs tests, validates manifests, builds images and blocks models below a precision floor.</p></div>
 <div class="box"><h3>Observable</h3><p class="m">Throughput, per-stage latency, fraud rate and shadow metrics on a ready-made dashboard.</p></div>
 </div>
-<div class="sf"><span>Vantix</span><span>8</span></div>
+<div class="sf"><span>Cardinel</span><span>8</span></div>
 </div></section>
 
 <section class="slide" id="s-security"><div class="f dark">
 <div class="k">Security and data</div>
-<h2>Vantix runs in your environment and keeps only what scoring needs.</h2>
+<h2>Cardinel runs in your environment and keeps only what scoring needs.</h2>
 <div class="cols">
 <div class="box"><h3>Self-hosted</h3><p class="m">Deploys into your cluster; no external calls at runtime.</p></div>
 <div class="box"><h3>Minimal data</h3><p class="m">No card numbers or personal data; identifiers can be pseudonymised; aggregates expire after 24 hours.</p></div>
 <div class="box"><h3>Auditable</h3><p class="m">Each decision carries its model version; each model links to its training run.</p></div>
 </div>
-<div class="sf"><span>Vantix</span><span>9</span></div>
+<div class="sf"><span>Cardinel</span><span>9</span></div>
 </div></section>
 
 <section class="slide" id="s-pilot"><div class="f">
 <div class="k">Proposed pilot</div>
-<h2>Prove Vantix on your data before it changes a single decision.</h2>
+<h2>Prove Cardinel on your data before it changes a single decision.</h2>
 <div class="flow">
 <div><b>1. Connect</b><span>Deploy in your environment and replay historical transactions</span></div>
 <div><b>2. Train</b><span>Point-in-time features and models trained on your data</span></div>
@@ -140,7 +140,7 @@ body{background:#05081A;overflow:hidden}
 <div><b>4. Decide</b><span>Review measured precision, recall, latency and value; agree go-live</span></div>
 </div>
 <p class="m" style="margin-top:2.4cqw">Success criteria are agreed up front: target recall, alert volume and p95 latency.</p>
-<div class="sf"><span>Vantix</span><span>10</span></div>
+<div class="sf"><span>Cardinel</span><span>10</span></div>
 </div></section>
 
 <section class="slide" id="s-next"><div class="f blue">
@@ -151,11 +151,11 @@ body{background:#05081A;overflow:hidden}
 <div class="box"><h3>Architects</h3><p>Solution brief and API contract</p></div>
 <div class="box"><h3>Risk and compliance</h3><p>Security overview and FAQ</p></div>
 </div>
-<div class="sf"><span>Vantix</span><span>11</span></div>
+<div class="sf"><span>Cardinel</span><span>11</span></div>
 </div></section>
 
 </main>
-<nav class="ctl" aria-label="Slides"><a href="index.html">Vantix site</a><button id="prev" aria-label="Previous slide">&larr;</button><span id="pos">1 / 11</span><button id="next" aria-label="Next slide">&rarr;</button></nav>
+<nav class="ctl" aria-label="Slides"><a href="index.html">Cardinel site</a><button id="prev" aria-label="Previous slide">&larr;</button><span id="pos">1 / 11</span><button id="next" aria-label="Next slide">&rarr;</button></nav>
 <script>
 {
 const d=document.getElementById('deck'),S=[...d.children],pos=document.getElementById('pos');

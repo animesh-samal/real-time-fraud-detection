@@ -1,4 +1,4 @@
-# Vantix
+# Cardinel
 
 Real-time fraud decisioning platform.
 
@@ -6,7 +6,7 @@ Event-driven fraud scoring for card transactions. Transactions stream through Ka
 
 Product, sales and brand materials (overview, solution brief, value case, security overview, FAQ, pitch deck, one-pager and brand guidelines) are a static website in [`site/`](site/README.md); open `site/index.html`.
 
-New to the stack? The [Vantix Field Guide](docs/README.md) is an interactive textbook that teaches every technology in this repository through its own code. Open `docs/index.html` or read the [PDF](docs/fraud-platform-field-guide.pdf).
+New to the stack? The [Cardinel Field Guide](docs/README.md) is an interactive textbook that teaches every technology in this repository through its own code. Open `docs/index.html` or read the [PDF](docs/fraud-platform-field-guide.pdf).
 
 ## Architecture
 

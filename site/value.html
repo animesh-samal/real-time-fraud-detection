@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vantix value case</title>
-<meta name="claude:search" content="Value case and ROI estimator for Vantix. Business leaders enter their own transaction volume, fraud rate, loss per fraud case and review cost, and see estimated fraud caught, alert volume, analyst cost and net losses prevented, using the precision and recall measured on the Vantix reference stack.">
-<meta name="description" content="Value case and ROI estimator for Vantix. Business leaders enter their own transaction volume, fraud rate, loss per fraud case and review cost, and see estimated fraud caught, alert volume, analyst cost and net losses prevented, using the precision and recall measured on the Vantix reference stack.">
+<title>Cardinel value case</title>
+<meta name="claude:search" content="Value case and ROI estimator for Cardinel. Business leaders enter their own transaction volume, fraud rate, loss per fraud case and review cost, and see estimated fraud caught, alert volume, analyst cost and net losses prevented, using the precision and recall measured on the Cardinel reference stack.">
+<meta name="description" content="Value case and ROI estimator for Cardinel. Business leaders enter their own transaction volume, fraud rate, loss per fraud case and review cost, and see estimated fraud caught, alert volume, analyst cost and net losses prevented, using the precision and recall measured on the Cardinel reference stack.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="assets/vantix.css">
+<link rel="stylesheet" href="assets/cardinel.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="index.html"><img src="assets/logo-mark.svg" alt="">Vantix</a><nav class="nav" aria-label="Site"><a href="index.html">Overview</a><a href="solution.html">Solution brief</a><a href="value.html" aria-current="page">Value case</a><a href="security.html">Security</a><a href="faq.html">FAQ</a><a href="deck.html">Pitch deck</a><a href="one-pager.html">One-pager</a><a href="brand.html">Brand</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><img src="assets/logo-mark.svg" alt="">Cardinel</a><nav class="nav" aria-label="Site"><a href="index.html">Overview</a><a href="solution.html">Solution brief</a><a href="value.html" aria-current="page">Value case</a><a href="security.html">Security</a><a href="faq.html">FAQ</a><a href="deck.html">Pitch deck</a><a href="one-pager.html">One-pager</a><a href="brand.html">Brand</a></nav></div></header>
 <main>
 <section class="hero" style="padding-bottom:24px"><div class="wrap" style="display:block">
 <div class="kicker">Value case</div>
-<h1>The value of Vantix is fraud stopped minus the cost of reviewing alerts.</h1>
-<p class="lead">Enter your own figures. The estimator applies the detection quality measured on the Vantix reference stack, which you can change to match what a pilot measures on your data.</p>
+<h1>The value of Cardinel is fraud stopped minus the cost of reviewing alerts.</h1>
+<p class="lead">Enter your own figures. The estimator applies the detection quality measured on the Cardinel reference stack, which you can change to match what a pilot measures on your data.</p>
 </div></section>
 
 <section style="padding-top:24px"><div class="wrap g2">
@@ -71,13 +71,13 @@
 <script>
 {
 const F=[
- {id:'tx',l:'Transactions per month',v:20000000,h:'All transactions Vantix would score'},
+ {id:'tx',l:'Transactions per month',v:20000000,h:'All transactions Cardinel would score'},
  {id:'rate',l:'Fraud rate (%)',v:0.15,h:'Share of transactions that are fraudulent'},
  {id:'loss',l:'Average loss per fraud case',v:450,h:'In your currency'},
  {id:'cost',l:'Cost to review one alert',v:4,h:'Analyst time and tooling, same currency'},
  {id:'recall',l:'Recall (%)',v:80,h:'Share of fraud caught; measured 80%'},
  {id:'prec',l:'Precision',v:0.77,h:'Share of alerts that are fraud; measured 0.77'}];
-const K='vantix-value';
+const K='cardinel-value';
 let saved={};try{saved=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 const box=document.getElementById('fields');
 box.innerHTML=F.map(f=>`<label for="${f.id}">${f.l}<input id="${f.id}" type="number" inputmode="decimal" min="0" step="any"><small>${f.h}</small></label>`).join('');
@@ -105,8 +105,8 @@ run();
 </script>
 </main>
 <footer class="foot"><div class="wrap">
-<a class="logo" href="index.html" style="color:#fff"><img src="assets/logo-mark.svg" alt="">Vantix</a>
-<small>Vantix is a real-time fraud decisioning platform. Performance figures on this site were measured on the Vantix reference stack with synthetic PaySim-style data on a single 4 vCPU host. Results on production data will differ and are established during a pilot.</small>
+<a class="logo" href="index.html" style="color:#fff"><img src="assets/logo-mark.svg" alt="">Cardinel</a>
+<small>Cardinel is a real-time fraud decisioning platform. Performance figures on this site were measured on the Cardinel reference stack with synthetic PaySim-style data on a single 4 vCPU host. Results on production data will differ and are established during a pilot.</small>
 </div></footer>
 </body>
 </html>

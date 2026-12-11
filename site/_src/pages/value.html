@@ -1,10 +1,10 @@
-title: Vantix value case
-desc: Value case and ROI estimator for Vantix. Business leaders enter their own transaction volume, fraud rate, loss per fraud case and review cost, and see estimated fraud caught, alert volume, analyst cost and net losses prevented, using the precision and recall measured on the Vantix reference stack.
+title: Cardinel value case
+desc: Value case and ROI estimator for Cardinel. Business leaders enter their own transaction volume, fraud rate, loss per fraud case and review cost, and see estimated fraud caught, alert volume, analyst cost and net losses prevented, using the precision and recall measured on the Cardinel reference stack.
 ---
 <section class="hero" style="padding-bottom:24px"><div class="wrap" style="display:block">
 <div class="kicker">Value case</div>
-<h1>The value of Vantix is fraud stopped minus the cost of reviewing alerts.</h1>
-<p class="lead">Enter your own figures. The estimator applies the detection quality measured on the Vantix reference stack, which you can change to match what a pilot measures on your data.</p>
+<h1>The value of Cardinel is fraud stopped minus the cost of reviewing alerts.</h1>
+<p class="lead">Enter your own figures. The estimator applies the detection quality measured on the Cardinel reference stack, which you can change to match what a pilot measures on your data.</p>
 </div></section>
 
 <section style="padding-top:24px"><div class="wrap g2">
@@ -58,13 +58,13 @@ desc: Value case and ROI estimator for Vantix. Business leaders enter their own 
 <script>
 {
 const F=[
- {id:'tx',l:'Transactions per month',v:20000000,h:'All transactions Vantix would score'},
+ {id:'tx',l:'Transactions per month',v:20000000,h:'All transactions Cardinel would score'},
  {id:'rate',l:'Fraud rate (%)',v:0.15,h:'Share of transactions that are fraudulent'},
  {id:'loss',l:'Average loss per fraud case',v:450,h:'In your currency'},
  {id:'cost',l:'Cost to review one alert',v:4,h:'Analyst time and tooling, same currency'},
  {id:'recall',l:'Recall (%)',v:80,h:'Share of fraud caught; measured 80%'},
  {id:'prec',l:'Precision',v:0.77,h:'Share of alerts that are fraud; measured 0.77'}];
-const K='vantix-value';
+const K='cardinel-value';
 let saved={};try{saved=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 const box=document.getElementById('fields');
 box.innerHTML=F.map(f=>`<label for="${f.id}">${f.l}<input id="${f.id}" type="number" inputmode="decimal" min="0" step="any"><small>${f.h}</small></label>`).join('');

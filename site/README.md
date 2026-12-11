@@ -1,4 +1,4 @@
-# Vantix website and sales kit
+# Cardinel website and sales kit
 
 A static, dependency-free website for business leaders, stakeholders and technical buyers. Open `index.html` in a browser, or host the folder on any static host (GitHub Pages, Netlify, S3, an internal web server) and share links to individual pages.
 
@@ -21,8 +21,8 @@ Page bodies live in `_src/pages/`. Shared header, footer and metadata are added 
 python site/_src/build.py
 ```
 
-Brand tokens are in `assets/vantix.css`; logo files are in `assets/`.
+Brand tokens are in `assets/cardinel.css`; logo files are in `assets/`.
 
 ## Claims policy
 
-Every figure on the site was measured on the Vantix reference stack and is shown with its conditions (see the Results table in the repository README). Do not add customers, testimonials or results that have not been measured.
+Every figure on the site was measured on the Cardinel reference stack and is shown with its conditions (see the Results table in the repository README). Do not add customers, testimonials or results that have not been measured.

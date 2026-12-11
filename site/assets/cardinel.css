@@ -1,7 +1,7 @@
-/* Vantix brand stylesheet. Tokens are documented on brand.html. */
+/* Cardinel brand stylesheet. Tokens are documented on brand.html. */
 :root{
   color-scheme:light dark;
-  --cobalt:#1F3BFF; --cobalt-deep:#0B1033; --signal:#FF5A36; --clear:#12A37A;
+  --cobalt:#1F3BFF; --cobalt-deep:#0B1033; --signal:#E5243B; --clear:#12A37A;
   --bg:light-dark(#FFFFFF,#080C24); --panel:light-dark(#F3F5FF,#10163A); --line:light-dark(#DCE1F5,#232B5C);
   --ink:light-dark(#0B1033,#ECEFFF); --muted:light-dark(#4A5275,#A5ACD3);
   --brand:light-dark(#1F3BFF,#6F84FF); --band:#0B1033; --band-ink:#ECEFFF;
