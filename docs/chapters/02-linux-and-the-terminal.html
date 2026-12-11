@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux and the Terminal · Real-Time Fraud Detection Field Guide</title>
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body class="chapter" data-slug="02-linux-and-the-terminal" style="--accent:#4f46e5"><header class="topbar"><button class="icon-btn" id="menu-btn" aria-label="Contents"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="topbar-title" href="../index.html">Real-Time Fraud Detection: Field Guide</a><div class="topbar-actions"><a class="pill" href="../fraud-platform-field-guide.pdf">PDF edition</a><button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div><div class="readbar" id="readbar"></div></header><div class="layout"><nav class="sidebar" id="sidebar"><a class="brand" href="../index.html"><span class="brand-mark">RT</span><span><b>Fraud Platform</b><small>Field Guide</small></span></a><div class="progress-summary"><div class="ps-bar"><div class="ps-fill" id="ps-fill"></div></div><span id="ps-text">0 of 0 chapters read</span></div><div class="toc-part" style="--accent:#4f46e5"><span></span>Start here</div><ol><li><a href="../chapters/01-the-big-picture.html" data-slug="01-the-big-picture"><span class="toc-num">1</span><span class="toc-title">The Big Picture</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#4f46e5"><span>Part 1</span>Foundations</div><ol><li class="current"><a href="../chapters/02-linux-and-the-terminal.html" data-slug="02-linux-and-the-terminal"><span class="toc-num">2</span><span class="toc-title">Linux and the Terminal</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/03-networking-and-http.html" data-slug="03-networking-and-http"><span class="toc-num">3</span><span class="toc-title">Networking, HTTP and JSON</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/04-git-and-github.html" data-slug="04-git-and-github"><span class="toc-num">4</span><span class="toc-title">Git and GitHub</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/05-python-core.html" data-slug="05-python-core"><span class="toc-num">5</span><span class="toc-title">Python, Part 1: The Language Core</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/06-python-professional.html" data-slug="06-python-professional"><span class="toc-num">6</span><span class="toc-title">Python, Part 2: The Professional Toolkit</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/07-data-structures-and-algorithms.html" data-slug="07-data-structures-and-algorithms"><span class="toc-num">7</span><span class="toc-title">Data Structures and Algorithms You Will Actually Use</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/08-numpy-and-pandas.html" data-slug="08-numpy-and-pandas"><span class="toc-num">8</span><span class="toc-title">NumPy and pandas</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0d9488"><span>Part 2</span>Data in motion</div><ol><li><a href="../chapters/09-streaming-fundamentals.html" data-slug="09-streaming-fundamentals"><span class="toc-num">9</span><span class="toc-title">Streaming Fundamentals</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/10-kafka-and-redpanda.html" data-slug="10-kafka-and-redpanda"><span class="toc-num">10</span><span class="toc-title">Apache Kafka and Redpanda</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/11-spark-structured-streaming.html" data-slug="11-spark-structured-streaming"><span class="toc-num">11</span><span class="toc-title">Apache Spark and Structured Streaming</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/12-redis.html" data-slug="12-redis"><span class="toc-num">12</span><span class="toc-title">Redis, the Online Feature Store</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#d97706"><span>Part 3</span>Machine learning</div><ol><li><a href="../chapters/13-machine-learning-foundations.html" data-slug="13-machine-learning-foundations"><span class="toc-num">13</span><span class="toc-title">Machine Learning Foundations</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/14-features-and-leakage.html" data-slug="14-features-and-leakage"><span class="toc-num">14</span><span class="toc-title">Features, Leakage and Training-Serving Skew</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/15-trees-boosting-lightgbm.html" data-slug="15-trees-boosting-lightgbm"><span class="toc-num">15</span><span class="toc-title">Decision Trees, Gradient Boosting and LightGBM</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/16-mlflow-and-mlops.html" data-slug="16-mlflow-and-mlops"><span class="toc-num">16</span><span class="toc-title">MLflow and the Discipline of MLOps</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#e11d48"><span>Part 4</span>Serving models</div><ol><li><a href="../chapters/17-fastapi.html" data-slug="17-fastapi"><span class="toc-num">17</span><span class="toc-title">FastAPI, the Scoring Service</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/18-shadow-deployment.html" data-slug="18-shadow-deployment"><span class="toc-num">18</span><span class="toc-title">Shadow Deployment and Safe Model Releases</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/19-performance-and-load-testing.html" data-slug="19-performance-and-load-testing"><span class="toc-num">19</span><span class="toc-title">Performance, Latency and Load Testing</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0284c7"><span>Part 5</span>Shipping and operating</div><ol><li><a href="../chapters/20-docker.html" data-slug="20-docker"><span class="toc-num">20</span><span class="toc-title">Docker and Docker Compose</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/21-kubernetes-and-kind.html" data-slug="21-kubernetes-and-kind"><span class="toc-num">21</span><span class="toc-title">Kubernetes and kind</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/22-prometheus-and-grafana.html" data-slug="22-prometheus-and-grafana"><span class="toc-num">22</span><span class="toc-title">Monitoring with Prometheus and Grafana</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/23-github-actions.html" data-slug="23-github-actions"><span class="toc-num">23</span><span class="toc-title">Continuous Integration with GitHub Actions</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#7c3aed"><span>Part 6</span>Beyond this book</div><ol><li><a href="../chapters/24-where-to-go-next.html" data-slug="24-where-to-go-next"><span class="toc-num">24</span><span class="toc-title">Where to Go Next</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/90-glossary.html" data-slug="90-glossary"><span class="toc-num">A</span><span class="toc-title">Glossary</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/91-cheat-sheet.html" data-slug="91-cheat-sheet"><span class="toc-num">B</span><span class="toc-title">Command Cheat Sheet</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol></nav><main class="content"><article class="page"><header class="ch-head"><div class="ch-part">Part 1 · Foundations</div><div class="ch-num">Chapter 2</div><h1>Linux and the Terminal</h1><p class="ch-sub">Talking to a computer in sentences instead of clicks</p><div class="ch-meta"><span>About 40 minutes</span></div></header><div class="learn"><div class="learn-head">In this chapter you will</div><ul><li>understand what an operating system, a kernel and a shell are</li><li>move around a file system and read files from the command line</li><li>use pipes, environment variables and exit codes, the three ideas every script in this repo depends on</li><li>read the platform&rsquo;s own shell script line by line</li></ul></div><h2 id="why-start-here">Why start here?</h2>
+<p>Every component of the fraud platform runs on Linux. The Docker containers are tiny Linux systems. The Kubernetes nodes are Linux machines. The GitHub Actions runners are Linux virtual machines. Even when you run Docker Desktop on a Mac or Windows laptop, it quietly starts a Linux virtual machine underneath.</p>
+<p>So the most useful skill you can have before touching Kafka or Spark is being comfortable in a Linux terminal. The good news: you need perhaps thirty commands and three ideas. This chapter gives you both.</p>
+<h2 id="where-linux-came-from">Where Linux came from</h2>
+<p>In 1969, at Bell Labs in New Jersey, Ken Thompson and Dennis Ritchie built an operating system called <strong>Unix</strong>. Its design was unusually simple: everything is a file, small programs each do one thing well, and programs can be chained together. Unix became the operating system of universities and companies for decades.</p>
+<p>In 1991, a 21-year-old Finnish student, <strong>Linus Torvalds</strong>, posted a message saying he was writing a free Unix-like &ldquo;kernel&rdquo; as a hobby, &ldquo;won&rsquo;t be big and professional&rdquo;. Combined with the free tools of the GNU project, his kernel became <strong>Linux</strong>. Today Linux runs almost every server on the internet, every Android phone, and all of the world&rsquo;s 500 fastest supercomputers.</p>
+<aside class="callout c-note"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="callout-label">Note</span><span class=callout-title>What is an operating system, a kernel, a shell?</span></div><div class="callout-body"><p>An <strong>operating system</strong> is the software that manages the hardware and lets programs share it. Its core is the <strong>kernel</strong>: the part that schedules programs on the CPU, gives them memory, and talks to disks and networks. A <strong>shell</strong> is a program that reads commands you type and asks the kernel to run them. The <strong>terminal</strong> is the window you type into. On Linux the usual shell is <strong>Bash</strong>; on macOS it is <strong>zsh</strong>, which accepts almost the same commands.</p></div></aside>
+<h2 id="the-file-system-a-tree">The file system: a tree</h2>
+<p>Linux stores everything in one tree of folders (called <strong>directories</strong>), starting at the <strong>root</strong>, written <code>/</code>.</p>
+<figure class="diagram"><svg viewBox="0 0 720 250" width="720">
+<g font-family="JetBrains Mono, monospace" font-size="14">
+<rect x="310" y="10" width="100" height="34" rx="8" fill="#4f46e5"/><text x="360" y="32" text-anchor="middle" fill="#fff">/</text>
+<g stroke="#94a3b8" stroke-width="2" fill="none"><path d="M360 44v20H70v20M360 64h-140v20M360 64v20M360 64h150v20M360 64h290v20"/></g>
+<rect x="20" y="84" width="100" height="34" rx="8" fill="#e0e7ff"/><text x="70" y="106" text-anchor="middle" fill="#312e81">/home</text>
+<rect x="170" y="84" width="100" height="34" rx="8" fill="#ccfbf1"/><text x="220" y="106" text-anchor="middle" fill="#134e4a">/etc</text>
+<rect x="310" y="84" width="100" height="34" rx="8" fill="#fef3c7"/><text x="360" y="106" text-anchor="middle" fill="#78350f">/tmp</text>
+<rect x="460" y="84" width="100" height="34" rx="8" fill="#ffe4e6"/><text x="510" y="106" text-anchor="middle" fill="#881337">/opt</text>
+<rect x="600" y="84" width="100" height="34" rx="8" fill="#e0f2fe"/><text x="650" y="106" text-anchor="middle" fill="#0c4a6e">/app</text>
+</g>
+<g font-family="Inter, sans-serif" font-size="12" fill="#475569" text-anchor="middle">
+<text x="70" y="140">your files</text><text x="70" y="156">/home/priya</text>
+<text x="220" y="140">configuration</text><text x="220" y="156">/etc/prometheus/...</text>
+<text x="360" y="140">temporary files</text><text x="360" y="156">/tmp/prometheus</text>
+<text x="510" y="140">add-on software</text><text x="510" y="156">/opt/spark/bin</text>
+<text x="650" y="140">our containers'</text><text x="650" y="156">working dir</text>
+</g>
+<text x="360" y="210" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#334155">Every path in the platform's Dockerfiles and YAML files points somewhere in this tree.</text>
+</svg>
+<figcaption>The parts of the Linux tree you will meet in this book</figcaption></figure>
+<p>A <strong>path</strong> names a place in the tree. An <strong>absolute path</strong> starts at the root: <code>/opt/spark/bin/spark-submit</code>. A <strong>relative path</strong> starts from wherever you are now: <code>src/fraud/features.py</code>. Two special names help you move around: <code>.</code> means &ldquo;here&rdquo; and <code>..</code> means &ldquo;one level up&rdquo;. <code>~</code> is a shortcut for your home directory.</p>
+<h2 id="your-first-thirty-commands">Your first thirty commands</h2>
+<p>Open a terminal. On macOS, use the Terminal app; on Windows, open &ldquo;Ubuntu&rdquo; from the Start menu after installing WSL; on Linux you already know where it is. You will see a <strong>prompt</strong>, something like <code>priya@laptop:~$</code>. Type a command and press Enter.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+<th>Example from this project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pwd</code></td>
+<td>print working directory: where am I?</td>
+<td><code>pwd</code></td>
+</tr>
+<tr>
+<td><code>ls</code></td>
+<td>list files (<code>-l</code> for details, <code>-a</code> to include hidden files)</td>
+<td><code>ls -la src/fraud</code></td>
+</tr>
+<tr>
+<td><code>cd</code></td>
+<td>change directory</td>
+<td><code>cd real-time-fraud-detection</code></td>
+</tr>
+<tr>
+<td><code>cat</code></td>
+<td>print a whole file</td>
+<td><code>cat pyproject.toml</code></td>
+</tr>
+<tr>
+<td><code>less</code></td>
+<td>read a long file page by page (<code>q</code> quits)</td>
+<td><code>less src/fraud/paysim.py</code></td>
+</tr>
+<tr>
+<td><code>head</code> / <code>tail</code></td>
+<td>first or last lines (<code>tail -f</code> keeps following)</td>
+<td><code>head -20 README.md</code></td>
+</tr>
+<tr>
+<td><code>grep</code></td>
+<td>search text for a pattern</td>
+<td><code>grep -n "WINDOWS" src/fraud/features.py</code></td>
+</tr>
+<tr>
+<td><code>find</code></td>
+<td>find files by name</td>
+<td><code>find . -name "*.yaml"</code></td>
+</tr>
+<tr>
+<td><code>wc -l</code></td>
+<td>count lines</td>
+<td><code>wc -l src/fraud/*.py</code></td>
+</tr>
+<tr>
+<td><code>mkdir -p</code></td>
+<td>make directories (and parents)</td>
+<td><code>mkdir -p data</code></td>
+</tr>
+<tr>
+<td><code>cp</code>, <code>mv</code>, <code>rm</code></td>
+<td>copy, move or rename, delete</td>
+<td><code>rm -r artifacts</code></td>
+</tr>
+<tr>
+<td><code>echo</code></td>
+<td>print text</td>
+<td><code>echo hello</code></td>
+</tr>
+<tr>
+<td><code>which</code></td>
+<td>where is this program?</td>
+<td><code>which python3</code></td>
+</tr>
+<tr>
+<td><code>ps</code>, <code>top</code></td>
+<td>list running processes</td>
+<td><code>ps aux</code></td>
+</tr>
+<tr>
+<td><code>kill</code></td>
+<td>ask a process to stop</td>
+<td><code>kill 4123</code></td>
+</tr>
+<tr>
+<td><code>curl</code></td>
+<td>make an HTTP request</td>
+<td><code>curl localhost:8000/healthz</code></td>
+</tr>
+<tr>
+<td><code>chmod +x</code></td>
+<td>make a file executable</td>
+<td><code>chmod +x scripts/kind-up.sh</code></td>
+</tr>
+<tr>
+<td><code>man</code></td>
+<td>the manual for a command</td>
+<td><code>man grep</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="callout c-warn"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg><span class="callout-label">Watch out</span><span class=callout-title>rm has no undo</span></div><div class="callout-body"><p>There is no recycle bin in the terminal. <code>rm -rf something</code> deletes <code>something</code> and everything inside it, immediately and permanently. Read the command twice before pressing Enter.</p></div></aside>
+<p>Commands take <strong>arguments</strong> (the things to act on) and <strong>options</strong> or <strong>flags</strong> (how to act), usually starting with <code>-</code> or <code>--</code>. In <code>ls -la src</code>, <code>-la</code> is two flags (<code>-l</code> long format, <code>-a</code> all files) and <code>src</code> is the argument.</p>
+<h2 id="practise-in-a-safe-terminal">Practise in a safe terminal</h2>
+<p>Below is a pretend terminal that contains a slice of this repository. Nothing you type can break anything. Try <code>ls</code>, <code>cd src/fraud</code>, <code>cat features.py</code>, <code>grep Window features.py</code>, <code>echo $KAFKA_BOOTSTRAP</code>, <code>export RATE=50</code>, and <code>env</code>. Type <code>help</code> for the list.</p>
+<figure class="sim" data-sim="terminal"><div class="sim-mount"></div><figcaption class="sim-print-note">Interactive simulation. Open this chapter in the web edition (docs/index.html in the repository) to run it.</figcaption></figure>
+<h2 id="three-ideas-that-make-the-terminal-powerful">Three ideas that make the terminal powerful</h2>
+<h3 id="idea-1-pipes">Idea 1: pipes</h3>
+<p>Unix programs are small, and the <strong>pipe</strong> <code>|</code> connects them: the output of the left program becomes the input of the right one.</p>
+<div class="hl"><pre><span></span><code>grep<span class="w"> </span>-rn<span class="w"> </span><span class="s2">"os.getenv"</span><span class="w"> </span>src<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
+</code></pre></div>
+
+<p>Read it left to right: <em>search every file under <code>src</code> for <code>os.getenv</code>, then count the lines found.</em> The answer is how many settings the Python code reads from its environment. Neither program knows about the other. This &ldquo;small tools joined by pipes&rdquo; idea is the ancestor of every data pipeline in this book, including Kafka.</p>
+<p>Two related tricks: <code>&gt;</code> sends output into a file (replacing it), <code>&gt;&gt;</code> appends to a file.</p>
+<div class="hl"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>scoring<span class="w"> </span>&gt;<span class="w"> </span>scoring.log
+</code></pre></div>
+
+<h3 id="idea-2-environment-variables">Idea 2: environment variables</h3>
+<p>Every running program carries a small dictionary of named text values called <strong>environment variables</strong>. You can see yours with <code>env</code>, read one with <code>echo $HOME</code>, and set one with <code>export NAME=value</code>.</p>
+<p>This matters enormously for the platform, because <strong>every service is configured through environment variables</strong>. Look at the producer:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/producer.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--bootstrap"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"KAFKA_BOOTSTRAP"</span><span class="p">,</span> <span class="s2">"localhost:19092"</span><span class="p">))</span>
+<span class="n">p</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--rate"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"RATE"</span><span class="p">,</span> <span class="s2">"500"</span><span class="p">)),</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Events per second, 0 = max."</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>os.getenv("KAFKA_BOOTSTRAP", "localhost:19092")</code> means &ldquo;read the environment variable <code>KAFKA_BOOTSTRAP</code>; if it is not set, use <code>localhost:19092</code>.&rdquo; On your laptop, outside Docker, the default works. Inside Docker Compose, the file <code>docker-compose.yml</code> sets <code>KAFKA_BOOTSTRAP: redpanda:9092</code>, and in Kubernetes a ConfigMap sets the same. <strong>The code never changes; only the environment does.</strong> This rule has a name, the &ldquo;config in the environment&rdquo; principle from the <em>Twelve-Factor App</em> guidelines, and you will see it everywhere in professional systems.</p>
+<aside class="callout c-python"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span class="callout-label">Python corner</span><span class=callout-title>os.getenv and default values</span></div><div class="callout-body"><p><code>os</code> is a module from Python&rsquo;s standard library for talking to the operating system. <code>os.getenv(name, default)</code> returns the value as a <strong>string</strong>, or <code>default</code> if it is missing. That is why the code wraps it: <code>float(os.getenv("RATE", "500"))</code> turns the text <code>"500"</code> into the number <code>500.0</code>. A common beginner bug is forgetting that environment variables are always text: <code>os.getenv("LOOP") == True</code> is never true, which is why the producer compares <code>os.getenv("LOOP", "false").lower() == "true"</code>.</p></div></aside>
+<h3 id="idea-3-exit-codes">Idea 3: exit codes</h3>
+<p>When a program finishes, it returns a number to the shell called its <strong>exit code</strong>. Zero means success; anything else means failure. You can see the last one with <code>echo $?</code>.</p>
+<p>Exit codes are how machines know whether something worked. Docker Compose uses the trainer&rsquo;s exit code to decide whether the scoring service may start (<code>condition: service_completed_successfully</code>). GitHub Actions stops a pipeline when a test command exits with a non-zero code. And our training script deliberately fails if the model is not good enough:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/training/train.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">precision_at_recall</span> <span class="o">&lt;</span> <span class="n">args</span><span class="o">.</span><span class="n">min_precision</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"precision@</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">target_recall</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> recall </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">precision_at_recall</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> "</span>
+        <span class="sa">f</span><span class="s2">"&lt; required </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">min_precision</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+</code></pre></div>
+
+<p><code>raise SystemExit("message")</code> prints the message and ends the program with exit code 1. That single line is a <strong>quality gate</strong>: a bad model makes the CI pipeline go red.</p>
+<h2 id="processes-ports-and-signals">Processes, ports and signals</h2>
+<p>A <strong>process</strong> is a running program. Each has a number, its <strong>PID</strong>. <code>ps aux</code> lists them all; <code>top</code> (or the friendlier <code>htop</code>) shows them live.</p>
+<p>Programs that serve requests <strong>listen on a port</strong>, a number from 1 to 65535 that identifies one service on a machine. The scoring API listens on port 8000, Grafana on 3000, Redis on 6379. Chapter 3 covers ports properly.</p>
+<p>When you press Ctrl+C, the shell sends the process a <strong>signal</strong> called <code>SIGINT</code>, a polite request to stop. <code>kill &lt;pid&gt;</code> sends <code>SIGTERM</code>, another polite request. <code>kill -9 &lt;pid&gt;</code> sends <code>SIGKILL</code>, which the process cannot refuse. Kubernetes uses exactly this sequence when it stops a container: <code>SIGTERM</code> first, then <code>SIGKILL</code> after a grace period. Well-written services, like our FastAPI app with its shutdown code, clean up when they receive <code>SIGTERM</code>.</p>
+<h2 id="reading-the-platforms-shell-script">Reading the platform&rsquo;s shell script</h2>
+<p>Shell commands can be saved in a file and run as a <strong>script</strong>. Our repository has one: <code>scripts/kind-up.sh</code>, which creates a local Kubernetes cluster and deploys everything. Here are its interesting lines.</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>scripts/kind-up.sh</span></div>
+
+<div class="hl"><pre><span></span><code><span class="ch">#!/usr/bin/env bash</span>
+<span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">/.."</span>
+
+<span class="nv">CLUSTER</span><span class="o">=</span>fraud
+<span class="nv">IMAGES</span><span class="o">=(</span>fraud-serving<span class="w"> </span>fraud-training<span class="w"> </span>fraud-producer<span class="w"> </span>fraud-spark<span class="w"> </span>fraud-mlflow<span class="o">)</span>
+
+kind<span class="w"> </span>get<span class="w"> </span>clusters<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-qx<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>kind<span class="w"> </span>create<span class="w"> </span>cluster<span class="w"> </span>--config<span class="w"> </span>k8s/kind-config.yaml
+...
+<span class="k">for</span><span class="w"> </span>img<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">IMAGES</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>kind<span class="w"> </span>load<span class="w"> </span>docker-image<span class="w"> </span><span class="s2">"</span><span class="nv">$img</span><span class="s2">:dev"</span><span class="w"> </span>--name<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</code></pre></div>
+
+<p>Line by line:</p>
+<ul>
+<li><code>#!/usr/bin/env bash</code> is the <strong>shebang</strong>. When you run <code>./scripts/kind-up.sh</code>, the kernel reads this first line to learn which interpreter should run the file: &ldquo;find <code>bash</code> on the PATH and use it&rdquo;.</li>
+<li><code>set -euo pipefail</code> makes the script strict. <code>-e</code>: stop at the first command that fails. <code>-u</code>: treat a typo in a variable name as an error instead of silently using an empty string. <code>-o pipefail</code>: if any command in a pipe fails, the whole pipe fails. Put this line at the top of every script you write; it turns silent bugs into loud ones.</li>
+<li><code>cd "$(dirname "$0")/.."</code>: <code>$0</code> is the script&rsquo;s own path; <code>dirname</code> strips the file name; <code>$( ... )</code> runs a command and pastes its output in place. Together: &ldquo;go to the folder above the one this script lives in&rdquo;, the repository root, so the script works from anywhere.</li>
+<li><code>CLUSTER=fraud</code> sets a shell variable. No spaces around <code>=</code>, ever: <code>CLUSTER = fraud</code> would try to run a program called <code>CLUSTER</code>.</li>
+<li><code>IMAGES=( ... )</code> is a Bash <strong>array</strong>, and <code>"${IMAGES[@]}"</code> expands to all its items.</li>
+<li><code>A || B</code> means &ldquo;run B only if A failed&rdquo;. So: &ldquo;if a cluster named <code>fraud</code> exists, do nothing; otherwise create it.&rdquo; <code>grep -qx</code> is quiet (<code>-q</code>, print nothing, just set the exit code) and matches the whole line exactly (<code>-x</code>).</li>
+<li><code>for img in ...; do ...; done</code> loops over the images and loads each one into the cluster.</li>
+</ul>
+<aside class="callout c-try"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg><span class="callout-label">Try it on the platform</span><span class=callout-title>Look inside a running container</span></div><div class="callout-body"><p>With the platform running (<code>docker compose up -d</code>), open a shell <em>inside</em> the scoring container and look around. It is a small Linux machine of its own:</p>
+<div class="hl"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>scoring<span class="w"> </span>sh
+<span class="nb">pwd</span><span class="w">                 </span><span class="c1"># /app, set by WORKDIR in the Dockerfile</span>
+whoami<span class="w">              </span><span class="c1"># app, a non-root user created in the Dockerfile</span>
+env<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"KAFKA|REDIS|MLFLOW"</span>
+ls<span class="w"> </span>/tmp/prometheus<span class="w">  </span><span class="c1"># metric files written by the two uvicorn workers</span>
+<span class="nb">exit</span>
+</code></pre></div>
+
+<p>Then compare with the environment of the Spark container: <code>docker compose exec spark-features env | grep REDIS</code>. Same variable, same value, completely different program.</p></div></aside>
+<h2 id="package-managers-and-path">Package managers and PATH</h2>
+<p>Linux installs software with a <strong>package manager</strong>: <code>apt</code> on Ubuntu and Debian (<code>apt-get install libgomp1</code>, which our Python Dockerfile does because LightGBM needs that library), <code>brew</code> on macOS. Python has its own, <code>pip</code>.</p>
+<p>When you type <code>python3</code>, how does the shell find it? It looks through the directories listed in the <code>PATH</code> environment variable, in order, and runs the first match. <code>echo $PATH</code> shows the list; <code>which python3</code> shows which one wins. Most &ldquo;command not found&rdquo; errors are PATH problems.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Linux is a free Unix-like operating system; every part of the platform runs on it.</li>
+<li>The file system is one tree from <code>/</code>. Paths are absolute (from <code>/</code>) or relative (from where you are).</li>
+<li>Pipes join small programs; environment variables configure them; exit codes report success or failure. The platform&rsquo;s configuration, startup order and CI quality gates are built on these three ideas.</li>
+<li>Scripts start with a shebang and should use <code>set -euo pipefail</code>.</li>
+</ul>
+<h2 id="watch">Watch</h2>
+<a class="video" href="https://www.youtube.com/watch?v=rrB13utjYV4" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Linux in 100 Seconds</span><span class="video-meta">Fireship · 2 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=rrB13utjYV4</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=I4EWvMFj37g" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Bash in 100 Seconds</span><span class="video-meta">Fireship · 2 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=I4EWvMFj37g</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=YbixL2pA1cI" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Linux Command Line Tutorial for Beginners, Full Course (Part 1)</span><span class="video-meta">EdxPath · long <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=YbixL2pA1cI</span></span></a>
+<h2 id="certification">Certification</h2>
+<a class="certcard" href="https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/" target="_blank" rel="noopener"><span class="cert-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.4L7 22l5-3 5 3-1.2-8.6"/></svg></span><span class="video-text"><span class="video-title">Linux Foundation Certified System Administrator (LFCS)</span><span class="video-meta">The Linux Foundation</span><span class="cert-why">A hands-on, performance-based exam. Worth it if you lean towards DevOps or platform engineering.</span></span></a>
+<p>You do not need a certificate to be good at Linux. If you want a structured goal, the LFCS is respected because it is practical: you solve real tasks in a real terminal.</p>
+<h2 id="exercises">Exercises</h2>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Count the services</span></div><div class="ex-q"><p>Using only <code>grep</code> and <code>wc</code> on <code>docker-compose.yml</code>, roughly count how many services use <code>build:</code> (built from this repository) versus <code>image:</code> only. Hint: <code>grep -c</code> counts matching lines.</p></div><details class="ex-a"><summary>Show answer</summary><div><p><code>grep -c "build:" docker-compose.yml</code> counts services built from local Dockerfiles (mlflow, trainer, spark-features, scoring, producer, so 5). Lines with <code>image:</code> include both kinds, because built services also name their image (<code>image: fraud-serving:dev</code>), so <code>grep -c "image:"</code> gives a bigger number. To see only pulled images, pipe through a second grep: <code>grep "image:" docker-compose.yml | grep -v ":dev"</code>. This shows how pipes let you refine a question step by step.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Defaults</span></div><div class="ex-q"><p>If you run <code>python -m fraud.producer</code> on your laptop with no environment variables set, which Kafka address does it use, and why does that address work from your laptop but not from inside another container?</p></div><details class="ex-a"><summary>Show answer</summary><div><p>It uses <code>localhost:19092</code>, the default in <code>os.getenv("KAFKA_BOOTSTRAP", "localhost:19092")</code>. Compose publishes Redpanda&rsquo;s external listener on port 19092 of your laptop, so <code>localhost:19092</code> reaches it. Inside a container, <code>localhost</code> means the container itself, not your laptop, so containers must use the service name <code>redpanda:9092</code> on the internal listener. Chapter 3 and Chapter 10 explain listeners in detail.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Strict mode</span></div><div class="ex-q"><p>What would happen in <code>kind-up.sh</code> if <code>set -e</code> were removed and the <code>docker build</code> of the Spark image failed?</p></div><details class="ex-a"><summary>Show answer</summary><div><p>The script would continue: it would try to load a missing or stale <code>fraud-spark:dev</code> image into the cluster and apply the manifests, and you would discover the problem much later as a confusing Kubernetes error (for example <code>ErrImagePull</code>). With <code>set -e</code> the script stops right at the failing build, where the error message is clear.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Exit code detective</span></div><div class="ex-q"><p>Run <code>curl -sf localhost:8000/readyz; echo "exit code: $?"</code> while the platform is running, then stop Redis with <code>docker compose stop redis</code> and run it again. What changes, and why? (Start Redis again afterwards with <code>docker compose start redis</code>.)</p></div><details class="ex-a"><summary>Show answer</summary><div><p>While everything is healthy, <code>/readyz</code> returns HTTP 200 and <code>curl -f</code> exits with 0. With Redis stopped, the service&rsquo;s readiness check (<code>features.ping()</code>) fails, the endpoint returns HTTP 503, and <code>curl -f</code> turns an HTTP error into exit code 22. This is exactly the signal Docker Compose health checks and Kubernetes readiness probes use to stop sending traffic to a service that cannot do its job.</p></div></details></div><div class="done-box"><button class="done-btn" id="done-btn" data-slug="02-linux-and-the-terminal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Mark chapter as read</span></button></div><nav class="pager"><a class="prev" href="01-the-big-picture.html"><small>Previous</small><span>The Big Picture</span></a><a class="next" href="03-networking-and-http.html"><small>Next</small><span>Networking, HTTP and JSON</span></a></nav></article></main><aside class="otp"><div class="otp-head">On this page</div><ol><li><a href="#why-start-here">Why start here?</a></li><li><a href="#where-linux-came-from">Where Linux came from</a></li><li><a href="#the-file-system-a-tree">The file system: a tree</a></li><li><a href="#your-first-thirty-commands">Your first thirty commands</a></li><li><a href="#practise-in-a-safe-terminal">Practise in a safe terminal</a></li><li><a href="#three-ideas-that-make-the-terminal-powerful">Three ideas that make the terminal powerful</a></li><li><a href="#processes-ports-and-signals">Processes, ports and signals</a></li><li><a href="#reading-the-platforms-shell-script">Reading the platform&rsquo;s shell script</a></li><li><a href="#package-managers-and-path">Package managers and PATH</a></li><li><a href="#summary">Summary</a></li><li><a href="#watch">Watch</a></li><li><a href="#certification">Certification</a></li><li><a href="#exercises">Exercises</a></li></ol></aside></div><script src="../assets/js/book.js"></script>
+<script src="../assets/js/sims/terminal.js"></script></body></html>

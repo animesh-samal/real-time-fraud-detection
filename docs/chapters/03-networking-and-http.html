@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking, HTTP and JSON · Real-Time Fraud Detection Field Guide</title>
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body class="chapter" data-slug="03-networking-and-http" style="--accent:#4f46e5"><header class="topbar"><button class="icon-btn" id="menu-btn" aria-label="Contents"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="topbar-title" href="../index.html">Real-Time Fraud Detection: Field Guide</a><div class="topbar-actions"><a class="pill" href="../fraud-platform-field-guide.pdf">PDF edition</a><button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div><div class="readbar" id="readbar"></div></header><div class="layout"><nav class="sidebar" id="sidebar"><a class="brand" href="../index.html"><span class="brand-mark">RT</span><span><b>Fraud Platform</b><small>Field Guide</small></span></a><div class="progress-summary"><div class="ps-bar"><div class="ps-fill" id="ps-fill"></div></div><span id="ps-text">0 of 0 chapters read</span></div><div class="toc-part" style="--accent:#4f46e5"><span></span>Start here</div><ol><li><a href="../chapters/01-the-big-picture.html" data-slug="01-the-big-picture"><span class="toc-num">1</span><span class="toc-title">The Big Picture</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#4f46e5"><span>Part 1</span>Foundations</div><ol><li><a href="../chapters/02-linux-and-the-terminal.html" data-slug="02-linux-and-the-terminal"><span class="toc-num">2</span><span class="toc-title">Linux and the Terminal</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li class="current"><a href="../chapters/03-networking-and-http.html" data-slug="03-networking-and-http"><span class="toc-num">3</span><span class="toc-title">Networking, HTTP and JSON</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/04-git-and-github.html" data-slug="04-git-and-github"><span class="toc-num">4</span><span class="toc-title">Git and GitHub</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/05-python-core.html" data-slug="05-python-core"><span class="toc-num">5</span><span class="toc-title">Python, Part 1: The Language Core</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/06-python-professional.html" data-slug="06-python-professional"><span class="toc-num">6</span><span class="toc-title">Python, Part 2: The Professional Toolkit</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/07-data-structures-and-algorithms.html" data-slug="07-data-structures-and-algorithms"><span class="toc-num">7</span><span class="toc-title">Data Structures and Algorithms You Will Actually Use</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/08-numpy-and-pandas.html" data-slug="08-numpy-and-pandas"><span class="toc-num">8</span><span class="toc-title">NumPy and pandas</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0d9488"><span>Part 2</span>Data in motion</div><ol><li><a href="../chapters/09-streaming-fundamentals.html" data-slug="09-streaming-fundamentals"><span class="toc-num">9</span><span class="toc-title">Streaming Fundamentals</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/10-kafka-and-redpanda.html" data-slug="10-kafka-and-redpanda"><span class="toc-num">10</span><span class="toc-title">Apache Kafka and Redpanda</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/11-spark-structured-streaming.html" data-slug="11-spark-structured-streaming"><span class="toc-num">11</span><span class="toc-title">Apache Spark and Structured Streaming</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/12-redis.html" data-slug="12-redis"><span class="toc-num">12</span><span class="toc-title">Redis, the Online Feature Store</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#d97706"><span>Part 3</span>Machine learning</div><ol><li><a href="../chapters/13-machine-learning-foundations.html" data-slug="13-machine-learning-foundations"><span class="toc-num">13</span><span class="toc-title">Machine Learning Foundations</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/14-features-and-leakage.html" data-slug="14-features-and-leakage"><span class="toc-num">14</span><span class="toc-title">Features, Leakage and Training-Serving Skew</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/15-trees-boosting-lightgbm.html" data-slug="15-trees-boosting-lightgbm"><span class="toc-num">15</span><span class="toc-title">Decision Trees, Gradient Boosting and LightGBM</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/16-mlflow-and-mlops.html" data-slug="16-mlflow-and-mlops"><span class="toc-num">16</span><span class="toc-title">MLflow and the Discipline of MLOps</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#e11d48"><span>Part 4</span>Serving models</div><ol><li><a href="../chapters/17-fastapi.html" data-slug="17-fastapi"><span class="toc-num">17</span><span class="toc-title">FastAPI, the Scoring Service</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/18-shadow-deployment.html" data-slug="18-shadow-deployment"><span class="toc-num">18</span><span class="toc-title">Shadow Deployment and Safe Model Releases</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/19-performance-and-load-testing.html" data-slug="19-performance-and-load-testing"><span class="toc-num">19</span><span class="toc-title">Performance, Latency and Load Testing</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0284c7"><span>Part 5</span>Shipping and operating</div><ol><li><a href="../chapters/20-docker.html" data-slug="20-docker"><span class="toc-num">20</span><span class="toc-title">Docker and Docker Compose</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/21-kubernetes-and-kind.html" data-slug="21-kubernetes-and-kind"><span class="toc-num">21</span><span class="toc-title">Kubernetes and kind</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/22-prometheus-and-grafana.html" data-slug="22-prometheus-and-grafana"><span class="toc-num">22</span><span class="toc-title">Monitoring with Prometheus and Grafana</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/23-github-actions.html" data-slug="23-github-actions"><span class="toc-num">23</span><span class="toc-title">Continuous Integration with GitHub Actions</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#7c3aed"><span>Part 6</span>Beyond this book</div><ol><li><a href="../chapters/24-where-to-go-next.html" data-slug="24-where-to-go-next"><span class="toc-num">24</span><span class="toc-title">Where to Go Next</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/90-glossary.html" data-slug="90-glossary"><span class="toc-num">A</span><span class="toc-title">Glossary</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/91-cheat-sheet.html" data-slug="91-cheat-sheet"><span class="toc-num">B</span><span class="toc-title">Command Cheat Sheet</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol></nav><main class="content"><article class="page"><header class="ch-head"><div class="ch-part">Part 1 · Foundations</div><div class="ch-num">Chapter 3</div><h1>Networking, HTTP and JSON</h1><p class="ch-sub">How programs on different machines talk to each other</p><div class="ch-meta"><span>About 40 minutes</span></div></header><div class="learn"><div class="learn-head">In this chapter you will</div><ul><li>explain IP addresses, ports, DNS and localhost in plain words</li><li>read an HTTP request and response, including status codes</li><li>understand why the same Kafka broker has two addresses in this project</li><li>know the latency numbers that shape every design decision in the platform</li></ul></div><h2 id="every-arrow-is-a-network-call">Every arrow is a network call</h2>
+<p>Go back to the platform diagram in Chapter 1. Every arrow between two boxes is a network conversation: the producer talks to Kafka, Spark talks to Redis, the bridge talks to the API, Prometheus talks to everything. When something breaks in a distributed system, it is usually one of these conversations. This chapter teaches you enough networking to reason about them.</p>
+<h2 id="addresses-ip-and-ports">Addresses: IP and ports</h2>
+<p>A computer on a network has an <strong>IP address</strong>, like <code>192.168.1.24</code> or <code>10.244.0.17</code>. Think of it as a building&rsquo;s street address.</p>
+<p>One computer runs many programs that accept connections, so each program listens on a <strong>port</strong>, a number from 1 to 65535. Think of ports as apartment numbers in the building. Together, <code>10.244.0.17:8000</code> means &ldquo;the program listening on port 8000 of that machine&rdquo;.</p>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Who listens on it in this project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8000</td>
+<td>the FastAPI scoring service</td>
+</tr>
+<tr>
+<td>8001, 8002</td>
+<td>the producer&rsquo;s and bridge&rsquo;s metrics endpoints</td>
+</tr>
+<tr>
+<td>9092, 19092</td>
+<td>Redpanda (Kafka): internal and external listeners</td>
+</tr>
+<tr>
+<td>6379</td>
+<td>Redis</td>
+</tr>
+<tr>
+<td>5000</td>
+<td>MLflow</td>
+</tr>
+<tr>
+<td>9090</td>
+<td>Prometheus</td>
+</tr>
+<tr>
+<td>3000</td>
+<td>Grafana</td>
+</tr>
+<tr>
+<td>4040</td>
+<td>the Spark UI</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>localhost</code></strong> (also <code>127.0.0.1</code>) is a special name meaning &ldquo;this same machine&rdquo;. When you open <code>http://localhost:3000</code>, your browser connects to port 3000 on your own laptop.</p>
+<h2 id="names-dns">Names: DNS</h2>
+<p>Humans do not remember IP addresses, so the <strong>Domain Name System</strong> (DNS) translates names into addresses: <code>github.com</code> becomes something like <code>140.82.121.4</code>. Your computer asks a DNS server, caches the answer, and connects.</p>
+<p>Docker Compose and Kubernetes each run their own small DNS. That is why our services can find each other by <strong>service name</strong>: inside the Compose network, the name <code>redis</code> resolves to the Redis container&rsquo;s IP, and <code>redis://redis:6379/0</code> just works. In Kubernetes, a Service named <code>redis</code> gives the same effect.</p>
+<aside class="callout c-analogy"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg><span class="callout-label">Think of it like this</span><span class=callout-title>The office building</span></div><div class="callout-body"><p>Your laptop is an office building. <code>localhost</code> means &ldquo;this building&rdquo;. Containers are separate small buildings in a private business park (the Docker network) with their own internal phone book (Docker&rsquo;s DNS). From inside the park, you call &ldquo;redis&rdquo;. From outside the park, you can only reach a building if the park has opened a gate for it: a <strong>published port</strong> like <code>"6379:6379"</code> in <code>docker-compose.yml</code>, which connects your laptop&rsquo;s port 6379 to the container&rsquo;s port 6379.</p></div></aside>
+<h2 id="the-two-addresses-of-redpanda">The two addresses of Redpanda</h2>
+<p>Here is a real puzzle from our <code>docker-compose.yml</code> that confuses almost everyone the first time:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>docker-compose.yml</span></div>
+
+<div class="hl"><pre><span></span><code><span class="nt">redpanda</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">    </span><span class="no">redpanda start --mode dev-container --smp 1 --memory 1G</span>
+<span class="w">    </span><span class="no">--kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092</span>
+<span class="w">    </span><span class="no">--advertise-kafka-addr internal://redpanda:9092,external://localhost:19092</span>
+<span class="w">  </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"19092:19092"</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+
+<p>Why two addresses? Because a Kafka client does not just connect once. It connects, asks &ldquo;who are the brokers and where are they?&rdquo;, and then reconnects to the address the broker <strong>advertises</strong>. If Redpanda advertised <code>redpanda:9092</code> to a program on your laptop, your laptop would try to look up the name <code>redpanda</code>, fail (your laptop is not inside the Docker park), and give up.</p>
+<p>So Redpanda listens on two ports and advertises a different address on each:</p>
+<ul>
+<li>Containers connect to <code>redpanda:9092</code> and are told &ldquo;use <code>redpanda:9092</code>&rdquo;, which works inside the network.</li>
+<li>Your laptop connects to <code>localhost:19092</code> (published to the host) and is told &ldquo;use <code>localhost:19092</code>&rdquo;, which works from outside.</li>
+</ul>
+<p><code>0.0.0.0</code> in the listen address means &ldquo;accept connections on every network interface&rdquo;, as opposed to <code>127.0.0.1</code>, which only accepts connections from the same machine. A server inside a container must listen on <code>0.0.0.0</code>, or nothing outside the container can reach it. That is why the scoring service starts with <code>--host 0.0.0.0</code>.</p>
+<figure class="diagram"><svg viewBox="0 0 720 240" width="720">
+<rect x="250" y="20" width="450" height="200" rx="18" fill="#ccfbf1" opacity=".5" stroke="#0d9488" stroke-dasharray="6 5"/>
+<text x="475" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Docker network "fraud_default"</text>
+<rect x="20" y="85" width="170" height="70" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+<text x="105" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#312e81">Your laptop</text>
+<text x="105" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#312e81">localhost:19092</text>
+<rect x="290" y="85" width="170" height="70" rx="12" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+<text x="375" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0f766e">redpanda</text>
+<text x="375" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#0f766e">:9092 and :19092</text>
+<rect x="510" y="60" width="160" height="50" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+<text x="590" y="90" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#5b21b6">bridge</text>
+<rect x="510" y="135" width="160" height="50" rx="12" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+<text x="590" y="165" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#075985">spark-features</text>
+<g stroke-width="2.5" fill="none"><path d="M190 120 H288" stroke="#4f46e5"/><path d="M508 85 L462 110" stroke="#7c3aed"/><path d="M508 160 L462 135" stroke="#0284c7"/></g>
+<text x="240" y="110" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#4f46e5">published port</text>
+<text x="590" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#0f766e">redpanda:9092</text>
+</svg>
+<figcaption>Inside and outside the Docker network</figcaption></figure>
+<h2 id="tcp-a-reliable-pipe">TCP: a reliable pipe</h2>
+<p>Most conversations in the platform use <strong>TCP</strong>, a protocol that turns the unreliable internet (packets get lost, duplicated, reordered) into a reliable, ordered stream of bytes between two programs. Opening a TCP connection takes a &ldquo;handshake&rdquo;, a round trip before any data is sent. That costs time, which is why clients keep connections open and reuse them. Our bridge does exactly that with <code>httpx.Limits(max_keepalive_connections=...)</code>, and Redis clients keep a pool of open connections.</p>
+<p>On top of TCP sit application protocols: Kafka has its own binary protocol, Redis has RESP, and web services speak <strong>HTTP</strong>.</p>
+<h2 id="http-the-language-of-the-web-and-of-apis">HTTP: the language of the web and of APIs</h2>
+<p>HTTP is a request and response protocol. A client sends a <strong>request</strong>; a server sends back a <strong>response</strong>. Both are mostly readable text. Here is the request the bridge sends to the scoring service, exactly as it travels over the wire:</p>
+<div class="hl"><pre><span></span><code><span class="nf">POST</span> <span class="nn">/score</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Host</span><span class="o">:</span> <span class="l">scoring:8000</span>
+<span class="na">Content-Type</span><span class="o">:</span> <span class="l">application/json</span>
+<span class="na">Content-Length</span><span class="o">:</span> <span class="l">231</span>
+
+<span class="p">{</span><span class="nt">"tx_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tx000004521-0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ts"</span><span class="p">:</span><span class="w"> </span><span class="mf">1765459200.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TRANSFER"</span><span class="p">,</span><span class="w"> </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mf">181000.0</span><span class="p">,</span><span class="w"> </span><span class="err">...</span><span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li>The first line has the <strong>method</strong> (<code>POST</code>), the <strong>path</strong> (<code>/score</code>) and the protocol version.</li>
+<li>Then <strong>headers</strong>, <code>Name: value</code> pairs with metadata. <code>Content-Type: application/json</code> tells the server how to read the body.</li>
+<li>A blank line, then the <strong>body</strong>.</li>
+</ul>
+<p>And the response:</p>
+<div class="hl"><pre><span></span><code><span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">200</span> <span class="ne">OK</span>
+<span class="na">content-type</span><span class="o">:</span> <span class="l">application/json</span>
+
+<span class="p">{</span><span class="nt">"tx_id"</span><span class="p">:</span><span class="s2">"tx000004521-0"</span><span class="p">,</span><span class="nt">"score"</span><span class="p">:</span><span class="mf">0.93</span><span class="p">,</span><span class="nt">"is_fraud"</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">"threshold"</span><span class="p">:</span><span class="mf">0.41</span><span class="p">,</span><span class="nt">"model_version"</span><span class="p">:</span><span class="s2">"3"</span><span class="p">}</span>
+</code></pre></div>
+
+<p>The first line carries the <strong>status code</strong>, a three-digit number summarising what happened.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>When our API returns it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 OK</td>
+<td>it worked</td>
+<td>a payment was scored</td>
+</tr>
+<tr>
+<td>404 Not Found</td>
+<td>no such path</td>
+<td>you typo&rsquo;d <code>/scroe</code></td>
+</tr>
+<tr>
+<td>405 Method Not Allowed</td>
+<td>wrong method for this path</td>
+<td><code>GET /score</code> instead of <code>POST</code></td>
+</tr>
+<tr>
+<td>422 Unprocessable Entity</td>
+<td>the body is the wrong shape</td>
+<td>a negative amount, or a missing field</td>
+</tr>
+<tr>
+<td>500 Internal Server Error</td>
+<td>the server crashed while handling it</td>
+<td>a bug</td>
+</tr>
+<tr>
+<td>503 Service Unavailable</td>
+<td>the server is up but cannot serve right now</td>
+<td>no model loaded yet, or Redis unreachable</td>
+</tr>
+</tbody>
+</table>
+<p>The rule of thumb: 2xx means success, 4xx means <em>the client</em> did something wrong, 5xx means <em>the server</em> has a problem.</p>
+<p>The common <strong>methods</strong>: <code>GET</code> reads something (<code>GET /healthz</code>), <code>POST</code> sends data to be processed (<code>POST /score</code>), <code>PUT</code> and <code>PATCH</code> update, <code>DELETE</code> removes. An API that maps resources to paths and actions to methods like this is called a <strong>REST</strong> API.</p>
+<h2 id="try-the-scoring-api-in-your-browser">Try the scoring API in your browser</h2>
+<p>The simulation below imitates the real scoring service, including its validation rules and error codes. Try sending a valid payment, then break it: remove a field, make the amount negative, use <code>GET</code> instead of <code>POST</code>, or ask for a path that does not exist.</p>
+<figure class="sim" data-sim="http"><div class="sim-mount"></div><figcaption class="sim-print-note">Interactive simulation. Open this chapter in the web edition (docs/index.html in the repository) to run it.</figcaption></figure>
+<h2 id="json-the-shape-of-the-data">JSON: the shape of the data</h2>
+<p><strong>JSON</strong> (JavaScript Object Notation) is the text format of almost every API. It has only six kinds of values: objects <code>{"key": value}</code>, arrays <code>[1, 2, 3]</code>, strings <code>"text"</code>, numbers <code>42</code> or <code>3.14</code>, booleans <code>true</code>/<code>false</code>, and <code>null</code>. Keys are always strings in double quotes.</p>
+<p>JSON maps neatly onto Python: an object becomes a <code>dict</code>, an array a <code>list</code>, <code>null</code> becomes <code>None</code>. Python&rsquo;s built-in <code>json</code> module converts in both directions:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/producer.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">producer</span><span class="o">.</span><span class="n">produce</span><span class="p">(</span><span class="n">topic</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">rec</span><span class="p">[</span><span class="s2">"name_orig"</span><span class="p">],</span> <span class="n">value</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">rec</span><span class="p">),</span> <span class="n">on_delivery</span><span class="o">=</span><span class="n">_on_delivery</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/serving/consumer.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">events</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">value</span><span class="p">())</span> <span class="k">for</span> <span class="n">msg</span> <span class="ow">in</span> <span class="n">msgs</span> <span class="k">if</span> <span class="n">msg</span><span class="o">.</span><span class="n">error</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">]</span>
+</code></pre></div>
+
+<p><code>json.dumps</code> (&ldquo;dump to string&rdquo;) turns a Python dict into JSON text for Kafka. <code>json.loads</code> (&ldquo;load from string&rdquo;) turns the bytes back into a dict on the other side. Kafka itself never looks inside: to Kafka, a message is just bytes.</p>
+<aside class="callout c-python"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span class="callout-label">Python corner</span><span class=callout-title>The s in dumps and loads</span></div><div class="callout-body"><p><code>json.dump(obj, file)</code> writes to a file; <code>json.dumps(obj)</code> returns a string. Likewise <code>json.load(file)</code> and <code>json.loads(text)</code>. The trailing <code>s</code> stands for &ldquo;string&rdquo;. The training script uses <code>json.dumps(summary, indent=2)</code> to print a pretty, indented version of the results.</p></div></aside>
+<h2 id="curl-http-from-the-terminal">curl: HTTP from the terminal</h2>
+<p><code>curl</code> sends HTTP requests from the command line. You will use it constantly.</p>
+<div class="hl"><pre><span></span><code>curl<span class="w"> </span>localhost:8000/healthz<span class="w">                       </span><span class="c1"># GET, print the body</span>
+curl<span class="w"> </span>-i<span class="w"> </span>localhost:8000/healthz<span class="w">                    </span><span class="c1"># -i: also print status line and headers</span>
+curl<span class="w"> </span>-s<span class="w"> </span>localhost:8000/score<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>-H<span class="w"> </span><span class="s1">'content-type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>-d<span class="w"> </span><span class="s1">'{"tx_id": "t1", ...}'</span><span class="w">                    </span><span class="c1"># -d sends a body, which makes it a POST</span>
+curl<span class="w"> </span>-sf<span class="w"> </span>localhost:8000/readyz<span class="w">                    </span><span class="c1"># -f: exit with an error code on 4xx/5xx</span>
+</code></pre></div>
+
+<aside class="callout c-try"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg><span class="callout-label">Try it on the platform</span><span class=callout-title>See real status codes</span></div><div class="callout-body"><p>With the platform running:</p>
+<div class="hl"><pre><span></span><code>curl<span class="w"> </span>-i<span class="w"> </span>localhost:8000/healthz<span class="w">            </span><span class="c1"># 200</span>
+curl<span class="w"> </span>-i<span class="w"> </span>localhost:8000/nope<span class="w">               </span><span class="c1"># 404</span>
+curl<span class="w"> </span>-i<span class="w"> </span>localhost:8000/score<span class="w">              </span><span class="c1"># 405: GET is not allowed on /score</span>
+curl<span class="w"> </span>-i<span class="w"> </span>localhost:8000/score<span class="w"> </span>-H<span class="w"> </span><span class="s1">'content-type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"tx_id": "x"}'</span><span class="w">   </span><span class="c1"># 422</span>
+</code></pre></div>
+
+<p>Read the body of the 422 response carefully. FastAPI tells you exactly which fields are missing. Then open <a href="http://localhost:8000/docs">localhost:8000/docs</a>, click <strong>POST /score</strong>, then <strong>Try it out</strong>, and send a request from the browser. That page is generated automatically from the Python code; Chapter 17 shows how.</p></div></aside>
+<h2 id="numbers-every-engineer-should-know">Numbers every engineer should know</h2>
+<p>How long things take decides how systems are designed. These are rough orders of magnitude on modern hardware:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Time</th>
+<th>In human terms, if 1 ns were 1 second</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read from CPU cache</td>
+<td>about 1 ns</td>
+<td>1 second</td>
+</tr>
+<tr>
+<td>Read from main memory (RAM)</td>
+<td>about 100 ns</td>
+<td>under 2 minutes</td>
+</tr>
+<tr>
+<td>Redis lookup over the local network (round trip)</td>
+<td>about 100 to 500 µs</td>
+<td>1 to 6 days</td>
+</tr>
+<tr>
+<td>Read from an SSD</td>
+<td>about 100 µs</td>
+<td>about a day</td>
+</tr>
+<tr>
+<td>Round trip inside one data centre</td>
+<td>about 500 µs</td>
+<td>about 6 days</td>
+</tr>
+<tr>
+<td>A typical database query</td>
+<td>1 to 20 ms</td>
+<td>weeks to months</td>
+</tr>
+<tr>
+<td>Round trip from India to the US</td>
+<td>about 200 ms</td>
+<td>over 6 years</td>
+</tr>
+</tbody>
+</table>
+<p>Our scoring budget is 100 ms. Look at the table and you can see the design of the platform fall out of it: we cannot afford a database query per feature, so features live in <strong>Redis</strong>, in memory, and we fetch them in <strong>one round trip</strong> (Chapter 12 shows the pipelining trick). The model itself lives in the API&rsquo;s own memory, so scoring costs microseconds, not a network call.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>An IP address finds a machine; a port finds a program on it; DNS turns names into addresses. Docker and Kubernetes give containers DNS names like <code>redis</code>.</li>
+<li><code>localhost</code> means &ldquo;this machine&rdquo;, which inside a container is the container itself. Published ports connect your laptop to containers.</li>
+<li>Kafka clients reconnect to the address the broker advertises, which is why Redpanda has an internal and an external listener.</li>
+<li>HTTP requests have a method, path, headers and body; responses have a status code. 2xx success, 4xx client error, 5xx server error.</li>
+<li>JSON is the data format; <code>json.dumps</code> and <code>json.loads</code> convert between JSON text and Python objects.</li>
+<li>Latency numbers explain why features live in memory and are fetched in one round trip.</li>
+</ul>
+<h2 id="watch">Watch</h2>
+<a class="video" href="https://www.youtube.com/watch?v=iYM2zFP3Zn0" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">HTTP Crash Course and Exploration</span><span class="video-meta">Traversy Media · 40 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=iYM2zFP3Zn0</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=-MTSQjw5DrM" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">RESTful APIs in 100 Seconds</span><span class="video-meta">Fireship · 11 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=-MTSQjw5DrM</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=3rfLhqRrBn0" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Animated Computer Networks Full Course for Beginners</span><span class="video-meta">Sunny Dimalu · 4.5 h <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=3rfLhqRrBn0</span></span></a>
+<h2 id="certification">Certification</h2>
+<p>For networking, the classic vendor-neutral credential is CompTIA Network+. For this book&rsquo;s goals, it is optional: what you need is the working knowledge in this chapter, which every DevOps and data engineering interview assumes. The Kubernetes certifications in Chapter 21 test container networking in practice.</p>
+<h2 id="exercises">Exercises</h2>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Which address?</span></div><div class="ex-q"><p>For each program, which Kafka address should it use: (a) <code>fraud.producer</code> running in Compose, (b) a Python script you run on your laptop to read the <code>scores</code> topic, (c) the <code>rpk</code> tool run with <code>docker compose exec redpanda rpk ...</code>?</p></div><details class="ex-a"><summary>Show answer</summary><div><p>(a) <code>redpanda:9092</code>, set by the Compose environment. (b) <code>localhost:19092</code>, the published external listener. (c) Inside the Redpanda container itself, so <code>localhost:9092</code> (or <code>redpanda:9092</code>) works; <code>rpk</code> defaults to talking to the local broker.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Status code design</span></div><div class="ex-q"><p>The scoring service returns 503 (not 500) when the champion model is not loaded yet. Why is 503 the better choice?</p></div><details class="ex-a"><summary>Show answer</summary><div><p>500 says &ldquo;I hit a bug&rdquo;. 503 says &ldquo;I am working correctly but temporarily cannot serve; try again later&rdquo;. Load balancers, retrying clients and humans reading dashboards treat them differently: a 503 during startup is expected and retryable, while a 500 should page an engineer. Choosing the right code makes the system&rsquo;s behaviour readable.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Budget arithmetic</span></div><div class="ex-q"><p>Suppose each Redis round trip takes 0.4 ms and the service needs four <code>HMGET</code> calls per payment (2 roles × 2 windows). Roughly how long would 4 separate round trips take compared with one pipelined round trip? Why does this matter more at p99 than at p50?</p></div><details class="ex-a"><summary>Show answer</summary><div><p>Four sequential round trips cost about 4 × 0.4 = 1.6 ms; one pipelined round trip about 0.4 ms plus a little processing. At the median this is small, but each network round trip has a long tail (an occasional 5 to 20 ms hiccup). With four round trips per request, you have four chances to hit the tail, so the slow-request percentile (p99) gets much worse. Fewer round trips means fewer chances to be unlucky.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>JSON types</span></div><div class="ex-q"><p>In the payment JSON, <code>"ts": 1765459200.0</code>. What Python type does <code>json.loads</code> produce for it? What would it produce for <code>"ts": 1765459200</code>? Why does the scoring service not care?</p></div><details class="ex-a"><summary>Show answer</summary><div><p><code>1765459200.0</code> becomes a <code>float</code>, <code>1765459200</code> becomes an <code>int</code>. The service does not care because the Pydantic model declares <code>ts: float</code>, so FastAPI converts the integer to a float during validation, and the feature code calls <code>float(tx["ts"])</code> anyway. Declaring types at the boundary of a system removes a whole class of bugs.</p></div></details></div><div class="done-box"><button class="done-btn" id="done-btn" data-slug="03-networking-and-http"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Mark chapter as read</span></button></div><nav class="pager"><a class="prev" href="02-linux-and-the-terminal.html"><small>Previous</small><span>Linux and the Terminal</span></a><a class="next" href="04-git-and-github.html"><small>Next</small><span>Git and GitHub</span></a></nav></article></main><aside class="otp"><div class="otp-head">On this page</div><ol><li><a href="#every-arrow-is-a-network-call">Every arrow is a network call</a></li><li><a href="#addresses-ip-and-ports">Addresses: IP and ports</a></li><li><a href="#names-dns">Names: DNS</a></li><li><a href="#the-two-addresses-of-redpanda">The two addresses of Redpanda</a></li><li><a href="#tcp-a-reliable-pipe">TCP: a reliable pipe</a></li><li><a href="#http-the-language-of-the-web-and-of-apis">HTTP: the language of the web and of APIs</a></li><li><a href="#try-the-scoring-api-in-your-browser">Try the scoring API in your browser</a></li><li><a href="#json-the-shape-of-the-data">JSON: the shape of the data</a></li><li><a href="#curl-http-from-the-terminal">curl: HTTP from the terminal</a></li><li><a href="#numbers-every-engineer-should-know">Numbers every engineer should know</a></li><li><a href="#summary">Summary</a></li><li><a href="#watch">Watch</a></li><li><a href="#certification">Certification</a></li><li><a href="#exercises">Exercises</a></li></ol></aside></div><script src="../assets/js/book.js"></script>
+<script src="../assets/js/sims/http.js"></script></body></html>

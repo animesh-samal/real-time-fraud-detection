@@ -1,0 +1,253 @@
+---
+title: Continuous Integration with GitHub Actions
+part: 5
+subtitle: Every push tested, every image built, every model gated, automatically
+minutes: 45
+learn: explain continuous integration and delivery and why they matter for ML; read a workflow file (triggers, jobs, steps, needs, matrix, permissions, env, secrets, expressions); follow each of the three jobs in ci.yml; understand GHCR publishing, build caching, artifacts and the model quality gate; trigger and debug runs
+---
+
+## Integrate continuously, or suffer at the end
+
+In the 1990s, teams often developed features separately for months and then spent weeks in "integration hell" merging everything and discovering that nothing fitted together. **Continuous integration (CI)**, popularised by Extreme Programming and Martin Fowler's 2000 essay, flips this: everyone merges small changes frequently, and every change is **automatically built and tested**. Breakages are found within minutes, while the author still remembers what they changed.
+
+**Continuous delivery (CD)** extends this: every change that passes CI produces a releasable artifact (an image, a package), and deployment becomes a routine, automated step. For ML systems there is a third dimension, sometimes called **continuous training**: retrain and evaluate models automatically, and refuse to register a model that is worse than a threshold.
+
+This project's CI does all three in one workflow file.
+
+## GitHub Actions in one picture
+
+**GitHub Actions** (launched 2019) runs automation on GitHub's servers when things happen in a repository.
+
+- A **workflow** is a YAML file in `.github/workflows/`. Ours is `ci.yml`.
+- **Triggers** (`on:`) decide when it runs: a push, a pull request, a schedule, a manual button.
+- A workflow has **jobs**. Each job runs on a fresh virtual machine (a **runner**, here `ubuntu-latest`). Jobs run in parallel unless one `needs` another.
+- A job has **steps**, executed in order on the same machine. A step either runs shell commands (`run:`) or uses a reusable **action** (`uses:`), a packaged piece of automation published on GitHub.
+
+:::figure The three jobs of ci.yml and their dependencies
+<svg viewBox="0 0 720 210" width="720">
+<g font-family="Inter, sans-serif" font-size="12">
+<rect x="20" y="80" width="150" height="56" rx="12" fill="#4f46e5"/><text x="95" y="104" text-anchor="middle" fill="#fff" font-weight="700">push / PR / manual</text><text x="95" y="122" text-anchor="middle" fill="#e0e7ff">trigger</text>
+<rect x="220" y="80" width="150" height="56" rx="12" fill="#0d9488"/><text x="295" y="104" text-anchor="middle" fill="#fff" font-weight="700">test</text><text x="295" y="122" text-anchor="middle" fill="#ccfbf1">lint, pytest, manifests</text>
+<rect x="430" y="20" width="270" height="76" rx="12" fill="#0284c7"/><text x="565" y="44" text-anchor="middle" fill="#fff" font-weight="700">images (matrix × 5)</text><text x="565" y="62" text-anchor="middle" fill="#e0f2fe">build every image; push to GHCR</text><text x="565" y="78" text-anchor="middle" fill="#e0f2fe">only on main</text>
+<rect x="430" y="120" width="270" height="76" rx="12" fill="#d97706"/><text x="565" y="144" text-anchor="middle" fill="#fff" font-weight="700">register-model</text><text x="565" y="162" text-anchor="middle" fill="#fef3c7">train, gate precision ≥ 0.3, register</text><text x="565" y="178" text-anchor="middle" fill="#fef3c7">push to main or manual opt-in</text>
+<g stroke="#94a3b8" stroke-width="2" fill="none"><path d="M170 108 L220 108"/><path d="M370 108 L430 58"/><path d="M370 108 L430 158"/></g>
+<text x="400" y="104" text-anchor="middle" fill="#64748b" font-size="11">needs</text>
+</g>
+</svg>
+:::
+
+## Triggers and global settings
+
+```yaml file=.github/workflows/ci.yml
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      register_model:
+        description: Train and register a challenger model
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  MLFLOW_DISABLE_TELEMETRY: "true"
+  DO_NOT_TRACK: "true"
+```
+
+- Runs on every **push to main**, on every **pull request**, and manually via **workflow_dispatch**, which adds a "Run workflow" button in the Actions tab with a checkbox input, `register_model`.
+- `permissions: contents: read` restricts the automatic `GITHUB_TOKEN` to reading the repository by default. Jobs that need more ask for it explicitly. **Least privilege** limits the damage if a step or a third-party action is compromised.
+- `env:` at the top defines variables for every job.
+
+## Job 1: test
+
+```yaml file=.github/workflows/ci.yml
+test:
+  runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v5
+    - uses: actions/setup-python@v6
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: pip
+    - run: pip install -e ".[serving,training,producer,dev]"
+    - run: ruff check src tests
+    - run: pytest -q
+    - name: Validate deployment manifests
+      run: |
+        kubectl kustomize k8s > /dev/null
+        docker compose config -q
+```
+
+1. `actions/checkout` clones the repository onto the runner. `@v5` pins the action's major version.
+2. `actions/setup-python` installs Python 3.12. `${{ ... }}` is an **expression**, evaluated by Actions before the step runs; `env.PYTHON_VERSION` reads the global variable. `cache: pip` caches downloaded packages between runs, keyed on the dependency files.
+3. Install the project in editable mode with all dependency groups.
+4. **Lint** with ruff (Chapter 6): style problems and likely bugs fail the build.
+5. **Test** with pytest: all of the feature, sink, training and API tests, including the offline-versus-online skew test from Chapter 14.
+6. **Validate manifests** without deploying: `kubectl kustomize k8s` renders the Kubernetes YAML and fails on errors (the output is thrown away with `> /dev/null`); `docker compose config -q` parses and validates the Compose file quietly. The `|` makes a multi-line YAML string, run as a shell script.
+
+If any step exits with a non-zero code, the job fails and the later jobs, which `need` it, do not run.
+
+## Job 2: images, a matrix of five builds
+
+```yaml file=.github/workflows/ci.yml
+images:
+  needs: test
+  runs-on: ubuntu-latest
+  permissions:
+    contents: read
+    packages: write
+  strategy:
+    fail-fast: false
+    matrix:
+      include:
+        - { name: fraud-serving, dockerfile: docker/python.Dockerfile, extras: serving }
+        - { name: fraud-training, dockerfile: docker/python.Dockerfile, extras: training }
+        - { name: fraud-producer, dockerfile: docker/python.Dockerfile, extras: producer }
+        - { name: fraud-spark, dockerfile: docker/spark.Dockerfile, extras: "" }
+        - { name: fraud-mlflow, dockerfile: docker/mlflow.Dockerfile, extras: "" }
+  env:
+    PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+```
+
+- `needs: test`: only build images if tests passed.
+- `packages: write` lets this job push to **GitHub Container Registry (GHCR)**. Only this job gets that permission.
+- A **matrix** runs the same steps once per entry, in parallel: five jobs, each with `matrix.name`, `matrix.dockerfile` and `matrix.extras` set. `fail-fast: false` lets the other builds finish even if one fails, so you see all problems at once.
+- `PUSH` is `true` only for a push to `main`. Pull requests build images (proving the Dockerfiles work) but never publish them.
+
+```yaml file=.github/workflows/ci.yml
+- if: env.PUSH == 'true'
+  uses: docker/login-action@v3
+  with:
+    registry: ghcr.io
+    username: ${{ github.actor }}
+    password: ${{ secrets.GITHUB_TOKEN }}
+- uses: docker/build-push-action@v6
+  with:
+    context: .
+    file: ${{ matrix.dockerfile }}
+    build-args: ${{ matrix.extras && format('EXTRAS={0}', matrix.extras) || '' }}
+    push: ${{ env.PUSH == 'true' }}
+    tags: |
+      ghcr.io/${{ github.repository }}/${{ matrix.name }}:${{ github.sha }}
+      ghcr.io/${{ github.repository }}/${{ matrix.name }}:latest
+    cache-from: type=gha,scope=${{ matrix.name }}
+    cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+```
+
+- `if:` makes a step conditional: log in to GHCR only when pushing. `secrets.GITHUB_TOKEN` is a short-lived token GitHub creates for every run; secrets are masked in logs.
+- `matrix.extras && format('EXTRAS={0}', matrix.extras) || ''` is the expression language's version of a conditional: if `extras` is non-empty, produce `EXTRAS=serving`; otherwise an empty string (the Spark and MLflow Dockerfiles take no such argument).
+- Each image gets two **tags**: the exact commit SHA (immutable, for deployments and rollbacks) and `latest` (convenient for humans).
+- `cache-from` / `cache-to: type=gha` stores Docker layer cache in GitHub's cache service, one scope per image, so unchanged layers (Chapter 20) are not rebuilt on the next run. `mode=max` caches intermediate layers too.
+
+## Job 3: register-model, continuous training with a gate
+
+```yaml file=.github/workflows/ci.yml
+register-model:
+  needs: test
+  if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.register_model)
+  runs-on: ubuntu-latest
+  env:
+    MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI || 'sqlite:///mlflow.db' }}
+  steps:
+    # checkout, setup-python, pip install -e ".[training]"
+    - name: Train, evaluate and register challenger
+      run: >
+        python -m fraud.training.train --rows 500000 --profile deep
+        --register --alias challenger --min-precision 0.3 --out artifacts
+    - uses: actions/upload-artifact@v4
+      with:
+        name: model-${{ github.sha }}
+        path: |
+          artifacts/
+          mlflow.db
+          mlartifacts/
+        if-no-files-found: ignore
+```
+
+- **Job-level `if`**: run on pushes to main, or when someone clicks "Run workflow" with the box ticked. Not on pull requests, since training costs minutes of compute.
+- `MLFLOW_TRACKING_URI` uses a repository **secret** if one is configured, pointing at a shared MLflow server, and otherwise falls back to a local SQLite file. The same command works in both cases.
+- `run: >` is YAML's **folded** string: the lines are joined with spaces into one command.
+- `--min-precision 0.3` is the **quality gate**. If the challenger's test precision at 80% recall is below 0.3, `train.py` raises `SystemExit` with a message, the step fails, and the run is red. A broken feature, a bad data change or a bug that ruins the model cannot slip into the registry silently.
+- `upload-artifact` saves the model files, metrics and the SQLite registry as a downloadable **build artifact** named after the commit, so every run's model can be inspected later even without a shared MLflow.
+
+Watch a run unfold, and break things to see how failures propagate:
+
+[[sim:ci]]
+
+## Reading and debugging runs
+
+On GitHub, the **Actions** tab lists runs; click one to see the job graph, then a job to see each step's log. Failed steps are expanded automatically. Useful habits:
+
+- Reproduce locally first: the `test` job is just `ruff check src tests` and `pytest -q`, which you can run in seconds.
+- A red check on a pull request blocks nothing by default; **branch protection rules** (Settings → Branches) can require checks to pass before merging. That is how teams make CI mandatory.
+- **Re-run failed jobs** for flaky infrastructure issues, but never to make a genuinely failing test pass by luck.
+- Pin third-party actions to a version (`@v5`), or for maximum security to a full commit SHA, since an action runs with your job's permissions.
+
+## Try it on the platform
+
+:::try Make CI work for you
+1. In the repository on GitHub, open **Actions → CI** and look at the latest run on `main`: the three jobs, the five matrix builds, and the timing of each step.
+2. Open **Packages** on the repository page to see the published images, then pull one: `docker pull ghcr.io/<owner>/real-time-fraud-detection/fraud-serving:latest` (private repositories need `docker login ghcr.io` with a personal access token).
+3. Download the `model-<sha>` artifact from a run and open `artifacts/deep_metrics.json`: the same numbers MLflow would show.
+4. Click **Run workflow** on the CI page to trigger a manual run with the checkbox ticked, and watch `register-model`.
+5. On a branch, deliberately break a test (Chapter 6's experiment with `bucket_range`), push, open a pull request, and watch the `test` job fail and the other jobs never start. Then revert.
+:::
+
+## Summary
+
+- CI integrates and tests every change automatically; CD makes every passing change releasable; continuous training retrains and gates models.
+- Workflows are YAML: triggers, jobs on fresh runners, steps that run commands or use actions; `needs` orders jobs, matrices fan them out.
+- Least-privilege `permissions`, masked `secrets`, conditional steps and expressions keep pipelines safe and flexible.
+- Our pipeline: test (lint, tests, manifest validation) → images (five parallel builds with layer caching, pushed to GHCR only from main) and register-model (train, precision gate, register, upload artifacts).
+
+## Watch
+
+[[video:R8_veQiYBjI|GitHub Actions Tutorial: Basic Concepts and CI/CD Pipeline with Docker|TechWorld with Nana|English|30 min]]
+[[video:apGV9Kg7ics|Complete Git and GitHub Tutorial|Kunal Kushwaha|English (Indian)|long]]
+
+## Certification
+
+[[cert:GitHub Actions certification (GH-200)|GitHub and Microsoft|https://learn.microsoft.com/credentials/certifications/github-actions|Covers authoring workflows, actions, runners, secrets, artifacts and enterprise management: everything in this chapter and more.]]
+[[cert:GitHub certifications overview|GitHub|https://docs.github.com/en/get-started/showcase-your-expertise-with-github-certifications/about-github-certifications|GitHub Foundations is a gentler first step if you are new to GitHub itself.]]
+
+## Exercises
+
+:::exercise Which jobs run?
+For each event, list which of `test`, `images` (and whether it pushes) and `register-model` run: (a) a pull request; (b) a push to `main`; (c) a manual run with `register_model` unticked; (d) a push to a feature branch without a pull request.
+???
+(a) test; images (build only, no push); register-model does not run. (b) test; images (build and push to GHCR); register-model. (c) test; images (build only, since the event is not a push); register-model does not run because the input is false. (d) Nothing: `push` is limited to `branches: [main]`.
+:::
+
+:::exercise Read an expression
+What does `${{ secrets.MLFLOW_TRACKING_URI || 'sqlite:///mlflow.db' }}` evaluate to in a fork of the repository where the secret is not set? Why is this useful?
+???
+Secrets that are not set evaluate to an empty string, which is falsy, so the expression returns `sqlite:///mlflow.db`. The same workflow works out of the box for anyone (training against a local SQLite registry) and against a shared server once the secret is added, with no edits to the file.
+:::
+
+:::exercise Add a scheduled retrain
+Add a trigger that runs the workflow every Monday at 03:00 UTC, and make sure `register-model` runs on it.
+???
+Add under `on:`:
+```yaml
+  schedule:
+    - cron: "0 3 * * 1"
+```
+and extend the job condition: `if: github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.register_model)`.
+:::
+
+:::exercise The gate in Python
+Find the code in `train.py` that implements `--min-precision`, and explain how a Python exception becomes a red CI job.
+???
+At the end of `main()`: `if result.precision_at_recall < args.min_precision: raise SystemExit(f"precision@... < required ...")`. `SystemExit` with a string argument prints the message to stderr and makes the Python process exit with status 1. GitHub Actions treats any non-zero exit status of a `run:` step as a failure, marks the step and job red, and stops the job.
+:::
+
+:::exercise Least privilege
+Why does only the `images` job get `packages: write`? What could happen if the whole workflow had it?
+???
+Only that job needs to push images. If every job had write access to packages, a compromised dependency installed during `pip install` in the test job (or a malicious third-party action) could use the token to publish poisoned images under the project's name. Granting the permission to one job limits the blast radius.
+:::

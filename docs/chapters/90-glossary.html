@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Real-Time Fraud Detection Field Guide</title>
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body class="chapter" data-slug="90-glossary" style="--accent:#7c3aed"><header class="topbar"><button class="icon-btn" id="menu-btn" aria-label="Contents"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="topbar-title" href="../index.html">Real-Time Fraud Detection: Field Guide</a><div class="topbar-actions"><a class="pill" href="../fraud-platform-field-guide.pdf">PDF edition</a><button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div><div class="readbar" id="readbar"></div></header><div class="layout"><nav class="sidebar" id="sidebar"><a class="brand" href="../index.html"><span class="brand-mark">RT</span><span><b>Fraud Platform</b><small>Field Guide</small></span></a><div class="progress-summary"><div class="ps-bar"><div class="ps-fill" id="ps-fill"></div></div><span id="ps-text">0 of 0 chapters read</span></div><div class="toc-part" style="--accent:#4f46e5"><span></span>Start here</div><ol><li><a href="../chapters/01-the-big-picture.html" data-slug="01-the-big-picture"><span class="toc-num">1</span><span class="toc-title">The Big Picture</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#4f46e5"><span>Part 1</span>Foundations</div><ol><li><a href="../chapters/02-linux-and-the-terminal.html" data-slug="02-linux-and-the-terminal"><span class="toc-num">2</span><span class="toc-title">Linux and the Terminal</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/03-networking-and-http.html" data-slug="03-networking-and-http"><span class="toc-num">3</span><span class="toc-title">Networking, HTTP and JSON</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/04-git-and-github.html" data-slug="04-git-and-github"><span class="toc-num">4</span><span class="toc-title">Git and GitHub</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/05-python-core.html" data-slug="05-python-core"><span class="toc-num">5</span><span class="toc-title">Python, Part 1: The Language Core</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/06-python-professional.html" data-slug="06-python-professional"><span class="toc-num">6</span><span class="toc-title">Python, Part 2: The Professional Toolkit</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/07-data-structures-and-algorithms.html" data-slug="07-data-structures-and-algorithms"><span class="toc-num">7</span><span class="toc-title">Data Structures and Algorithms You Will Actually Use</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/08-numpy-and-pandas.html" data-slug="08-numpy-and-pandas"><span class="toc-num">8</span><span class="toc-title">NumPy and pandas</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0d9488"><span>Part 2</span>Data in motion</div><ol><li><a href="../chapters/09-streaming-fundamentals.html" data-slug="09-streaming-fundamentals"><span class="toc-num">9</span><span class="toc-title">Streaming Fundamentals</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/10-kafka-and-redpanda.html" data-slug="10-kafka-and-redpanda"><span class="toc-num">10</span><span class="toc-title">Apache Kafka and Redpanda</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/11-spark-structured-streaming.html" data-slug="11-spark-structured-streaming"><span class="toc-num">11</span><span class="toc-title">Apache Spark and Structured Streaming</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/12-redis.html" data-slug="12-redis"><span class="toc-num">12</span><span class="toc-title">Redis, the Online Feature Store</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#d97706"><span>Part 3</span>Machine learning</div><ol><li><a href="../chapters/13-machine-learning-foundations.html" data-slug="13-machine-learning-foundations"><span class="toc-num">13</span><span class="toc-title">Machine Learning Foundations</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/14-features-and-leakage.html" data-slug="14-features-and-leakage"><span class="toc-num">14</span><span class="toc-title">Features, Leakage and Training-Serving Skew</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/15-trees-boosting-lightgbm.html" data-slug="15-trees-boosting-lightgbm"><span class="toc-num">15</span><span class="toc-title">Decision Trees, Gradient Boosting and LightGBM</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/16-mlflow-and-mlops.html" data-slug="16-mlflow-and-mlops"><span class="toc-num">16</span><span class="toc-title">MLflow and the Discipline of MLOps</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#e11d48"><span>Part 4</span>Serving models</div><ol><li><a href="../chapters/17-fastapi.html" data-slug="17-fastapi"><span class="toc-num">17</span><span class="toc-title">FastAPI, the Scoring Service</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/18-shadow-deployment.html" data-slug="18-shadow-deployment"><span class="toc-num">18</span><span class="toc-title">Shadow Deployment and Safe Model Releases</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/19-performance-and-load-testing.html" data-slug="19-performance-and-load-testing"><span class="toc-num">19</span><span class="toc-title">Performance, Latency and Load Testing</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0284c7"><span>Part 5</span>Shipping and operating</div><ol><li><a href="../chapters/20-docker.html" data-slug="20-docker"><span class="toc-num">20</span><span class="toc-title">Docker and Docker Compose</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/21-kubernetes-and-kind.html" data-slug="21-kubernetes-and-kind"><span class="toc-num">21</span><span class="toc-title">Kubernetes and kind</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/22-prometheus-and-grafana.html" data-slug="22-prometheus-and-grafana"><span class="toc-num">22</span><span class="toc-title">Monitoring with Prometheus and Grafana</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/23-github-actions.html" data-slug="23-github-actions"><span class="toc-num">23</span><span class="toc-title">Continuous Integration with GitHub Actions</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#7c3aed"><span>Part 6</span>Beyond this book</div><ol><li><a href="../chapters/24-where-to-go-next.html" data-slug="24-where-to-go-next"><span class="toc-num">24</span><span class="toc-title">Where to Go Next</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li class="current"><a href="../chapters/90-glossary.html" data-slug="90-glossary"><span class="toc-num">A</span><span class="toc-title">Glossary</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/91-cheat-sheet.html" data-slug="91-cheat-sheet"><span class="toc-num">B</span><span class="toc-title">Command Cheat Sheet</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol></nav><main class="content"><article class="page"><header class="ch-head"><div class="ch-part">Beyond this book</div><div class="ch-num">Appendix A</div><h1>Glossary</h1><p class="ch-sub">Every term in this book, in one or two plain sentences</p><div class="ch-meta"><span>About 20 minutes</span></div></header><div class="learn"><div class="learn-head">In this chapter you will</div><ul><li>look up any term quickly</li><li>find the chapter that explains it in depth</li></ul></div><h2 id="how-to-use-this-glossary">How to use this glossary</h2>
+<p>Terms are in alphabetical order. The number in brackets is the chapter where the term is explained properly.</p>
+<h2 id="a-to-c">A to C</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Accuracy</strong></td>
+<td>Fraction of predictions that are correct. Useless on imbalanced data, where &ldquo;always say no&rdquo; scores 99.85%. (13)</td>
+</tr>
+<tr>
+<td><strong>Action (Spark)</strong></td>
+<td>An operation such as <code>count</code>, <code>show</code> or <code>write</code> that makes Spark actually compute. (11)</td>
+</tr>
+<tr>
+<td><strong>Alias (MLflow)</strong></td>
+<td>A movable name such as <code>champion</code> that points at one model version. (16)</td>
+</tr>
+<tr>
+<td><strong>Append / update / complete mode</strong></td>
+<td>Structured Streaming output modes: only final rows, only changed rows, or the whole result each batch. (11)</td>
+</tr>
+<tr>
+<td><strong>ASGI</strong></td>
+<td>The interface between async Python web servers (uvicorn) and apps (FastAPI). (17)</td>
+</tr>
+<tr>
+<td><strong>async / await</strong></td>
+<td>Python syntax for coroutines that pause while waiting on I/O so others can run. (6)</td>
+</tr>
+<tr>
+<td><strong>At-least-once</strong></td>
+<td>Delivery guarantee where nothing is lost but something may be processed twice; needs idempotent writes. (9, 12)</td>
+</tr>
+<tr>
+<td><strong>Bagging</strong></td>
+<td>Training many models independently on random samples and averaging them, as random forests do. (15)</td>
+</tr>
+<tr>
+<td><strong>Binary search</strong></td>
+<td>Finding a value in sorted data by halving the range each step: O(log n). (7)</td>
+</tr>
+<tr>
+<td><strong>Boosting</strong></td>
+<td>Training models in sequence, each correcting the errors of the previous ones. (15)</td>
+</tr>
+<tr>
+<td><strong>Broker</strong></td>
+<td>A Kafka server that stores partitions and serves producers and consumers. (10)</td>
+</tr>
+<tr>
+<td><strong>Bucket</strong></td>
+<td>A fixed time slot (1 minute or 1 hour here) holding a count and a sum for one account. (9, 12)</td>
+</tr>
+<tr>
+<td><strong>Build cache (Docker)</strong></td>
+<td>Reuse of unchanged image layers on rebuild; everything after the first change rebuilds. (20)</td>
+</tr>
+<tr>
+<td><strong>Cardinality</strong></td>
+<td>The number of distinct values; in Prometheus, the number of time series a metric produces. (22)</td>
+</tr>
+<tr>
+<td><strong>Champion / challenger</strong></td>
+<td>The model that decides, and the candidate scored in shadow beside it. (16, 18)</td>
+</tr>
+<tr>
+<td><strong>Checkpoint</strong></td>
+<td>Where a streaming job stores offsets and state so it can resume after a crash. (11)</td>
+</tr>
+<tr>
+<td><strong>CI / CD</strong></td>
+<td>Continuous integration (test every change) and continuous delivery (every passing change is releasable). (23)</td>
+</tr>
+<tr>
+<td><strong>ConfigMap</strong></td>
+<td>A Kubernetes object holding configuration as key-value pairs. (21)</td>
+</tr>
+<tr>
+<td><strong>Confusion matrix</strong></td>
+<td>Counts of true positives, false positives, false negatives and true negatives. (13)</td>
+</tr>
+<tr>
+<td><strong>Consumer group</strong></td>
+<td>Kafka consumers sharing the work of a topic; each partition goes to one member. (10)</td>
+</tr>
+<tr>
+<td><strong>Container</strong></td>
+<td>An isolated Linux process with its own filesystem view, network and limits. (20)</td>
+</tr>
+<tr>
+<td><strong>Coroutine</strong></td>
+<td>A function defined with <code>async def</code> that can pause at <code>await</code>. (6)</td>
+</tr>
+<tr>
+<td><strong>Counter</strong></td>
+<td>A Prometheus metric that only increases; you usually query its <code>rate</code>. (22)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="d-to-h">D to H</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dataclass</strong></td>
+<td>A Python class whose fields are declared with type hints; <code>@dataclass</code> writes <code>__init__</code> and friends. (6)</td>
+</tr>
+<tr>
+<td><strong>Decorator</strong></td>
+<td>A function that wraps another; applied with <code>@name</code> above a definition, as in <code>@app.post</code>. (6, 17)</td>
+</tr>
+<tr>
+<td><strong>Deployment (Kubernetes)</strong></td>
+<td>Manages a set of identical pods and rolling updates. (21)</td>
+</tr>
+<tr>
+<td><strong>Dictionary (dict)</strong></td>
+<td>Python&rsquo;s hash map: key to value lookup in O(1) on average. (5, 7)</td>
+</tr>
+<tr>
+<td><strong>Driver / executor</strong></td>
+<td>Spark&rsquo;s planning process and its worker processes. (11)</td>
+</tr>
+<tr>
+<td><strong>Early stopping</strong></td>
+<td>Stop adding trees when the validation score has not improved for N rounds. (13, 15)</td>
+</tr>
+<tr>
+<td><strong>Event time / processing time</strong></td>
+<td>When something happened, versus when the system handled it. (9)</td>
+</tr>
+<tr>
+<td><strong>Feature</strong></td>
+<td>A number describing an example, given to the model. Ours: 21 per payment. (14)</td>
+</tr>
+<tr>
+<td><strong>Feature store</strong></td>
+<td>A system that defines features once and serves them consistently for training and serving. (14)</td>
+</tr>
+<tr>
+<td><strong>f-string</strong></td>
+<td>A Python string literal with <code>{expressions}</code> inside, prefixed with <code>f</code>. (5)</td>
+</tr>
+<tr>
+<td><strong>Gauge</strong></td>
+<td>A Prometheus metric that can go up and down. (22)</td>
+</tr>
+<tr>
+<td><strong>GIL</strong></td>
+<td>Python&rsquo;s global interpreter lock: one thread runs Python bytecode at a time per process. (6)</td>
+</tr>
+<tr>
+<td><strong>Gradient boosting</strong></td>
+<td>Boosting where each new tree fits the gradient (residuals) of the loss. (15)</td>
+</tr>
+<tr>
+<td><strong>Hash (Redis)</strong></td>
+<td>A key holding a small field-to-value map; we store one per account, role and bucket size. (12)</td>
+</tr>
+<tr>
+<td><strong>Healthcheck / probe</strong></td>
+<td>A periodic check that a container is alive (liveness) or ready for traffic (readiness). (17, 20, 21)</td>
+</tr>
+<tr>
+<td><strong>HEXPIRE</strong></td>
+<td>Redis 7.4 command that sets a TTL on individual hash fields. (12)</td>
+</tr>
+<tr>
+<td><strong>Histogram (Prometheus)</strong></td>
+<td>Counts of observations per bucket, used to compute percentiles later. (22)</td>
+</tr>
+<tr>
+<td><strong>HPA</strong></td>
+<td>Kubernetes HorizontalPodAutoscaler: scales replicas to keep a metric near a target. (21)</td>
+</tr>
+<tr>
+<td><strong>Hyperparameter</strong></td>
+<td>A setting chosen before training, such as <code>num_leaves</code>. (13, 15)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="i-to-o">I to O</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Idempotent</strong></td>
+<td>Doing it twice has the same effect as doing it once. (9, 12)</td>
+</tr>
+<tr>
+<td><strong>Image (Docker)</strong></td>
+<td>A read-only, layered template from which containers are started. (20)</td>
+</tr>
+<tr>
+<td><strong>Imbalance</strong></td>
+<td>When one class is much rarer than the other: here about 1 fraud in 669. (13)</td>
+</tr>
+<tr>
+<td><strong>Lazy evaluation</strong></td>
+<td>Building a plan and computing only when a result is needed, as Spark does. (11)</td>
+</tr>
+<tr>
+<td><strong>Leakage</strong></td>
+<td>Using information at training time that would not exist at prediction time. (14)</td>
+</tr>
+<tr>
+<td><strong>Lifespan</strong></td>
+<td>FastAPI&rsquo;s startup and shutdown hook. (17)</td>
+</tr>
+<tr>
+<td><strong>Little&rsquo;s law</strong></td>
+<td>Requests in flight = arrival rate × time in system. (19)</td>
+</tr>
+<tr>
+<td><strong>Log loss</strong></td>
+<td>The loss for binary classification; punishes confident wrong answers heavily. (13)</td>
+</tr>
+<tr>
+<td><strong>Micro-batch</strong></td>
+<td>A small batch of new stream data processed on each trigger. (11)</td>
+</tr>
+<tr>
+<td><strong>Namespace (Kubernetes)</strong></td>
+<td>A named partition of a cluster; ours is <code>fraud</code>. (21)</td>
+</tr>
+<tr>
+<td><strong>NodePort</strong></td>
+<td>A Service type that opens the same port on every node. (21)</td>
+</tr>
+<tr>
+<td><strong>NumPy vectorisation</strong></td>
+<td>Applying an operation to a whole array in compiled code instead of a Python loop. (8)</td>
+</tr>
+<tr>
+<td><strong>Offset</strong></td>
+<td>A message&rsquo;s position in a Kafka partition. (10)</td>
+</tr>
+<tr>
+<td><strong>Overfitting</strong></td>
+<td>Learning noise in the training data so that new data is predicted worse. (13)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="p-to-s">P to S</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Partition (Kafka)</strong></td>
+<td>An ordered, append-only log; a topic is split into several for parallelism. (10)</td>
+</tr>
+<tr>
+<td><strong>Percentile (p95)</strong></td>
+<td>The value below which 95% of observations fall. (19)</td>
+</tr>
+<tr>
+<td><strong>Pipeline (Redis)</strong></td>
+<td>Sending many commands in one round trip. (12)</td>
+</tr>
+<tr>
+<td><strong>Pod</strong></td>
+<td>The smallest Kubernetes unit: one or more containers sharing a network address. (21)</td>
+</tr>
+<tr>
+<td><strong>Point-in-time rule</strong></td>
+<td>Features for an event at time t use only closed buckets that started inside the window. (14)</td>
+</tr>
+<tr>
+<td><strong>Precision / recall</strong></td>
+<td>Of flagged items, the share that are fraud; of all fraud, the share flagged. (13)</td>
+</tr>
+<tr>
+<td><strong>Precision at 80% recall</strong></td>
+<td>Best precision achievable while catching at least 80% of fraud. Our headline metric. (13)</td>
+</tr>
+<tr>
+<td><strong>Prefix sum</strong></td>
+<td>Running totals that let you sum any range with one subtraction. (7)</td>
+</tr>
+<tr>
+<td><strong>PromQL</strong></td>
+<td>Prometheus&rsquo;s query language. (22)</td>
+</tr>
+<tr>
+<td><strong>Pydantic</strong></td>
+<td>A library that validates data using classes with type hints. (17)</td>
+</tr>
+<tr>
+<td><strong>PR-AUC</strong></td>
+<td>Area under the precision-recall curve, computed as average precision. (13)</td>
+</tr>
+<tr>
+<td><strong>Registry (model)</strong></td>
+<td>A catalogue of named, versioned models with tags and aliases. (16)</td>
+</tr>
+<tr>
+<td><strong>Replica</strong></td>
+<td>One of several identical copies of a service. (21)</td>
+</tr>
+<tr>
+<td><strong>ROC-AUC</strong></td>
+<td>Probability that a random positive is scored above a random negative; flatters on imbalanced data. (13)</td>
+</tr>
+<tr>
+<td><strong>RocksDB state store</strong></td>
+<td>Spark&rsquo;s on-disk store for large streaming state. (11)</td>
+</tr>
+<tr>
+<td><strong>Service (Kubernetes)</strong></td>
+<td>A stable name and load balancer in front of a set of pods. (21)</td>
+</tr>
+<tr>
+<td><strong>Shadow deployment</strong></td>
+<td>Running a new model on real traffic without using its decisions. (18)</td>
+</tr>
+<tr>
+<td><strong>Shuffle</strong></td>
+<td>Moving data between Spark executors so rows with the same key meet. (11)</td>
+</tr>
+<tr>
+<td><strong>Skew (training-serving)</strong></td>
+<td>Features computed differently in training and serving. (14)</td>
+</tr>
+<tr>
+<td><strong>Stateful streaming</strong></td>
+<td>Stream processing that remembers values across batches, such as running totals. (9, 11)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="t-to-z">T to Z</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Threshold</strong></td>
+<td>The score above which a payment is flagged. Chosen on validation data and stored with the model. (13, 16)</td>
+</tr>
+<tr>
+<td><strong>Throughput</strong></td>
+<td>Work completed per unit of time, such as requests per second. (19)</td>
+</tr>
+<tr>
+<td><strong>Time split</strong></td>
+<td>Train on the past, validate and test on the future. (13)</td>
+</tr>
+<tr>
+<td><strong>tmpfs / emptyDir</strong></td>
+<td>An in-memory directory, empty on each start. (20, 21)</td>
+</tr>
+<tr>
+<td><strong>Topic</strong></td>
+<td>A named stream of messages in Kafka. (10)</td>
+</tr>
+<tr>
+<td><strong>Transformation (Spark)</strong></td>
+<td>A lazy operation such as <code>filter</code> or <code>groupBy</code> that builds a new DataFrame plan. (11)</td>
+</tr>
+<tr>
+<td><strong>Trigger</strong></td>
+<td>How often Structured Streaming runs a micro-batch: every 5 seconds here. (11)</td>
+</tr>
+<tr>
+<td><strong>TTL</strong></td>
+<td>Time to live: Redis deletes the key or field when it runs out. (12)</td>
+</tr>
+<tr>
+<td><strong>Tumbling window</strong></td>
+<td>Fixed-size, non-overlapping time windows. (9)</td>
+</tr>
+<tr>
+<td><strong>Type hint</strong></td>
+<td>An annotation like <code>x: float</code> describing expected types; not enforced at run time. (5)</td>
+</tr>
+<tr>
+<td><strong>Utilisation</strong></td>
+<td>Busy time divided by total time; latency explodes as it approaches 100%. (19)</td>
+</tr>
+<tr>
+<td><strong>Virtual environment</strong></td>
+<td>An isolated folder of installed Python packages for one project. (5)</td>
+</tr>
+<tr>
+<td><strong>Watermark</strong></td>
+<td>How long a streaming job waits for late events before finalising a window: 10 minutes here. (9, 11)</td>
+</tr>
+<tr>
+<td><strong>Workflow (GitHub Actions)</strong></td>
+<td>A YAML file defining triggers and jobs that GitHub runs automatically. (23)</td>
+</tr>
+<tr>
+<td><strong>YAML anchor</strong></td>
+<td><code>&amp;name</code> marks a block, <code>*name</code> reuses it, <code>&lt;&lt;:</code> merges it. (20)</td>
+</tr>
+</tbody>
+</table><div class="done-box"><button class="done-btn" id="done-btn" data-slug="90-glossary"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Mark chapter as read</span></button></div><nav class="pager"><a class="prev" href="24-where-to-go-next.html"><small>Previous</small><span>Where to Go Next</span></a><a class="next" href="91-cheat-sheet.html"><small>Next</small><span>Command Cheat Sheet</span></a></nav></article></main><aside class="otp"><div class="otp-head">On this page</div><ol><li><a href="#how-to-use-this-glossary">How to use this glossary</a></li><li><a href="#a-to-c">A to C</a></li><li><a href="#d-to-h">D to H</a></li><li><a href="#i-to-o">I to O</a></li><li><a href="#p-to-s">P to S</a></li><li><a href="#t-to-z">T to Z</a></li></ol></aside></div><script src="../assets/js/book.js"></script></body></html>
