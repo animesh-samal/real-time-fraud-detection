@@ -1,8 +1,12 @@
-# Real-Time Fraud Detection Platform
+# Vantix
+
+Real-time fraud decisioning platform.
 
 Event-driven fraud scoring for card transactions. Transactions stream through Kafka, Spark Structured Streaming maintains rolling spend and velocity features in Redis, and a FastAPI service scores each event with an in-memory LightGBM model. A challenger model runs in shadow beside the champion, and Prometheus and Grafana track throughput, latency, fraud rate and model disagreement.
 
-New to the stack? The [Field Guide](docs/README.md) is an interactive textbook that teaches every technology in this repository through its own code. Open `docs/index.html` or read the [PDF](docs/fraud-platform-field-guide.pdf).
+Product, sales and brand materials (overview, solution brief, value case, security overview, FAQ, pitch deck, one-pager and brand guidelines) are a static website in [`site/`](site/README.md); open `site/index.html`.
+
+New to the stack? The [Vantix Field Guide](docs/README.md) is an interactive textbook that teaches every technology in this repository through its own code. Open `docs/index.html` or read the [PDF](docs/fraud-platform-field-guide.pdf).
 
 ## Architecture
 
