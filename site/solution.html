@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardinel solution brief</title>
+<meta name="claude:search" content="Technical solution brief for Cardinel, written for architects and engineering buyers. It covers the streaming architecture, the 21 model features, point-in-time correctness, the scoring API contract, shadow deployment, model lifecycle, Kubernetes deployment, observability and measured performance.">
+<meta name="description" content="Technical solution brief for Cardinel, written for architects and engineering buyers. It covers the streaming architecture, the 21 model features, point-in-time correctness, the scoring API contract, shadow deployment, model lifecycle, Kubernetes deployment, observability and measured performance.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="assets/cardinel.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><img src="assets/logo-mark.svg" alt="">Cardinel</a><nav class="nav" aria-label="Site"><a href="index.html">Overview</a><a href="solution.html" aria-current="page">Solution brief</a><a href="value.html">Value case</a><a href="security.html">Security</a><a href="faq.html">FAQ</a><a href="deck.html">Pitch deck</a><a href="one-pager.html">One-pager</a><a href="brand.html">Brand</a></nav></div></header>
+<main>
+<section class="hero" style="padding-bottom:32px"><div class="wrap" style="display:block">
+<div class="kicker">Solution brief for technical buyers</div>
+<h1>Cardinel separates feature computation from scoring, so each scales on its own.</h1>
+<p class="lead">Streaming jobs keep behavioural features fresh in an in-memory store. A stateless scoring API reads them in one round trip and decides with an in-memory model. Everything runs as containers on Kubernetes, in your environment.</p>
+</div></section>
+<div class="wrap"><nav class="subnav" aria-label="Sections"><a href="#architecture">Architecture</a><a href="#features">Features</a><a href="#pit">Point-in-time</a><a href="#api">API</a><a href="#shadow">Shadow deployment</a><a href="#lifecycle">Model lifecycle</a><a href="#deploy">Deployment</a><a href="#observe">Observability</a><a href="#performance">Performance</a></nav></div>
+
+<section id="architecture"><div class="wrap">
+<h2>Architecture</h2>
+<p class="lead">Two paths meet at the feature store: a streaming path that writes behaviour, and a request path that reads it. The model registry feeds the request path without a redeploy.</p>
+<svg viewBox="0 0 1000 390" role="img" aria-label="Cardinel architecture: producers write to the event log; a streaming job writes aggregates to the feature store; the scoring API reads features in one round trip, runs champion and challenger models loaded from the registry, returns the decision and exports metrics to Prometheus and Grafana" style="margin-top:24px;width:100%">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6F84FF"/></marker></defs>
+<g fill="none" stroke="#6F84FF" stroke-width="2.5" marker-end="url(#a)">
+<path d="M150 90H220"/><path d="M402 90H472"/><path d="M654 90H724"/>
+<path d="M816 128V165H610V198"/><path d="M312 128V180H520V198"/>
+<path d="M726 245H656"/><path d="M564 290V318"/><path d="M654 275H690V344H724"/>
+</g>
+<g font-family="Inter,Segoe UI,sans-serif" font-size="15" text-anchor="middle">
+<g fill="#0B1033"><rect x="10" y="52" width="140" height="76" rx="12"/><rect x="222" y="52" width="180" height="76" rx="12"/><rect x="474" y="52" width="180" height="76" rx="12"/><rect x="726" y="52" width="180" height="76" rx="12"/><rect x="726" y="200" width="180" height="90" rx="12"/><rect x="726" y="320" width="180" height="56" rx="12"/></g>
+<rect x="474" y="200" width="180" height="90" rx="12" fill="#1F3BFF"/>
+<rect x="474" y="320" width="180" height="56" rx="12" fill="#E5243B"/>
+<g fill="#fff" font-weight="700">
+<text x="80" y="86">Producers</text><text x="312" y="86">Event log</text><text x="564" y="86">Streaming job</text><text x="816" y="86">Feature store</text>
+<text x="564" y="236">Scoring API</text><text x="816" y="236">Model registry</text><text x="564" y="353">Decision</text><text x="816" y="346">Metrics</text>
+</g>
+<g fill="#A5ACD3" font-size="13">
+<text x="80" y="108">payment systems</text><text x="312" y="108">Kafka API (Redpanda)</text><text x="564" y="108">Spark Streaming</text><text x="816" y="108">Redis</text>
+<text x="816" y="258">MLflow, by alias</text><text x="816" y="276">hot reload</text><text x="816" y="364">Prometheus, Grafana</text>
+</g>
+<g fill="#fff" font-size="13" opacity=".9"><text x="564" y="258">FastAPI, LightGBM</text><text x="564" y="276">champion + shadow</text></g>
+<g fill="#4A5275" font-size="13" text-anchor="start"><text x="322" y="172">scoring bridge</text><text x="660" y="158">one round trip</text></g>
+</g>
+</svg>
+<table class="stack" style="margin-top:32px"><thead><tr><th>Component</th><th>Technology</th><th>Responsibility</th></tr></thead><tbody>
+<tr><td>Event log</td><td>Kafka API (Redpanda)</td><td>Durable, replayable stream of transactions; absorbs bursts</td></tr>
+<tr><td>Streaming job</td><td>Spark Structured Streaming</td><td>Aggregates spend and count per payer and payee in 1-minute and 1-hour buckets</td></tr>
+<tr><td>Feature store</td><td>Redis 7.4+</td><td>Holds bucket aggregates; each bucket expires once no window reads it</td></tr>
+<tr><td>Scoring API</td><td>FastAPI, LightGBM</td><td>Builds features, scores in memory, returns decision with model version</td></tr>
+<tr><td>Model registry</td><td>MLflow</td><td>Tracks training runs and serves models by alias; scoring pods hot reload</td></tr>
+<tr><td>Observability</td><td>Prometheus, Grafana</td><td>Throughput, latency per stage, fraud rate, shadow disagreement</td></tr>
+<tr><td>Delivery</td><td>Docker, Kubernetes, GitHub Actions</td><td>Images, manifests, autoscaling, tests and gated model registration</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="features" style="background:var(--panel)"><div class="wrap">
+<h2>21 features from one definition</h2>
+<p class="lead">The same feature code runs offline for training and online for scoring, and an automated test checks that both return identical values.</p>
+<div class="grid" style="margin-top:24px">
+<div class="card"><h3>11 event features</h3><p>Amount and log amount, transaction type, hour of day, balances before and after for both parties, balance inconsistencies, and whether the payment drains the account.</p></div>
+<div class="card"><h3>8 rolling features</h3><p>Transaction count and total spend for the payer and for the payee, each over the last 1 hour (1-minute buckets) and last 24 hours (1-hour buckets).</p></div>
+<div class="card"><h3>2 derived features</h3><p>The payer's average transaction over 24 hours, and how this amount compares with it.</p></div>
+</div>
+</div></section>
+
+<section id="pit"><div class="wrap g2">
+<div><h2>Point-in-time correctness</h2>
+<p class="lead">Label leakage is the most common reason a fraud model looks excellent offline and disappoints live. Cardinel prevents it by construction.</p></div>
+<div>
+<div class="steps" style="grid-template-columns:minmax(0,1fr)">
+<div class="step"><h4>Only closed buckets count</h4><p>A transaction sees aggregates from buckets that closed before it. The event itself and the still-open bucket are excluded, so training never sees the future and live scoring tolerates up to one bucket of streaming lag.</p></div>
+<div class="step"><h4>Time-based evaluation</h4><p>Models are validated and tested on transactions that occur after the training period, the way they will be used.</p></div>
+<div class="step"><h4>Threshold chosen before the test</h4><p>The decision threshold is set on validation data at the target recall, then reported once on the held-out period.</p></div>
+</div></div>
+</div></section>
+
+<section id="api" class="band"><div class="wrap g2">
+<div><h2>Scoring API contract</h2>
+<p class="lead">One JSON request per transaction. The response carries everything an audit trail needs.</p>
+<table style="margin-top:16px"><tbody>
+<tr><td><code>POST /score</code></td><td class="muted">Score one transaction</td></tr>
+<tr><td><code>GET /models</code></td><td class="muted">Live model versions and thresholds</td></tr>
+<tr><td><code>GET /healthz</code>, <code>/readyz</code></td><td class="muted">Liveness and readiness probes</td></tr>
+<tr><td><code>GET /metrics</code></td><td class="muted">Prometheus metrics</td></tr>
+</tbody></table></div>
+<div>
+<pre>POST /score
+{ "tx_id": "t1", "ts": 1765400000, "type": "TRANSFER",
+  "amount": 181.0, "name_orig": "C1", "name_dest": "C2",
+  "old_balance_orig": 181.0, "new_balance_orig": 0.0,
+  "old_balance_dest": 0.0, "new_balance_dest": 0.0 }
+
+200 OK
+{ "tx_id": "t1", "score": 0.97, "is_fraud": true,
+  "threshold": 0.41, "model_version": "7" }</pre>
+<p class="note">Example values. Account identifiers can be pseudonymised before they reach Cardinel; no card number is required.</p>
+</div>
+</div></section>
+
+<section id="shadow"><div class="wrap g2">
+<div><h2>Shadow deployment</h2>
+<p class="lead">The challenger scores the same features as the champion, after the response has been sent, so it adds no latency to callers and cannot affect a decision.</p></div>
+<div class="grid">
+<div class="card"><h3>Disagreement rate</h3><p>How often the challenger would have decided differently, tracked live in Grafana.</p></div>
+<div class="card"><h3>Score delta</h3><p>Distribution of the difference between challenger and champion scores.</p></div>
+<div class="card"><h3>Latency comparison</h3><p>Inference time for each model, so a slower challenger is caught before promotion.</p></div>
+<div class="card"><h3>One-step promotion</h3><p>Moving the champion alias swaps models in every pod with zero downtime; the previous champion is kept for instant rollback.</p></div>
+</div>
+</div></section>
+
+<section id="lifecycle" style="background:var(--panel)"><div class="wrap">
+<h2>Model lifecycle</h2>
+<div class="steps" style="margin-top:24px">
+<div class="step"><h4>Train</h4><p>LightGBM on point-in-time features with time-based splits; runs tracked in MLflow.</p></div>
+<div class="step"><h4>Gate</h4><p>CI fails the build if precision at the target recall falls below a set minimum.</p></div>
+<div class="step"><h4>Register</h4><p>Passing models are registered under the challenger alias.</p></div>
+<div class="step"><h4>Shadow</h4><p>Scoring pods pick up the challenger automatically and compare it on live traffic.</p></div>
+<div class="step"><h4>Promote or roll back</h4><p>Champion moves to the challenger; previous-champion stays one command away.</p></div>
+</div>
+</div></section>
+
+<section id="deploy"><div class="wrap g2">
+<div><h2>Deployment</h2><p class="lead">Cardinel deploys into your Kubernetes cluster or runs on a single host with Docker Compose for evaluation. Transaction data stays in your environment.</p></div>
+<table class="stack"><thead><tr><th>Area</th><th>What ships</th></tr></thead><tbody>
+<tr><td>Packaging</td><td>Five container images (serving, training, producer, streaming, registry), all running as non-root users</td></tr>
+<tr><td>Orchestration</td><td>Kustomize manifests for every component; tested locally with kind</td></tr>
+<tr><td>Scaling</td><td>Scoring runs 2 to 6 replicas under a CPU-based autoscaler (target 70%)</td></tr>
+<tr><td>Health</td><td>Liveness and readiness probes; readiness waits for models and the feature store</td></tr>
+<tr><td>CI/CD</td><td>Lint, unit tests, manifest validation, image builds to a registry, gated model registration</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="observe" style="background:var(--panel)"><div class="wrap">
+<h2>Observability</h2>
+<p class="lead">A provisioned Grafana dashboard reads Prometheus metrics exported by every scoring pod.</p>
+<div class="grid" style="margin-top:24px">
+<div class="card"><h3>Throughput</h3><p>Scoring requests per second by status.</p></div>
+<div class="card"><h3>Latency by stage</h3><p>End-to-end, feature fetch and model inference histograms.</p></div>
+<div class="card"><h3>Fraud rate</h3><p>Predictions by model and decision, and the score distribution.</p></div>
+<div class="card"><h3>Champion vs challenger</h3><p>Comparisons, disagreements, score delta and live model versions.</p></div>
+</div>
+</div></section>
+
+<section id="performance"><div class="wrap">
+<h2>Measured performance</h2>
+<table class="stack" style="margin-top:16px"><thead><tr><th>Measure</th><th>Result</th><th>Conditions</th></tr></thead><tbody>
+<tr><td>Latency at 500 events/s</td><td>p95 48 ms, p99 92 ms, 0 errors</td><td>k6, 60 s, full stack on one 4 vCPU host with live streaming traffic</td></tr>
+<tr><td>Latency at 800 events/s</td><td>p95 186 ms</td><td>Same host; above the 100 ms target, so production adds scoring replicas</td></tr>
+<tr><td>Precision at 80% recall</td><td>0.77</td><td>Champion model, held-out last 20% of time</td></tr>
+<tr><td>PR-AUC</td><td>0.87</td><td>Same held-out period</td></tr>
+<tr><td>Class imbalance</td><td>1:668</td><td>1 million synthetic PaySim-style transactions</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:12px">Model metrics come from synthetic data and will differ on real transactions. A pilot measures them on yours.</p>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<a class="logo" href="index.html" style="color:#fff"><img src="assets/logo-mark.svg" alt="">Cardinel</a>
+<small>Cardinel is a real-time fraud decisioning platform. Performance figures on this site were measured on the Cardinel reference stack with synthetic PaySim-style data on a single 4 vCPU host. Results on production data will differ and are established during a pilot.</small>
+</div></footer>
+</body>
+</html>

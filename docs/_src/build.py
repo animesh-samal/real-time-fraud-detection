@@ -317,6 +317,7 @@ def head(title: str, prefix: str) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
+<link rel="icon" href="{prefix}../site/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{prefix}assets/css/book.css">
 <link rel="stylesheet" href="{prefix}assets/css/code.css">
 <script>try{{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}</script>
@@ -331,7 +332,7 @@ def chapter_label(ch: Chapter) -> str:
 def sidebar(chapters: list[Chapter], current: Chapter | None, prefix: str) -> str:
     out = [
         f'<nav class="sidebar" id="sidebar"><a class="brand" href="{prefix}index.html">'
-        f'<span class="brand-mark">RT</span><span><b>Fraud Platform</b><small>Field Guide</small></span></a>'
+        f'<span class="brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F3BFF"/><path d="M22.5 22.5 C19 16 15.5 12 11 9.5 C19 9.5 26.5 13 31 19.5 Z" fill="#E5243B"/><path d="M44.5 26A14.5 14.5 0 1 0 44.5 44" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M41 32 L53 35 L41 38 Z" fill="#E5243B" stroke="#E5243B" stroke-width="1.5" stroke-linejoin="round"/><circle cx="35" cy="31.5" r="2.8" fill="#fff"/></svg></span><span><b>Cardinel</b><small>Field Guide</small></span></a>'
         '<div class="progress-summary"><div class="ps-bar"><div class="ps-fill" id="ps-fill"></div></div>'
         '<span id="ps-text">0 of 0 chapters read</span></div>'
     ]
@@ -362,7 +363,7 @@ def topbar(prefix: str) -> str:
         '<header class="topbar"><button class="icon-btn" id="menu-btn" aria-label="Contents">'
         '<svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2">'
         '<path d="M3 6h18M3 12h18M3 18h18"/></svg></button>'
-        f'<a class="topbar-title" href="{prefix}index.html">{BOOK_TITLE}: Field Guide</a>'
+        f'<a class="topbar-title" href="{prefix}index.html">Cardinel Field Guide: {BOOK_TITLE}</a>'
         '<div class="topbar-actions">'
         f'<a class="pill" href="{prefix}fraud-platform-field-guide.pdf">PDF edition</a>'
         '<button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">'
@@ -482,14 +483,15 @@ def index_page(chapters: list[Chapter]) -> str:
         + '<div class="layout">'
         + sidebar(chapters, None, "")
         + '<main class="content"><div class="cover">'
-        + '<div class="cover-text"><div class="eyebrow">An interactive textbook</div>'
+        + '<div class="cover-text"><div class="eyebrow">The Cardinel Field Guide, an interactive textbook</div>'
         + f"<h1>{BOOK_TITLE}</h1><p class='cover-sub'>{BOOK_SUBTITLE}</p>"
-        + "<p>This book teaches every technology inside a working fraud detection platform, from the Linux "
+        + "<p>This book teaches every technology inside Cardinel, a working fraud detection platform, from the Linux "
         + "shell to Kubernetes, from a Python dictionary to a gradient-boosted model, by following one card "
         + "transaction on its 50-millisecond journey. Read a chapter, play with its simulation, then run the "
         + "same thing on the real platform.</p>"
         + f'<div class="cover-cta"><a class="btn primary" href="chapters/{first.href}">Start reading</a>'
         + '<a class="btn" href="fraud-platform-field-guide.pdf">Download the PDF</a>'
+        + '<a class="btn" href="../site/index.html">Cardinel product site</a>'
         + f'<a class="btn" href="{REPO_URL}" target="_blank" rel="noopener">The platform on GitHub</a></div></div>'
         + COVER_ART
         + "</div>"

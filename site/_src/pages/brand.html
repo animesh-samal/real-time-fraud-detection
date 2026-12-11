@@ -1,0 +1,102 @@
+title: Cardinel brand guidelines
+desc: Brand guidelines for Cardinel. Covers the name and how to write it, the logo mark and wordmark with clear space and misuse rules, the colour palette with hex values, typography, voice and tone, approved messaging and boilerplate, and the rule for using performance claims.
+---
+<section class="hero" style="padding-bottom:32px"><div class="wrap" style="display:block">
+<div class="kicker">Brand guidelines</div>
+<h1>Cardinel is precise, calm and evidence-led.</h1>
+<p class="lead">These guidelines keep every Cardinel page, deck and message consistent. The source files live in <code>site/assets</code>.</p>
+</div></section>
+<div class="wrap"><nav class="subnav" aria-label="Sections"><a href="#name">Name</a><a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Typography</a><a href="#voice">Voice</a><a href="#messaging">Messaging</a><a href="#claims">Claims</a></nav></div>
+
+<section id="name"><div class="wrap g2">
+<div><h2>Name</h2><p class="lead">Cardinel joins card and sentinel: a guard standing over every card payment. It also nods to the cardinal, a small red bird that is alert, quick and hard to miss.</p></div>
+<table class="stack"><thead><tr><th>Use</th><th>Avoid</th></tr></thead><tbody>
+<tr><td>Cardinel</td><td>CARDINEL, cardinel, Cardinelle</td></tr>
+<tr><td>Cardinel scores each transaction</td><td>The Cardinel scores, Cardinel's AI, Cardinal for the product</td></tr>
+<tr><td>the Cardinel platform, the Cardinel scoring API</td><td>Cardinel Fraud AI Engine</td></tr>
+<tr><td>Cardinel Field Guide (the training book)</td><td>Cardinel Academy, Cardinel University</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="logo" style="background:var(--panel)"><div class="wrap">
+<h2>Logo</h2>
+<p class="lead">The mark is a C drawn as a cardinal's head: a red crest, a watchful eye and a red beak pointing forward, the direction every transaction travels. Use the full logo where space allows and the mark alone for icons and avatars.</p>
+<div class="grid" style="margin-top:24px">
+<div class="card" style="background:#fff;display:grid;place-items:center;min-height:180px"><img src="assets/logo.svg" alt="Cardinel logo on white" style="height:56px"></div>
+<div class="card" style="background:#0B1033;display:grid;place-items:center;min-height:180px"><img src="assets/logo-reverse.svg" alt="Cardinel logo reversed on ink" style="height:56px"></div>
+<div class="card" style="background:#1F3BFF;display:grid;place-items:center;min-height:180px"><img src="assets/logo-mark.svg" alt="Cardinel mark" style="height:88px;border-radius:20px;box-shadow:0 0 0 2px #fff"></div>
+</div>
+<div class="g2" style="margin-top:28px">
+<div><h3>Files</h3><p class="muted"><code>logo.svg</code> for light backgrounds, <code>logo-reverse.svg</code> for ink and cobalt, <code>logo-mark.svg</code> and <code>favicon.svg</code> for small sizes.</p>
+<h3>Clear space and size</h3><p class="muted">Keep clear space equal to half the mark's height on every side. Minimum size is 24 px for the mark and 96 px wide for the full logo.</p></div>
+<div><h3>Do not</h3><p class="muted">Recolour the crest or beak, separate them from the C, rotate or stretch the mark, add effects or outlines, place the dark logo on cobalt, or set the wordmark in another typeface.</p></div>
+</div>
+</div></section>
+
+<section id="colour"><div class="wrap">
+<h2>Colour</h2>
+<p class="lead">Cobalt leads, ink grounds, cardinal red is used sparingly for the one thing that needs attention. Clear green marks approved or healthy states only.</p>
+<div class="grid" style="margin-top:24px" id="sw"></div>
+<p class="note" style="margin-top:16px">Proportion guide: white or ink 70%, cobalt 20%, mist 8%, cardinal red and clear 2% together. Body text is always ink on light or near-white on ink.</p>
+</div></section>
+
+<section id="type" style="background:var(--panel)"><div class="wrap g2">
+<div><h2>Typography</h2><p class="lead">Three Google Fonts families, each with system fallbacks so pages read well offline.</p></div>
+<div>
+<div class="card" style="margin-bottom:16px"><p class="muted" style="font-size:14px">Display: Manrope 700 and 800</p><p style="font:800 36px/1.05 var(--display);letter-spacing:-.03em;margin:0">Decide before it settles.</p></div>
+<div class="card" style="margin-bottom:16px"><p class="muted" style="font-size:14px">Body: Inter 400, 500 and 600</p><p style="margin:0">Cardinel scores each transaction as it happens, using behaviour from the last hour and day.</p></div>
+<div class="card"><p class="muted" style="font-size:14px">Data and code: IBM Plex Mono 500</p><p style="font:500 18px var(--mono);margin:0">p95 48 ms  |  POST /score</p></div>
+<p class="note" style="margin-top:12px">Headlines 32 to 54 px with tight leading and sentence case. Body 16 to 19 px. Never set text below 13 px.</p>
+</div>
+</div></section>
+
+<section id="voice"><div class="wrap">
+<h2>Voice</h2>
+<p class="lead">Cardinel speaks like a senior risk engineer briefing an executive: short sentences, concrete numbers, no hype.</p>
+<div class="grid" style="margin-top:24px">
+<div class="card"><h3>Precise</h3><p>Say what was measured and under what conditions. Prefer a number to an adjective.</p></div>
+<div class="card"><h3>Calm</h3><p>Fraud is serious, not frightening. No alarm language, exclamation marks or emoji.</p></div>
+<div class="card"><h3>Plain</h3><p>Explain the mechanism in everyday words, then name the technology for those who need it.</p></div>
+<div class="card"><h3>Honest</h3><p>State limits and roadmap items openly. Trust is the product.</p></div>
+</div>
+<table class="stack" style="margin-top:28px"><thead><tr><th>Write</th><th>Not</th></tr></thead><tbody>
+<tr><td>p95 latency of 48 ms at 500 events per second</td><td>Blazing-fast, lightning speed</td></tr>
+<tr><td>Proves new models on live traffic before they decide</td><td>Revolutionary AI that never makes mistakes</td></tr>
+<tr><td>No production customers yet; start with a pilot</td><td>Trusted by leading banks</td></tr>
+<tr><td>Reason codes are on the roadmap</td><td>Fully explainable AI</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="messaging" class="band"><div class="wrap">
+<h2>Messaging</h2>
+<div class="g2" style="margin-top:24px">
+<div>
+<h3>Positioning</h3><p class="muted">For payment and card businesses that must stop fraud inside the transaction flow, Cardinel is the real-time fraud decisioning platform that scores every transaction on fresh behaviour and lets teams prove new models on live traffic before they go live.</p>
+<h3>Tagline</h3><p class="muted">Score every transaction before it settles.</p>
+<h3>One line</h3><p class="muted">Real-time fraud decisions, with models you can change safely.</p>
+</div>
+<div>
+<h3>Boilerplate</h3><p class="muted">Cardinel is a real-time fraud decisioning platform for card and payment transactions. It computes rolling spend and velocity features from a live event stream, scores each transaction in tens of milliseconds, and runs challenger models in shadow beside the champion so new models are proven before they decide. Cardinel is self-hosted on Kubernetes and keeps transaction data in the customer's environment.</p>
+<h3>Three pillars</h3><p class="muted">Real-time scoring. Leakage-proof features. Shadow releases.</p>
+</div>
+</div>
+</div></section>
+
+<section id="claims"><div class="wrap narrow">
+<h2>Claims</h2>
+<p class="lead">Only use figures measured on the Cardinel reference stack, always with their conditions. Never cite customers, logos, testimonials or savings that have not happened.</p>
+<table class="stack"><thead><tr><th>Approved figure</th><th>Required condition</th></tr></thead><tbody>
+<tr><td>p95 48 ms, p99 92 ms at 500 events/s</td><td>Full stack on one 4 vCPU host, k6, 60 s</td></tr>
+<tr><td>p95 186 ms at 800 events/s</td><td>Same host; state that it exceeds the 100 ms target</td></tr>
+<tr><td>Precision 0.77 at 80% recall</td><td>Synthetic PaySim-style data, held-out future period</td></tr>
+<tr><td>PR-AUC 0.87</td><td>Same data and period</td></tr>
+<tr><td>Fraud rate 1:668</td><td>1 million synthetic transactions</td></tr>
+</tbody></table>
+</div></section>
+
+<script>
+{
+const C=[['Cobalt','#1F3BFF','Primary brand, buttons, key figures'],['Ink','#0B1033','Text, dark bands, footer'],['Cardinal red','#E5243B','Fraud flag and focus only'],['Clear','#12A37A','Approved and healthy states'],['Mist','#F3F5FF','Panels and cards'],['Slate','#4A5275','Secondary text'],['Night','#080C24','Dark mode background'],['Periwinkle','#6F84FF','Cobalt on dark backgrounds']];
+document.getElementById('sw').innerHTML=C.map(([n,h,u])=>`<div class="card" style="padding:0;overflow:hidden"><div style="height:96px;background:${h}"></div><div style="padding:16px"><h3 style="margin:0">${n}</h3><code>${h}</code><p class="note" style="margin:6px 0 0">${u}</p></div></div>`).join('');
+}
+</script>

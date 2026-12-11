@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardinel one-pager</title>
+<meta name="claude:search" content="Executive one-pager for Cardinel, the real-time fraud decisioning platform. A single page summarising the problem, what Cardinel does, measured results, how it deploys, and the proposed pilot, for business leaders and stakeholders.">
+<meta name="description" content="Executive one-pager for Cardinel, the real-time fraud decisioning platform. A single page summarising the problem, what Cardinel does, measured results, how it deploys, and the proposed pilot, for business leaders and stakeholders.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="assets/cardinel.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><img src="assets/logo-mark.svg" alt="">Cardinel</a><nav class="nav" aria-label="Site"><a href="index.html">Overview</a><a href="solution.html">Solution brief</a><a href="value.html">Value case</a><a href="security.html">Security</a><a href="faq.html">FAQ</a><a href="deck.html">Pitch deck</a><a href="one-pager.html" aria-current="page">One-pager</a><a href="brand.html">Brand</a></nav></div></header>
+<main>
+<style>
+.op{max-width:980px;margin:32px auto;padding:0 20px}
+.op-head{background:var(--band);color:var(--band-ink);border-radius:20px 20px 0 0;padding:36px}
+.op-head h1{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
+.op-head p{color:#C9CEEA;font-size:17px;max-width:720px;margin:0}
+.op-body{border:1px solid var(--line);border-top:0;border-radius:0 0 20px 20px;padding:32px 36px}
+.op-body h2{font-size:20px;margin:28px 0 10px}
+.op-body h2:first-child{margin-top:0}
+.op-body ul{margin:0;padding-left:20px}.op-body li{margin-bottom:6px}
+@media print{.op{margin:0}.op-head,.op-body{border-radius:0}}
+</style>
+<div class="op">
+<div class="op-head">
+<img src="assets/logo-reverse.svg" alt="Cardinel" style="height:36px;margin-bottom:24px">
+<h1>Fraud decisions in tens of milliseconds, with models you can change safely.</h1>
+<p>Cardinel scores every card and payment transaction as it happens, using the payer's and payee's behaviour over the last hour and day, and proves new models on live traffic before they decide anything.</p>
+</div>
+<div class="op-body">
+<div class="g2" style="gap:36px">
+<div>
+<h2>The problem</h2>
+<ul>
+<li>Fraud decisions must land inside the payment window, but batch features are hours old.</li>
+<li>Models that look strong offline often disappoint live because training saw information from the future.</li>
+<li>Releasing a new model is risky, so teams update rarely and fraud patterns move ahead of them.</li>
+</ul>
+<h2>What Cardinel does</h2>
+<ul>
+<li><b>Real-time scoring.</b> One API call returns score, decision, threshold and model version.</li>
+<li><b>Fresh behaviour.</b> Rolling spend and velocity per payer and payee, over 1 hour and 24 hours.</li>
+<li><b>Leakage-proof training.</b> One feature definition, point-in-time rules and time-based testing.</li>
+<li><b>Shadow releases.</b> A challenger scores live traffic silently; promotion and rollback take one step.</li>
+<li><b>Built to operate.</b> Containers, Kubernetes autoscaling, CI gates, Prometheus and Grafana.</li>
+</ul>
+</div>
+<div>
+<h2>Measured results</h2>
+<div class="stats">
+<div class="stat"><b>48 ms</b><span>p95 latency at 500 events/s</span></div>
+<div class="stat"><b>0.77</b><span>precision at 80% recall</span></div>
+<div class="stat"><b>0.87</b><span>PR-AUC</span></div>
+<div class="stat"><b>1:668</b><span>fraud to genuine</span></div>
+</div>
+<p class="note" style="margin-top:8px">Reference stack, 1 million synthetic transactions, one 4 vCPU host. Results on your data are measured in the pilot.</p>
+<h2>Deployment</h2>
+<ul>
+<li>Self-hosted in your Kubernetes cluster; data never leaves your environment.</li>
+<li>No card numbers or personal data required.</li>
+<li>Integrate through a Kafka topic or a JSON API.</li>
+</ul>
+<h2>Proposed pilot</h2>
+<ul>
+<li>Replay and train on your historical transactions.</li>
+<li>Run in shadow beside current controls.</li>
+<li>Decide on go-live with measured precision, recall and latency.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<p class="note noprint" style="text-align:center;margin-bottom:40px">Share this page by link. More detail: <a href="solution.html">solution brief</a>, <a href="security.html">security</a>, <a href="value.html">value case</a>.</p>
+</main>
+<footer class="foot"><div class="wrap">
+<a class="logo" href="index.html" style="color:#fff"><img src="assets/logo-mark.svg" alt="">Cardinel</a>
+<small>Cardinel is a real-time fraud decisioning platform. Performance figures on this site were measured on the Cardinel reference stack with synthetic PaySim-style data on a single 4 vCPU host. Results on production data will differ and are established during a pilot.</small>
+</div></footer>
+</body>
+</html>
