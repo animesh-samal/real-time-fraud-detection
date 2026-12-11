@@ -1,0 +1,70 @@
+title: Vantix security and compliance
+desc: Security and compliance overview for Vantix. It explains the deployment model, what transaction data Vantix needs and keeps, which controls ship today, which are configured at deployment, what is on the roadmap, and how Vantix supports audit, model governance and payment-industry compliance programmes.
+---
+<section class="hero" style="padding-bottom:32px"><div class="wrap" style="display:block">
+<div class="kicker">Security and compliance overview</div>
+<h1>Vantix runs in your environment and keeps only what scoring needs.</h1>
+<p class="lead">This page states plainly what is built in today, what your team configures at deployment, and what is on the roadmap. Vantix does not currently hold third-party certifications.</p>
+</div></section>
+<div class="wrap"><nav class="subnav" aria-label="Sections"><a href="#model">Deployment model</a><a href="#data">Data handling</a><a href="#controls">Controls</a><a href="#governance">Model governance</a><a href="#compliance">Compliance</a></nav></div>
+
+<section id="model"><div class="wrap g2">
+<div><h2>Deployment model</h2><p class="lead">Vantix is self-hosted. It deploys into your Kubernetes cluster, in your cloud account or data centre, and calls no external service at runtime.</p></div>
+<div class="grid">
+<div class="card"><h3>Your network</h3><p>Transactions, features, models and metrics stay inside your perimeter.</p></div>
+<div class="card"><h3>Your keys and identity</h3><p>Secrets, certificates and access control use your existing platform tooling.</p></div>
+<div class="card"><h3>Your change control</h3><p>Container images and manifests are versioned and promoted through your own pipeline.</p></div>
+</div>
+</div></section>
+
+<section id="data" style="background:var(--panel)"><div class="wrap">
+<h2>Data handling</h2>
+<p class="lead">Vantix scores on transaction type, amount, balances, time and account identifiers. It never needs a card number, name, address or device data.</p>
+<table class="stack" style="margin-top:20px"><thead><tr><th>Data</th><th>Where it lives</th><th>Retention</th></tr></thead><tbody>
+<tr><td>Raw transactions</td><td>Event log</td><td>Set by your topic retention policy</td></tr>
+<tr><td>Behavioural aggregates (counts and sums per account)</td><td>Feature store, in memory</td><td>Each bucket expires automatically just after the 24-hour window closes</td></tr>
+<tr><td>Account identifiers</td><td>Event log and feature store keys</td><td>Can be pseudonymised (for example, keyed hashes) before ingest; Vantix only needs them to be stable</td></tr>
+<tr><td>Decisions</td><td>Returned to the caller</td><td>Not stored by the scoring API; your systems of record keep them</td></tr>
+<tr><td>Models and training runs</td><td>Model registry</td><td>Versioned and kept for audit until you remove them</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="controls"><div class="wrap">
+<h2>Controls</h2>
+<table class="stack" style="margin-top:16px"><thead><tr><th>Control</th><th>Status</th><th>Detail</th></tr></thead><tbody>
+<tr><td>Non-root containers</td><td><span class="tag yes">Built in</span></td><td>Every image runs as an unprivileged user</td></tr>
+<tr><td>Resource limits and autoscaling</td><td><span class="tag yes">Built in</span></td><td>Requests and limits on each workload; scoring autoscales from 2 to 6 replicas</td></tr>
+<tr><td>Health and readiness probes</td><td><span class="tag yes">Built in</span></td><td>Pods take traffic only when a champion model and the feature store are available</td></tr>
+<tr><td>Input validation</td><td><span class="tag yes">Built in</span></td><td>Typed request schema; malformed requests are rejected before scoring</td></tr>
+<tr><td>Automated testing</td><td><span class="tag yes">Built in</span></td><td>Lint, unit tests and manifest validation on every change</td></tr>
+<tr><td>API authentication</td><td><span class="tag cfg">At deployment</span></td><td>Enforced at your ingress or service mesh (mTLS or OAuth 2.0)</td></tr>
+<tr><td>Encryption in transit</td><td><span class="tag cfg">At deployment</span></td><td>TLS for the event log, feature store and API through standard configuration</td></tr>
+<tr><td>Encryption at rest</td><td><span class="tag cfg">At deployment</span></td><td>Provided by your storage classes and cloud key management</td></tr>
+<tr><td>Network isolation</td><td><span class="tag cfg">At deployment</span></td><td>Kubernetes namespace plus your network policies</td></tr>
+<tr><td>Secrets management</td><td><span class="tag cfg">At deployment</span></td><td>Kubernetes secrets or your vault</td></tr>
+<tr><td>Decision reason codes</td><td><span class="tag road">Roadmap</span></td><td>Per-decision feature contributions for analysts and adverse-action notices</td></tr>
+<tr><td>Hardened default manifests</td><td><span class="tag road">Roadmap</span></td><td>Network policies, read-only file systems and pod security standards shipped by default</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="governance" class="band"><div class="wrap g2">
+<div><h2>Model governance</h2><p class="lead">Model risk teams can trace every decision back to the data and code that produced it.</p></div>
+<div class="steps" style="grid-template-columns:minmax(0,1fr)">
+<div class="step"><h4>Decision lineage</h4><p class="muted">Each response includes the model version and threshold used.</p></div>
+<div class="step"><h4>Training lineage</h4><p class="muted">Each registered model links to its training run, parameters and evaluation metrics.</p></div>
+<div class="step"><h4>Release gate</h4><p class="muted">Models below a minimum precision cannot be registered by CI.</p></div>
+<div class="step"><h4>Evidence before promotion</h4><p class="muted">Shadow metrics show live disagreement and latency before a model decides anything.</p></div>
+<div class="step"><h4>Rollback</h4><p class="muted">The previous champion stays registered for immediate reinstatement.</p></div>
+</div>
+</div></section>
+
+<section id="compliance"><div class="wrap">
+<h2>Compliance</h2>
+<p class="lead">Vantix is software you operate, so it sits inside your existing compliance scope rather than adding a new processor.</p>
+<div class="grid" style="margin-top:24px">
+<div class="card"><h3>PCI DSS</h3><p>Vantix does not need cardholder data. Keeping card numbers out of its inputs keeps it out of the cardholder data environment.</p></div>
+<div class="card"><h3>Data protection (GDPR and similar)</h3><p>Pseudonymised identifiers, short-lived aggregates and self-hosting support data minimisation and residency requirements.</p></div>
+<div class="card"><h3>Model risk management</h3><p>Versioned models, documented evaluation on held-out time periods and shadow evidence support model validation reviews.</p></div>
+<div class="card"><h3>Certifications</h3><p>Vantix holds no SOC 2 or ISO 27001 certification today. We support your vendor assessment with architecture and control documentation.</p></div>
+</div>
+</div></section>

@@ -1,0 +1,92 @@
+title: Vantix value case
+desc: Value case and ROI estimator for Vantix. Business leaders enter their own transaction volume, fraud rate, loss per fraud case and review cost, and see estimated fraud caught, alert volume, analyst cost and net losses prevented, using the precision and recall measured on the Vantix reference stack.
+---
+<section class="hero" style="padding-bottom:24px"><div class="wrap" style="display:block">
+<div class="kicker">Value case</div>
+<h1>The value of Vantix is fraud stopped minus the cost of reviewing alerts.</h1>
+<p class="lead">Enter your own figures. The estimator applies the detection quality measured on the Vantix reference stack, which you can change to match what a pilot measures on your data.</p>
+</div></section>
+
+<section style="padding-top:24px"><div class="wrap g2">
+<form id="calc" class="card" onsubmit="return false">
+<h3>Your inputs</h3>
+<div id="fields"></div>
+<p class="note" style="margin-top:12px">Starting values are examples, not benchmarks. Fraud rate defaults to the 1 in 668 seen in the evaluation data; recall and precision default to the measured 80% and 0.77.</p>
+<div class="cta"><button type="button" class="btn" id="reset">Reset to examples</button></div>
+</form>
+<div>
+<div class="stats" id="out"></div>
+<div style="margin-top:28px">
+<h3>Where the money goes</h3>
+<div id="bars"></div>
+</div>
+<p class="note" style="margin-top:16px">Estimates exclude licence, infrastructure and integration costs, chargeback fees, and customer friction from declined genuine payments. They assume every alert is reviewed at the cost entered.</p>
+</div>
+</div></section>
+
+<section style="background:var(--panel)"><div class="wrap">
+<h2>Beyond the losses line</h2>
+<div class="grid" style="margin-top:24px">
+<div class="card"><h3>Fewer wasted reviews</h3><p>At 0.77 precision, roughly three of every four alerts are real fraud, so analyst time goes to cases that matter.</p></div>
+<div class="card"><h3>Faster model releases</h3><p>Shadow deployment lets data science ship improvements weekly with evidence, instead of quarterly with risk.</p></div>
+<div class="card"><h3>Lower integration cost</h3><p>One JSON API, standard containers and Kubernetes manifests fit into existing payment and platform stacks.</p></div>
+<div class="card"><h3>Audit readiness</h3><p>Each decision carries its model version and threshold, and each model links to its training run.</p></div>
+</div>
+</div></section>
+
+<section><div class="wrap narrow">
+<h2>How the estimate is calculated</h2>
+<table class="stack"><thead><tr><th>Quantity</th><th>Formula</th></tr></thead><tbody>
+<tr><td>Fraud cases</td><td>Transactions x fraud rate</td></tr>
+<tr><td>Fraud caught</td><td>Fraud cases x recall</td></tr>
+<tr><td>Alerts raised</td><td>Fraud caught / precision</td></tr>
+<tr><td>False alerts</td><td>Alerts raised - fraud caught</td></tr>
+<tr><td>Losses prevented</td><td>Fraud caught x average loss per case</td></tr>
+<tr><td>Review cost</td><td>Alerts raised x cost per review</td></tr>
+<tr><td>Net value</td><td>Losses prevented - review cost</td></tr>
+</tbody></table>
+</div></section>
+
+<style>
+#fields label{display:block;margin-top:14px;font-weight:600;font-size:15px}
+#fields input{width:100%;min-height:44px;margin-top:6px;padding:0 12px;font:16px var(--body);border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#fields small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.bar{margin-top:14px}.bar div{display:flex;justify-content:space-between;font-size:15px;gap:12px}
+.bar i{display:block;height:14px;border-radius:7px;margin-top:6px;background:var(--brand)}
+.bar.cost i{background:var(--signal)}.bar.net i{background:var(--clear)}
+</style>
+<script>
+{
+const F=[
+ {id:'tx',l:'Transactions per month',v:20000000,h:'All transactions Vantix would score'},
+ {id:'rate',l:'Fraud rate (%)',v:0.15,h:'Share of transactions that are fraudulent'},
+ {id:'loss',l:'Average loss per fraud case',v:450,h:'In your currency'},
+ {id:'cost',l:'Cost to review one alert',v:4,h:'Analyst time and tooling, same currency'},
+ {id:'recall',l:'Recall (%)',v:80,h:'Share of fraud caught; measured 80%'},
+ {id:'prec',l:'Precision',v:0.77,h:'Share of alerts that are fraud; measured 0.77'}];
+const K='vantix-value';
+let saved={};try{saved=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const box=document.getElementById('fields');
+box.innerHTML=F.map(f=>`<label for="${f.id}">${f.l}<input id="${f.id}" type="number" inputmode="decimal" min="0" step="any"><small>${f.h}</small></label>`).join('');
+const set=d=>F.forEach(f=>document.getElementById(f.id).value=d[f.id]??f.v);
+set(saved);
+const n=x=>Math.round(x).toLocaleString();
+function run(){
+ const g={};F.forEach(f=>g[f.id]=Math.max(0,parseFloat(document.getElementById(f.id).value)||0));
+ try{localStorage.setItem(K,JSON.stringify(g))}catch(e){}
+ const cases=g.tx*g.rate/100, caught=cases*g.recall/100, alerts=g.prec>0?caught/g.prec:0, fa=alerts-caught;
+ const saved$=caught*g.loss, rev=alerts*g.cost, net=saved$-rev;
+ document.getElementById('out').innerHTML=[
+  [n(caught),'fraud cases caught per month, of '+n(cases)],
+  [n(alerts),'alerts to review, of which '+n(fa)+' false'],
+  [n(saved$),'losses prevented per month'],
+  [n(net),'net value per month after review cost']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+ const m=Math.max(saved$,1);
+ document.getElementById('bars').innerHTML=[['Losses prevented',saved$,''],['Review cost',rev,'cost'],['Net value',Math.max(net,0),'net']]
+  .map(([l,v,c])=>`<div class="bar ${c}"><div><span>${l}</span><b>${n(v)}</b></div><i style="width:${Math.max(1,v/m*100)}%"></i></div>`).join('');
+}
+box.addEventListener('input',run);
+document.getElementById('reset').addEventListener('click',()=>{set({});run()});
+run();
+}
+</script>

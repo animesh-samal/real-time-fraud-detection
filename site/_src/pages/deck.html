@@ -1,0 +1,171 @@
+title: Vantix pitch deck
+desc: Pitch deck for Vantix, the real-time fraud decisioning platform, presented as web slides. Eleven 16:9 slides cover the problem, the product, how it works, leakage-proof training, shadow deployment, measured results, operations, security and the proposed pilot. Use arrow keys or the buttons to move between slides.
+bare: 1
+---
+<style>
+body{background:#05081A;overflow:hidden}
+.deck{display:flex;height:100vh;height:100dvh;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:grid;place-items:center;padding:12px 12px 64px}
+.f{width:min(100%,calc((100dvh - 76px)*16/9));aspect-ratio:16/9;container-type:inline-size;background:#fff;color:#0B1033;border-radius:12px;padding:5.5cqw 6cqw;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.f.dark{background:#0B1033;color:#ECEFFF}.f.blue{background:#1F3BFF;color:#fff}
+.f h1{font-size:6cqw;line-height:1.05;margin:0 0 2cqw}.f h2{font-size:3.9cqw;line-height:1.1;margin:0 0 2.4cqw}
+.f h3{font-size:1.9cqw;margin:0 0 .8cqw}.f p,.f li{font-size:1.6cqw;line-height:1.45;margin:0 0 .8cqw}
+.f .k{font:600 1.4cqw var(--body);color:#1F3BFF;margin-bottom:1.4cqw}.f.dark .k{color:#8FA0FF}.f.blue .k{color:#fff;opacity:.8}
+.f .m{color:#4A5275}.f.dark .m{color:#A5ACD3}.f.blue .m{color:#DDE3FF}
+.f .cols{display:grid;grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:2.2cqw;margin:auto 0 3cqw}
+.f .box{background:#F3F5FF;border-radius:1.2cqw;padding:2cqw}.f.dark .box{background:#141B45}.f.blue .box{background:rgba(255,255,255,.12)}
+.f .num{font:800 5.4cqw/1 var(--display);letter-spacing:-.03em;color:#1F3BFF;margin-bottom:.8cqw}.f.dark .num{color:#fff}
+.f .sf{position:absolute;left:6cqw;right:6cqw;bottom:2.4cqw;display:flex;justify-content:space-between;font-size:1.1cqw;opacity:.6}
+.f .flow{display:flex;gap:1cqw;align-items:stretch;margin:auto 0 3cqw}
+.f .flow div{flex:1;background:#F3F5FF;border-radius:1.2cqw;padding:1.6cqw;border-top:.4cqw solid #1F3BFF}
+.f .flow b{display:block;font-size:1.7cqw;margin-bottom:.5cqw}.f .flow span{font-size:1.35cqw;color:#4A5275;line-height:1.35;display:block}
+.f .acc{color:#FF5A36}
+.ctl{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:12px;color:#A5ACD3;font:14px var(--body)}
+.ctl button,.ctl a{min-width:44px;min-height:40px;border-radius:10px;border:1px solid #232B5C;background:#10163A;color:#ECEFFF;font:600 15px var(--body);padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.ctl a{position:absolute;left:12px}
+@media(max-width:600px){.ctl a{display:none}}
+</style>
+<main class="deck" id="deck">
+
+<section class="slide" id="s-title"><div class="f dark">
+<img src="assets/logo-reverse.svg" alt="Vantix" style="height:4.4cqw;align-self:flex-start">
+<div style="margin:auto 0 3cqw">
+<h1 style="font-size:5.2cqw">Fraud decisions in tens of milliseconds, with models you can change safely.</h1>
+<p class="m" style="font-size:2cqw">Real-time fraud decisioning for card and payment transactions</p>
+</div>
+<div class="sf"><span>Vantix</span><span>Pitch deck</span></div>
+</div></section>
+
+<section class="slide" id="s-problem"><div class="f">
+<div class="k">The problem</div>
+<h2>Fraud moves in minutes. Most fraud stacks move in hours and quarters.</h2>
+<div class="cols">
+<div class="box"><h3>Stale signals</h3><p class="m">Behavioural features computed in nightly batches miss the burst of activity that marks account takeover and mule activity.</p></div>
+<div class="box"><h3>Offline optimism</h3><p class="m">Models trained on features that leak future information look excellent in testing and underperform live.</p></div>
+<div class="box"><h3>Risky releases</h3><p class="m">With no safe way to test a model on live traffic, teams update rarely and fall behind new fraud patterns.</p></div>
+</div>
+<div class="sf"><span>Vantix</span><span>2</span></div>
+</div></section>
+
+<section class="slide" id="s-product"><div class="f blue">
+<div class="k">Vantix</div>
+<h2>Vantix scores every transaction as it happens, on behaviour from the last hour and day, and proves each new model on live traffic before it decides anything.</h2>
+<div class="cols">
+<div class="box"><h3>Real-time scoring</h3><p>Score, decision, threshold and model version in one API response.</p></div>
+<div class="box"><h3>Leakage-proof features</h3><p>One feature definition for training and serving, with point-in-time rules.</p></div>
+<div class="box"><h3>Shadow releases</h3><p>Challenger models run silently beside the champion; promotion is one step.</p></div>
+</div>
+<div class="sf"><span>Vantix</span><span>3</span></div>
+</div></section>
+
+<section class="slide" id="s-how"><div class="f">
+<div class="k">How it works</div>
+<h2>Feature computation is separated from scoring, so each scales independently.</h2>
+<div class="flow">
+<div><b>Ingest</b><span>Transactions stream into a Kafka-compatible event log</span></div>
+<div><b>Aggregate</b><span>Spark keeps rolling spend and counts per payer and payee</span></div>
+<div><b>Store</b><span>Aggregates sit in Redis and expire when no window needs them</span></div>
+<div><b>Score</b><span>FastAPI reads 21 features in one round trip; LightGBM decides in memory</span></div>
+<div><b>Observe</b><span>Prometheus and Grafana track latency, fraud rate and model agreement</span></div>
+</div>
+<div class="sf"><span>Vantix</span><span>4</span></div>
+</div></section>
+
+<section class="slide" id="s-pit"><div class="f">
+<div class="k">Accuracy you can trust</div>
+<h2>Training never sees the future, so offline accuracy holds up live.</h2>
+<div class="cols">
+<div class="box"><h3>Closed buckets only</h3><p class="m">A transaction sees activity from time buckets that closed before it, never itself or the open bucket.</p></div>
+<div class="box"><h3>Tested on the future</h3><p class="m">Models are validated and tested on periods after their training data, the way they are used.</p></div>
+<div class="box"><h3>One definition, tested</h3><p class="m">Training and serving share one feature definition, and a test checks both return identical values.</p></div>
+</div>
+<div class="sf"><span>Vantix</span><span>5</span></div>
+</div></section>
+
+<section class="slide" id="s-shadow"><div class="f dark">
+<div class="k">Safe releases</div>
+<h2>Every new model earns its promotion on live traffic first.</h2>
+<div class="cols" style="--c:4">
+<div class="box"><h3>Shadow</h3><p class="m">Challenger scores every event after the response is sent, adding no latency.</p></div>
+<div class="box"><h3>Compare</h3><p class="m">Grafana shows disagreement rate, score delta and latency for both models.</p></div>
+<div class="box"><h3>Promote</h3><p class="m">One command moves the champion alias; pods swap with zero downtime.</p></div>
+<div class="box"><h3>Roll back</h3><p class="m">The previous champion stays registered for instant reinstatement.</p></div>
+</div>
+<div class="sf"><span>Vantix</span><span>6</span></div>
+</div></section>
+
+<section class="slide" id="s-results"><div class="f">
+<div class="k">Measured results</div>
+<h2>Fast enough for authorisation. Accurate where fraud is rare.</h2>
+<div class="cols" style="--c:4">
+<div><div class="num">48 ms</div><p class="m">p95 latency at 500 events/s, p99 92 ms, zero errors</p></div>
+<div><div class="num">0.77</div><p class="m">precision at 80% recall on a held-out future period</p></div>
+<div><div class="num">0.87</div><p class="m">PR-AUC on the same held-out period</p></div>
+<div><div class="num">1:668</div><p class="m">fraud to genuine in 1 million transactions</p></div>
+</div>
+<p class="m" style="font-size:1.25cqw;margin-top:2.4cqw">Reference stack with synthetic PaySim-style data, full stack on one 4 vCPU host, k6 for 60 s. At 800 events/s the same host reached p95 186 ms; production adds scoring replicas.</p>
+<div class="sf"><span>Vantix</span><span>7</span></div>
+</div></section>
+
+<section class="slide" id="s-ops"><div class="f">
+<div class="k">Built to operate</div>
+<h2>Production engineering is part of the product, not a services project.</h2>
+<div class="cols">
+<div class="box"><h3>Kubernetes native</h3><p class="m">Manifests for every component; scoring autoscales 2 to 6 replicas; health and readiness probes.</p></div>
+<div class="box"><h3>Gated delivery</h3><p class="m">CI runs tests, validates manifests, builds images and blocks models below a precision floor.</p></div>
+<div class="box"><h3>Observable</h3><p class="m">Throughput, per-stage latency, fraud rate and shadow metrics on a ready-made dashboard.</p></div>
+</div>
+<div class="sf"><span>Vantix</span><span>8</span></div>
+</div></section>
+
+<section class="slide" id="s-security"><div class="f dark">
+<div class="k">Security and data</div>
+<h2>Vantix runs in your environment and keeps only what scoring needs.</h2>
+<div class="cols">
+<div class="box"><h3>Self-hosted</h3><p class="m">Deploys into your cluster; no external calls at runtime.</p></div>
+<div class="box"><h3>Minimal data</h3><p class="m">No card numbers or personal data; identifiers can be pseudonymised; aggregates expire after 24 hours.</p></div>
+<div class="box"><h3>Auditable</h3><p class="m">Each decision carries its model version; each model links to its training run.</p></div>
+</div>
+<div class="sf"><span>Vantix</span><span>9</span></div>
+</div></section>
+
+<section class="slide" id="s-pilot"><div class="f">
+<div class="k">Proposed pilot</div>
+<h2>Prove Vantix on your data before it changes a single decision.</h2>
+<div class="flow">
+<div><b>1. Connect</b><span>Deploy in your environment and replay historical transactions</span></div>
+<div><b>2. Train</b><span>Point-in-time features and models trained on your data</span></div>
+<div><b>3. Shadow</b><span>Score live traffic silently beside your current controls</span></div>
+<div><b>4. Decide</b><span>Review measured precision, recall, latency and value; agree go-live</span></div>
+</div>
+<p class="m" style="margin-top:2.4cqw">Success criteria are agreed up front: target recall, alert volume and p95 latency.</p>
+<div class="sf"><span>Vantix</span><span>10</span></div>
+</div></section>
+
+<section class="slide" id="s-next"><div class="f blue">
+<div class="k">Next steps</div>
+<h2>Agree pilot scope and success criteria, then start with a historical replay.</h2>
+<div class="cols">
+<div class="box"><h3>Executives</h3><p>One-pager and value estimator</p></div>
+<div class="box"><h3>Architects</h3><p>Solution brief and API contract</p></div>
+<div class="box"><h3>Risk and compliance</h3><p>Security overview and FAQ</p></div>
+</div>
+<div class="sf"><span>Vantix</span><span>11</span></div>
+</div></section>
+
+</main>
+<nav class="ctl" aria-label="Slides"><a href="index.html">Vantix site</a><button id="prev" aria-label="Previous slide">&larr;</button><span id="pos">1 / 11</span><button id="next" aria-label="Next slide">&rarr;</button></nav>
+<script>
+{
+const d=document.getElementById('deck'),S=[...d.children],pos=document.getElementById('pos');
+let i=0;
+const go=k=>{i=Math.max(0,Math.min(S.length-1,k));S[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){i=S.indexOf(e.target);pos.textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+e.target.id)}catch(_){}}}),{root:d,threshold:.6});
+S.forEach(s=>io.observe(s));
+document.getElementById('prev').addEventListener('click',()=>go(i-1));
+document.getElementById('next').addEventListener('click',()=>go(i+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}});
+const h=location.hash.slice(1),t=S.findIndex(s=>s.id===h);if(t>0)S[t].scrollIntoView({inline:'start',block:'nearest'});
+}
+</script>

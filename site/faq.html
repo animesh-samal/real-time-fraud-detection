@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantix FAQ</title>
+<meta name="claude:search" content="Frequently asked questions about Vantix, the real-time fraud decisioning platform, grouped for business leaders, technical teams and risk and compliance. Each question expands to a short, plain answer.">
+<meta name="description" content="Frequently asked questions about Vantix, the real-time fraud decisioning platform, grouped for business leaders, technical teams and risk and compliance. Each question expands to a short, plain answer.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="assets/vantix.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><img src="assets/logo-mark.svg" alt="">Vantix</a><nav class="nav" aria-label="Site"><a href="index.html">Overview</a><a href="solution.html">Solution brief</a><a href="value.html">Value case</a><a href="security.html">Security</a><a href="faq.html" aria-current="page">FAQ</a><a href="deck.html">Pitch deck</a><a href="one-pager.html">One-pager</a><a href="brand.html">Brand</a></nav></div></header>
+<main>
+<section class="hero" style="padding-bottom:24px"><div class="wrap" style="display:block">
+<div class="kicker">Frequently asked questions</div>
+<h1>Straight answers about Vantix.</h1>
+<p class="lead">Grouped for business leaders, technical teams, and risk and compliance.</p>
+</div></section>
+<section style="padding-top:16px"><div class="wrap narrow" id="faq"></div></section>
+<script>
+{
+const Q=[
+['For business leaders',[
+['What is Vantix?','Vantix is a real-time fraud decisioning platform. It scores each card or payment transaction as it happens, using the behaviour of the payer and payee over the last hour and day, and returns a decision in tens of milliseconds.'],
+['How accurate is it?','On the Vantix reference evaluation of 1 million synthetic transactions with fraud at 1 in 668, the model reached 0.77 precision at 80% recall and a PR-AUC of 0.87 on a future time period it never trained on. Accuracy on your data is measured during a pilot; we do not quote it in advance.'],
+['How fast is it?','At 500 transactions per second on a single 4 vCPU host running the whole stack, p95 latency was 48 ms and p99 92 ms with no errors. Higher volumes are handled by adding scoring replicas, which run independently of the feature pipeline.'],
+['Who uses Vantix today?','Vantix is newly launched and has no production customers yet. Every figure on this site comes from our own measured reference stack, which is why we start each engagement with a pilot on your data.'],
+['How do we evaluate it?','Through a pilot. We replay your historical transactions, train on your data with point-in-time-correct features, and then run Vantix in shadow beside your current controls so you can compare decisions before changing anything.'],
+['How is it licensed?','Vantix is self-hosted software. Commercial terms are agreed per engagement and scale with transaction volume; the pilot is scoped and priced separately.']]],
+['For technical teams',[
+['What does it run on?','Containers on Kubernetes. The stack is a Kafka-compatible event log (Redpanda), Spark Structured Streaming, Redis, a FastAPI scoring service with LightGBM, MLflow, Prometheus and Grafana. A Docker Compose setup runs everything on one machine for evaluation.'],
+['How do we integrate?','Either publish transactions to a Kafka topic, or call POST /score with one JSON transaction. The response returns the score, the decision, the threshold and the model version.'],
+['Can we bring our own model?','Yes, if it uses the Vantix feature set. Models are registered in MLflow and served by alias, so any LightGBM model trained on the same features can be shadowed and promoted the same way.'],
+['What happens if the feature store is slow or down?','Pods report not ready and stop receiving traffic until a champion model and the feature store are both available. Per-stage latency metrics show feature fetch and inference times separately, so slowdowns are easy to locate.'],
+['How do model updates reach production?','CI trains a candidate, rejects it if precision falls below a set minimum, and registers it as the challenger. Scoring pods load it automatically and run it in shadow. Promotion moves the champion alias, and pods swap models with zero downtime.'],
+['Does shadow scoring slow responses down?','No. The challenger scores after the champion response has been sent, as a background task.']]],
+['For risk and compliance',[
+['Does transaction data leave our environment?','No. Vantix is self-hosted and makes no external calls at runtime.'],
+['Does Vantix need card numbers or personal data?','No. It uses amounts, balances, transaction type, time and stable account identifiers, which can be pseudonymised before ingest.'],
+['Can we explain a decision?','Each decision records the model version and threshold, and each model links to its training run and evaluation. Per-decision reason codes are on the roadmap.'],
+['Is Vantix certified?','Not yet. Vantix holds no SOC 2 or ISO 27001 certification. Because it runs inside your environment, it falls under your existing controls, and we provide architecture and control documentation for vendor review.'],
+['How do you prevent label leakage?','A transaction only sees aggregates from time buckets that closed before it, models are tested on later time periods than they trained on, and the threshold is set on validation data before the test.']]]];
+document.getElementById('faq').innerHTML=Q.map(([g,items])=>`<h2 style="margin-top:40px">${g}</h2>`+items.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')).join('');
+}
+</script>
+</main>
+<footer class="foot"><div class="wrap">
+<a class="logo" href="index.html" style="color:#fff"><img src="assets/logo-mark.svg" alt="">Vantix</a>
+<small>Vantix is a real-time fraud decisioning platform. Performance figures on this site were measured on the Vantix reference stack with synthetic PaySim-style data on a single 4 vCPU host. Results on production data will differ and are established during a pilot.</small>
+</div></footer>
+</body>
+</html>
