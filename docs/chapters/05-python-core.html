@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python, Part 1: The Language Core · Real-Time Fraud Detection Field Guide</title>
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body class="chapter" data-slug="05-python-core" style="--accent:#4f46e5"><header class="topbar"><button class="icon-btn" id="menu-btn" aria-label="Contents"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="topbar-title" href="../index.html">Real-Time Fraud Detection: Field Guide</a><div class="topbar-actions"><a class="pill" href="../fraud-platform-field-guide.pdf">PDF edition</a><button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div><div class="readbar" id="readbar"></div></header><div class="layout"><nav class="sidebar" id="sidebar"><a class="brand" href="../index.html"><span class="brand-mark">RT</span><span><b>Fraud Platform</b><small>Field Guide</small></span></a><div class="progress-summary"><div class="ps-bar"><div class="ps-fill" id="ps-fill"></div></div><span id="ps-text">0 of 0 chapters read</span></div><div class="toc-part" style="--accent:#4f46e5"><span></span>Start here</div><ol><li><a href="../chapters/01-the-big-picture.html" data-slug="01-the-big-picture"><span class="toc-num">1</span><span class="toc-title">The Big Picture</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#4f46e5"><span>Part 1</span>Foundations</div><ol><li><a href="../chapters/02-linux-and-the-terminal.html" data-slug="02-linux-and-the-terminal"><span class="toc-num">2</span><span class="toc-title">Linux and the Terminal</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/03-networking-and-http.html" data-slug="03-networking-and-http"><span class="toc-num">3</span><span class="toc-title">Networking, HTTP and JSON</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/04-git-and-github.html" data-slug="04-git-and-github"><span class="toc-num">4</span><span class="toc-title">Git and GitHub</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li class="current"><a href="../chapters/05-python-core.html" data-slug="05-python-core"><span class="toc-num">5</span><span class="toc-title">Python, Part 1: The Language Core</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/06-python-professional.html" data-slug="06-python-professional"><span class="toc-num">6</span><span class="toc-title">Python, Part 2: The Professional Toolkit</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/07-data-structures-and-algorithms.html" data-slug="07-data-structures-and-algorithms"><span class="toc-num">7</span><span class="toc-title">Data Structures and Algorithms You Will Actually Use</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/08-numpy-and-pandas.html" data-slug="08-numpy-and-pandas"><span class="toc-num">8</span><span class="toc-title">NumPy and pandas</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0d9488"><span>Part 2</span>Data in motion</div><ol><li><a href="../chapters/09-streaming-fundamentals.html" data-slug="09-streaming-fundamentals"><span class="toc-num">9</span><span class="toc-title">Streaming Fundamentals</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/10-kafka-and-redpanda.html" data-slug="10-kafka-and-redpanda"><span class="toc-num">10</span><span class="toc-title">Apache Kafka and Redpanda</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/11-spark-structured-streaming.html" data-slug="11-spark-structured-streaming"><span class="toc-num">11</span><span class="toc-title">Apache Spark and Structured Streaming</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/12-redis.html" data-slug="12-redis"><span class="toc-num">12</span><span class="toc-title">Redis, the Online Feature Store</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#d97706"><span>Part 3</span>Machine learning</div><ol><li><a href="../chapters/13-machine-learning-foundations.html" data-slug="13-machine-learning-foundations"><span class="toc-num">13</span><span class="toc-title">Machine Learning Foundations</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/14-features-and-leakage.html" data-slug="14-features-and-leakage"><span class="toc-num">14</span><span class="toc-title">Features, Leakage and Training-Serving Skew</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/15-trees-boosting-lightgbm.html" data-slug="15-trees-boosting-lightgbm"><span class="toc-num">15</span><span class="toc-title">Decision Trees, Gradient Boosting and LightGBM</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/16-mlflow-and-mlops.html" data-slug="16-mlflow-and-mlops"><span class="toc-num">16</span><span class="toc-title">MLflow and the Discipline of MLOps</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#e11d48"><span>Part 4</span>Serving models</div><ol><li><a href="../chapters/17-fastapi.html" data-slug="17-fastapi"><span class="toc-num">17</span><span class="toc-title">FastAPI, the Scoring Service</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/18-shadow-deployment.html" data-slug="18-shadow-deployment"><span class="toc-num">18</span><span class="toc-title">Shadow Deployment and Safe Model Releases</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/19-performance-and-load-testing.html" data-slug="19-performance-and-load-testing"><span class="toc-num">19</span><span class="toc-title">Performance, Latency and Load Testing</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0284c7"><span>Part 5</span>Shipping and operating</div><ol><li><a href="../chapters/20-docker.html" data-slug="20-docker"><span class="toc-num">20</span><span class="toc-title">Docker and Docker Compose</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/21-kubernetes-and-kind.html" data-slug="21-kubernetes-and-kind"><span class="toc-num">21</span><span class="toc-title">Kubernetes and kind</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/22-prometheus-and-grafana.html" data-slug="22-prometheus-and-grafana"><span class="toc-num">22</span><span class="toc-title">Monitoring with Prometheus and Grafana</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/23-github-actions.html" data-slug="23-github-actions"><span class="toc-num">23</span><span class="toc-title">Continuous Integration with GitHub Actions</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#7c3aed"><span>Part 6</span>Beyond this book</div><ol><li><a href="../chapters/24-where-to-go-next.html" data-slug="24-where-to-go-next"><span class="toc-num">24</span><span class="toc-title">Where to Go Next</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/90-glossary.html" data-slug="90-glossary"><span class="toc-num">A</span><span class="toc-title">Glossary</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/91-cheat-sheet.html" data-slug="91-cheat-sheet"><span class="toc-num">B</span><span class="toc-title">Command Cheat Sheet</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol></nav><main class="content"><article class="page"><header class="ch-head"><div class="ch-part">Part 1 · Foundations</div><div class="ch-num">Chapter 5</div><h1>Python, Part 1: The Language Core</h1><p class="ch-sub">Every basic construct in this codebase, explained where it appears</p><div class="ch-meta"><span>About 60 minutes</span></div></header><div class="learn"><div class="learn-head">In this chapter you will</div><ul><li>set up a clean Python environment and install the project</li><li>understand names, values and the four core containers (list, tuple, dict, set)</li><li>write functions with defaults, keyword arguments, *args and **kwargs</li><li>read comprehensions, f-strings, unpacking, slicing and exceptions in the platform&rsquo;s code</li><li>know what <code>if __name__ == "__main__"</code> and <code>python -m</code> do</li></ul></div><h2 id="reading-versus-writing">Reading versus writing</h2>
+<p>You can probably <em>read</em> Python already: it was designed to look like pseudocode. Writing it without help is different. You have to know which construct to reach for, and what each piece of punctuation really does. This chapter and the next go through every Python feature used in the platform, in the order you are likely to need it, always with the real code next to the explanation.</p>
+<p>Run every snippet. Reading code teaches you to recognise it; typing it teaches you to write it.</p>
+<h2 id="a-short-history">A short history</h2>
+<p>Guido van Rossum started Python as a holiday project in December 1989 and released it in 1991. He named it after the comedy group Monty Python, not the snake. Python&rsquo;s guiding philosophy, which you can read by typing <code>import this</code> in a Python shell, includes lines like <em>&ldquo;Readability counts&rdquo;</em> and <em>&ldquo;There should be one, and preferably only one, obvious way to do it.&rdquo;</em> Python 3, released in 2008, cleaned up the language; this project requires Python 3.11 or newer (see <code>requires-python</code> in <code>pyproject.toml</code>).</p>
+<p>Python became the language of data and machine learning because of its libraries: NumPy, pandas, scikit-learn, LightGBM, PySpark, FastAPI. The language is slow on its own, but those libraries run their heavy work in fast compiled code. Python is the glue, and it is very good glue.</p>
+<h2 id="set-up-your-environment">Set up your environment</h2>
+<p>Every Python project should have its own <strong>virtual environment</strong>: a private folder of installed packages, so projects with different version needs do not fight.</p>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>real-time-fraud-detection
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w">               </span><span class="c1"># create the environment in .venv/</span>
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate<span class="w">           </span><span class="c1"># activate it (Windows PowerShell: .venv\Scripts\Activate.ps1)</span>
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[serving,training,producer,dev]"</span>
+pytest<span class="w"> </span>-q<span class="w">                           </span><span class="c1"># run the tests; they should pass</span>
+</code></pre></div>
+
+<p>The <code>pip install -e ".[serving,training,producer,dev]"</code> line deserves a careful read:</p>
+<ul>
+<li><code>.</code> means &ldquo;the project in this directory&rdquo;, described by <code>pyproject.toml</code>.</li>
+<li><code>-e</code> means <strong>editable</strong>: instead of copying the code into the environment, pip links to your working copy, so edits take effect immediately.</li>
+<li><code>[serving,training,producer,dev]</code> selects <strong>extras</strong>, optional groups of dependencies defined in <code>pyproject.toml</code>. The scoring service only needs <code>serving</code>; the trainer only needs <code>training</code>. Docker images install only the extra they need, which keeps them smaller.</li>
+</ul>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>pyproject.toml</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">[project.optional-dependencies]</span>
+<span class="n">serving</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="s2">"fastapi==0.166.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="s2">"uvicorn[standard]==0.56.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="s2">"redis[hiredis]==8.2.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="s2">"lightgbm==4.7.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="err">...</span>
+<span class="err">]</span>
+</code></pre></div>
+
+<p><code>==</code> pins an exact version. Pinning means the code that passed tests today installs identically next month.</p>
+<aside class="callout c-try"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg><span class="callout-label">Try it on the platform</span><span class=callout-title>The interactive shell</span></div><div class="callout-body"><p>Type <code>python3</code> (or better, <code>pip install ipython</code> then <code>ipython</code>) to get a <strong>REPL</strong>: Read, Evaluate, Print, Loop. Type an expression, see its value immediately. Try:</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fraud.features</span><span class="w"> </span><span class="kn">import</span> <span class="n">FEATURE_NAMES</span><span class="p">,</span> <span class="n">WINDOWS</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">FEATURE_NAMES</span><span class="p">)</span>
+<span class="n">FEATURE_NAMES</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="n">WINDOWS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">WINDOWS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">seconds</span> <span class="o">/</span> <span class="mi">60</span>
+</code></pre></div>
+
+<p>The REPL is the fastest way to learn what something does. Use it constantly.</p></div></aside>
+<h2 id="names-and-values">Names and values</h2>
+<p>In Python, a variable is a <strong>name</strong> attached to a <strong>value</strong> (an object). Assignment never copies; it attaches another name.</p>
+<div class="hl"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span>          <span class="c1"># b is a second name for the SAME list</span>
+<span class="n">b</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>       <span class="c1"># [1, 2, 3, 4], because a and b are the same object</span>
+</code></pre></div>
+
+<p>This surprises everyone once. It matters in our producer, which deliberately builds a <em>new</em> dictionary rather than modifying the original record (more on <code>{**rec}</code> below).</p>
+<p>Every value has a <strong>type</strong>: <code>int</code> (whole numbers, unlimited size), <code>float</code> (decimals, about 15 significant digits), <code>str</code> (text), <code>bool</code> (<code>True</code>/<code>False</code>), <code>None</code> (the absence of a value), and the containers below. <code>type(x)</code> tells you the type.</p>
+<p>Some types are <strong>mutable</strong> (can change in place: <code>list</code>, <code>dict</code>, <code>set</code>) and some are <strong>immutable</strong> (<code>int</code>, <code>float</code>, <code>str</code>, <code>tuple</code>, <code>frozenset</code>). Immutability is a safety feature: nobody can change an immutable value behind your back.</p>
+<aside class="callout c-python"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span class="callout-label">Python corner</span><span class=callout-title>Numbers with underscores</span></div><div class="callout-body"><p><code>BASE_TS = 1_735_689_600</code> in <code>paysim.py</code> is just the integer 1735689600. Python ignores underscores in number literals so you can group digits like commas. That number is a <strong>Unix timestamp</strong>: seconds since 1 January 1970 UTC. 1,735,689,600 seconds after that moment is 1 January 2025.</p></div></aside>
+<h2 id="the-four-containers">The four containers</h2>
+<p>Nearly all data in Python lives in four built-in containers. Choosing the right one is half of writing good code.</p>
+<table>
+<thead>
+<tr>
+<th>Container</th>
+<th>Looks like</th>
+<th>Ordered</th>
+<th>Mutable</th>
+<th>Lookup by</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list</code></td>
+<td><code>[1, 2, 3]</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>position, <code>x[0]</code></td>
+<td>a sequence that grows</td>
+</tr>
+<tr>
+<td><code>tuple</code></td>
+<td><code>(1, 2, 3)</code></td>
+<td>yes</td>
+<td>no</td>
+<td>position</td>
+<td>a fixed group of values; dict keys</td>
+</tr>
+<tr>
+<td><code>dict</code></td>
+<td><code>{"a": 1}</code></td>
+<td>insertion order</td>
+<td>yes</td>
+<td>key, <code>x["a"]</code></td>
+<td>looking things up by name</td>
+</tr>
+<tr>
+<td><code>set</code></td>
+<td><code>{1, 2, 3}</code></td>
+<td>no</td>
+<td>yes</td>
+<td>membership, <code>x in s</code></td>
+<td>uniqueness, fast &ldquo;is it in there?&rdquo;</td>
+</tr>
+</tbody>
+</table>
+<p>Here they are in the platform.</p>
+<p><strong>Tuples</strong> for fixed constants:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/features.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">TX_TYPES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"PAYMENT"</span><span class="p">,</span> <span class="s2">"TRANSFER"</span><span class="p">,</span> <span class="s2">"CASH_OUT"</span><span class="p">,</span> <span class="s2">"DEBIT"</span><span class="p">,</span> <span class="s2">"CASH_IN"</span><span class="p">)</span>
+<span class="n">ROLES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"orig"</span><span class="p">,</span> <span class="s2">"dest"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A tuple says &ldquo;this is a fixed collection; do not modify it&rdquo;. Because tuples are immutable, they can also be dictionary keys, which the feature store uses: <code>bucket_values[("orig", "1h")]</code>.</p>
+<p><strong>Lists</strong> for sequences built up over time:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/features.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">EVENT_FEATURES</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"amount"</span><span class="p">,</span>
+    <span class="s2">"log_amount"</span><span class="p">,</span>
+    <span class="s2">"type_code"</span><span class="p">,</span>
+    <span class="o">...</span>
+<span class="p">]</span>
+<span class="n">FEATURE_NAMES</span> <span class="o">=</span> <span class="n">EVENT_FEATURES</span> <span class="o">+</span> <span class="n">ROLLING_FEATURES</span> <span class="o">+</span> <span class="n">DERIVED_FEATURES</span>
+</code></pre></div>
+
+<p><code>+</code> on lists creates a new, longer list. The <em>order</em> of <code>FEATURE_NAMES</code> matters: the model receives features as a row of numbers in exactly this order.</p>
+<p><strong>Dicts</strong> for lookup by name:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/paysim.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">TYPE_P</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"CASH_OUT"</span><span class="p">:</span> <span class="mf">0.352</span><span class="p">,</span> <span class="s2">"PAYMENT"</span><span class="p">:</span> <span class="mf">0.338</span><span class="p">,</span> <span class="s2">"CASH_IN"</span><span class="p">:</span> <span class="mf">0.22</span><span class="p">,</span> <span class="s2">"TRANSFER"</span><span class="p">:</span> <span class="mf">0.0838</span><span class="p">,</span> <span class="s2">"DEBIT"</span><span class="p">:</span> <span class="mf">0.0062</span><span class="p">}</span>
+</code></pre></div>
+
+<p><code>TYPE_P["TRANSFER"]</code> is <code>0.0838</code>, the fraction of PaySim transactions that are transfers. Dicts are the workhorse of Python; Chapter 7 explains why looking up a key is so fast regardless of size.</p>
+<p><strong>Sets</strong> for &ldquo;have I seen this?&rdquo;:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/serving/models.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="bp">self</span><span class="o">.</span><span class="n">_published</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+<span class="o">...</span>
+<span class="k">for</span> <span class="n">role</span><span class="p">,</span> <span class="n">version</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_published</span> <span class="o">-</span> <span class="n">current</span><span class="p">:</span>
+    <span class="n">MODEL_INFO</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="n">version</span><span class="p">)</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>self._published - current</code> is <strong>set difference</strong>: the (role, version) pairs that were published before but are not loaded any more. Those get their metric set to 0. Sets support <code>|</code> (union), <code>&amp;</code> (intersection) and <code>-</code> (difference), just like in maths.</p>
+<aside class="callout c-python"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span class="callout-label">Python corner</span><span class=callout-title>Useful operations to know cold</span></div><div class="callout-body"><div class="hl"><pre><span></span><code><span class="n">xs</span> <span class="o">=</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span>            <span class="c1"># 3</span>
+<span class="n">xs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>       <span class="c1"># add to the end</span>
+<span class="n">xs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">xs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>      <span class="c1"># first and last item: negative indices count from the end</span>
+<span class="n">xs</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>            <span class="c1"># a slice: items at positions 1 and 2 (the end is excluded)</span>
+<span class="nb">sorted</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span>         <span class="c1"># a new sorted list; xs.sort() sorts in place</span>
+<span class="mi">3</span> <span class="ow">in</span> <span class="n">xs</span>            <span class="c1"># membership test</span>
+
+<span class="n">d</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"cnt"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
+<span class="n">d</span><span class="p">[</span><span class="s2">"sum"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">181.0</span>           <span class="c1"># add or replace a key</span>
+<span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"avg"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>          <span class="c1"># read with a default instead of an error</span>
+<span class="n">d</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>                  <span class="c1"># (key, value) pairs, for looping</span>
+<span class="nb">list</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>                    <span class="c1"># the keys</span>
+</code></pre></div></div></aside>
+<h2 id="control-flow">Control flow</h2>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/features.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">parse_bucket</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="n">cnt</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">cnt</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">total</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This small function shows most of Python&rsquo;s control flow:</p>
+<ul>
+<li><code>if value is None:</code> uses <code>is</code>, not <code>==</code>, to check for <code>None</code>. <code>is</code> asks &ldquo;is this the very same object?&rdquo;, and there is only one <code>None</code>.</li>
+<li><code>isinstance(value, bytes)</code> checks a type. Redis can return <code>bytes</code> (raw binary) or <code>str</code> (decoded text) depending on client settings, so the function accepts both.</li>
+<li><code>value.split(":")</code> turns <code>"3:542.50"</code> into <code>["3", "542.50"]</code>.</li>
+<li><code>cnt, total = ...</code> is <strong>unpacking</strong>: assign the two items of the list to two names at once. If the list had three items, Python would raise an error, which is a useful safety check.</li>
+<li><code>return 0.0, 0.0</code> returns a tuple; the parentheses are optional.</li>
+</ul>
+<p>Loops come in two flavours. <code>for</code> walks over any <strong>iterable</strong> (list, tuple, dict, string, file, range&hellip;); <code>while</code> repeats while a condition holds:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/features.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">window_aggregates</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="n">cnt</span> <span class="o">=</span> <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+        <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">parse_bucket</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+        <span class="n">cnt</span> <span class="o">+=</span> <span class="n">c</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">s</span>
+    <span class="k">return</span> <span class="n">cnt</span><span class="p">,</span> <span class="n">total</span>
+</code></pre></div>
+
+<p><code>cnt = total = 0.0</code> attaches both names to <code>0.0</code>. <code>cnt += c</code> is short for <code>cnt = cnt + c</code>.</p>
+<p>Two built-ins make loops more expressive:</p>
+<div class="hl"><pre><span></span><code><span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">rec</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">records</span><span class="p">):</span>   <span class="c1"># i = 0, 1, 2... alongside each item</span>
+    <span class="o">...</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>   <span class="c1"># walk two lists in step</span>
+    <span class="o">...</span>
+</code></pre></div>
+
+<p><code>zip(..., strict=True)</code> raises an error if the lists have different lengths, instead of silently stopping at the shorter one. The feature store uses it: <code>dict(zip(plan, results, strict=True))</code> pairs each planned Redis read with its result, and would fail loudly if the counts ever disagreed.</p>
+<aside class="callout c-python"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span class="callout-label">Python corner</span><span class=callout-title>range</span></div><div class="callout-body"><p><code>range(lo, hi)</code> produces the integers <code>lo, lo+1, ..., hi-1</code>: the end is excluded, like slices. <code>bucket_range</code> in <code>features.py</code> returns <code>range(lo, hi + 1)</code> precisely so that <code>hi</code> <em>is</em> included. A <code>range</code> does not build a list in memory; it generates numbers on demand.</p></div></aside>
+<h2 id="functions">Functions</h2>
+<p>A function packages a computation under a name. Python&rsquo;s function syntax has more power than it first appears.</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/paysim.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1_000_000</span><span class="p">,</span> <span class="n">n_steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">744</span><span class="p">,</span> <span class="n">fraud_rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0015</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">42</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+</code></pre></div>
+
+<ul>
+<li>Each parameter has a <strong>default value</strong>. <code>generate()</code> produces one million rows; <code>generate(60_000, n_steps=72, fraud_rate=0.01, seed=3)</code> overrides some (this exact call is in <code>tests/conftest.py</code>).</li>
+<li>Arguments can be passed by position (<code>60_000</code>) or by <strong>keyword</strong> (<code>seed=3</code>). Keywords make calls readable and order-independent; prefer them for anything beyond the first argument.</li>
+<li><code>n: int</code> and <code>-&gt; pd.DataFrame</code> are <strong>type hints</strong> (Chapter 6). Python does not enforce them at runtime; they document intent and let tools catch mistakes.</li>
+</ul>
+<aside class="callout c-warn"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg><span class="callout-label">Watch out</span><span class=callout-title>The mutable default trap</span></div><div class="callout-body"><p>Never use a mutable value as a default: <code>def f(xs=[]):</code> creates <em>one</em> list when the function is defined and reuses it on every call, so items pile up across calls. Use <code>def f(xs=None):</code> and inside, <code>if xs is None: xs = []</code>.</p></div></aside>
+<h3 id="args-and-kwargs-collecting-and-spreading">*args and **kwargs: collecting and spreading</h3>
+<p><code>*</code> and <code>**</code> collect extra arguments into a tuple and dict, or spread a tuple or dict out into arguments. You see them everywhere:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/training/train.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">params</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+    <span class="n">objective</span><span class="o">=</span><span class="s2">"binary"</span><span class="p">,</span>
+    <span class="n">metric</span><span class="o">=</span><span class="s2">"average_precision"</span><span class="p">,</span>
+    <span class="n">verbosity</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">PROFILES</span><span class="p">[</span><span class="n">profile</span><span class="p">],</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<p><code>PROFILES[profile]</code> is a dict like <code>{"num_leaves": 31, "learning_rate": 0.05, ...}</code>. Writing <code>**PROFILES[profile]</code> inside the call spreads its key-value pairs as if you had typed <code>num_leaves=31, learning_rate=0.05, ...</code> by hand. The result is one dict holding the fixed settings plus the profile&rsquo;s settings.</p>
+<p>The same trick merges dictionaries:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/producer.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">rec</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">rec</span><span class="p">,</span> <span class="s2">"tx_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="p">[</span><span class="s1">'tx_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">epoch</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
+</code></pre></div>
+
+<p>This builds a <strong>new</strong> dict containing everything from <code>rec</code>, then overrides <code>tx_id</code>. Later keys win. Because it is a new dict, the original record in <code>records</code> is untouched, so the next replay pass starts from clean data. Remember the &ldquo;names and values&rdquo; lesson: writing <code>rec["tx_id"] = ...</code> would have modified the shared original.</p>
+<h3 id="small-functions-lambda">Small functions: lambda</h3>
+<p><code>lambda x: x * 2</code> is a tiny anonymous function, useful where a function is needed for one line. You will see it in sorting (<code>sorted(rows, key=lambda r: r["ts"])</code>) and in the JavaScript of this book&rsquo;s simulations. In the platform&rsquo;s Python, named functions are preferred because they are easier to test and read.</p>
+<h2 id="comprehensions">Comprehensions</h2>
+<p>A <strong>comprehension</strong> builds a container from a loop in one expression. They are the most &ldquo;Pythonic&rdquo; construct and appear throughout the codebase.</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/features.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">ROLLING_FEATURES</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">role</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">stat</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">role</span> <span class="ow">in</span> <span class="n">ROLES</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">WINDOWS</span> <span class="k">for</span> <span class="n">stat</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cnt"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">)]</span>
+</code></pre></div>
+
+<p>Read it as nested loops, outer to inner, left to right:</p>
+<div class="hl"><pre><span></span><code><span class="n">ROLLING_FEATURES</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">role</span> <span class="ow">in</span> <span class="n">ROLES</span><span class="p">:</span>                    <span class="c1"># "orig", "dest"</span>
+    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">WINDOWS</span><span class="p">:</span>                 <span class="c1"># 1h, 24h</span>
+        <span class="k">for</span> <span class="n">stat</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cnt"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">):</span>
+            <span class="n">ROLLING_FEATURES</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">role</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">stat</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>2 roles × 2 windows × 2 stats = 8 names: <code>orig_cnt_1h</code>, <code>orig_sum_1h</code>, <code>orig_cnt_24h</code>, and so on.</p>
+<p>Comprehensions can filter with <code>if</code>, and come in dict and set flavours too:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/serving/consumer.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">events</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">value</span><span class="p">())</span> <span class="k">for</span> <span class="n">msg</span> <span class="ow">in</span> <span class="n">msgs</span> <span class="k">if</span> <span class="n">msg</span><span class="o">.</span><span class="n">error</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">]</span>
+</code></pre></div>
+
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/features.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">TX_TYPE_CODE</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">TX_TYPES</span><span class="p">)}</span>
+<span class="c1"># {"PAYMENT": 0, "TRANSFER": 1, "CASH_OUT": 2, "DEBIT": 3, "CASH_IN": 4}</span>
+</code></pre></div>
+
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/streaming/redis_sink.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">FIELD_TTL</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="o">.</span><span class="n">granularity</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">seconds</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">w</span><span class="o">.</span><span class="n">bucket_seconds</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">WINDOWS</span><span class="p">}</span>
+<span class="c1"># {"m": 3720, "h": 93600}</span>
+</code></pre></div>
+
+<p>The second one turns a list of type names into a lookup table from name to number, because models need numbers, not words.</p>
+<aside class="callout c-python"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span class="callout-label">Python corner</span><span class=callout-title>Generator expressions</span></div><div class="callout-body"><p>Replace the square brackets with parentheses and you get a <strong>generator</strong>: it produces items one at a time instead of building the whole list in memory. The Spark job passes one to the Redis writer: <code>write_buckets(client, ((r.role, r.account, r.bucket, r.cnt, r.total) for r in rows), granularity)</code>. A partition could hold many thousands of rows; the generator converts each row only when <code>write_buckets</code> asks for the next one.</p></div></aside>
+<h2 id="strings-and-f-strings">Strings and f-strings</h2>
+<p>An <strong>f-string</strong> (formatted string) starts with <code>f</code> and evaluates expressions inside <code>{}</code>:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/features.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">redis_key</span><span class="p">(</span><span class="n">role</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">account</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">granularity</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"f:</span><span class="si">{</span><span class="n">role</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">account</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">granularity</span><span class="si">}</span><span class="s2">"</span>
+</code></pre></div>
+
+<p><code>redis_key("orig", "C42", "m")</code> returns <code>"f:orig:C42:m"</code>. After a colon inside the braces you can add a <strong>format specification</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Example</th>
+<th>Result</th>
+<th>Where in the repo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{x:.2f}</code></td>
+<td><code>f"{181.0:.2f}"</code></td>
+<td><code>181.00</code></td>
+<td>Redis values, <code>redis_sink.py</code></td>
+</tr>
+<tr>
+<td><code>{x:09d}</code></td>
+<td><code>f"tx{42:09d}"</code></td>
+<td><code>tx000000042</code></td>
+<td>transaction ids, <code>paysim.py</code></td>
+</tr>
+<tr>
+<td><code>{x:,}</code></td>
+<td><code>f"{1000000:,}"</code></td>
+<td><code>1,000,000</code></td>
+<td>log messages, <code>paysim.py</code></td>
+</tr>
+<tr>
+<td><code>{x:.4%}</code></td>
+<td><code>f"{0.0015:.4%}"</code></td>
+<td><code>0.1500%</code></td>
+<td>fraud rate printout, <code>paysim.py</code></td>
+</tr>
+<tr>
+<td><code>{x:.0%}</code></td>
+<td><code>f"{0.8:.0%}"</code></td>
+<td><code>80%</code></td>
+<td>error message, <code>train.py</code></td>
+</tr>
+<tr>
+<td><code>{x:.3f}</code></td>
+<td><code>f"{0.7712:.3f}"</code></td>
+<td><code>0.771</code></td>
+<td>precision printout, <code>train.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>Other string methods you will meet: <code>.split(":")</code>, <code>.lower()</code>, <code>.strip()</code>, <code>.startswith("tx")</code>, <code>"".join(parts)</code>, and <code>.decode()</code> (bytes to text) / <code>.encode()</code> (text to bytes).</p>
+<h2 id="exceptions-when-things-go-wrong">Exceptions: when things go wrong</h2>
+<p>When an operation fails, Python <strong>raises an exception</strong>, which travels up the call stack until something <strong>catches</strong> it, or the program stops with a traceback.</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/serving/app.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">buckets</span> <span class="o">=</span> <span class="k">await</span> <span class="n">request</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">features</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">REQUESTS</span><span class="o">.</span><span class="n">labels</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s2">"feature_error"</span><span class="p">)</span><span class="o">.</span><span class="n">inc</span><span class="p">()</span>
+    <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="mi">503</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"feature store unavailable: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</code></pre></div>
+
+<p>Read it as: <em>try</em> to fetch features; <em>if anything goes wrong</em>, count the failure in a metric, then raise a different, more meaningful exception that FastAPI turns into an HTTP 503 response. <code>raise ... from exc</code> chains the two, so the original cause still appears in logs.</p>
+<p>The other direction, raising your own:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/serving/models.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no LightGBM model file under </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+
+<aside class="callout c-warn"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg><span class="callout-label">Watch out</span><span class=callout-title>Catch narrowly</span></div><div class="callout-body"><p><code>except Exception</code> catches almost everything. It is right at a boundary like an HTTP handler, where any failure should become an error response instead of a crash. Deep inside logic, catch only the exceptions you expect and can handle (<code>except mlflow.exceptions.MlflowException:</code> in <code>promote.py</code>), so real bugs are not hidden.</p></div></aside>
+<h2 id="modules-imports-and-running-code">Modules, imports and running code</h2>
+<p>Each <code>.py</code> file is a <strong>module</strong>; a folder with an <code>__init__.py</code> file is a <strong>package</strong>. Our code lives in the package <code>fraud</code> (folder <code>src/fraud/</code>), with sub-packages <code>streaming</code>, <code>training</code> and <code>serving</code>.</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/serving/app.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>                                   <span class="c1"># a standard-library module</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>                               <span class="c1"># a third-party module, under a short alias</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">BackgroundTasks</span><span class="p">,</span> <span class="n">FastAPI</span>     <span class="c1"># specific names from a module</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fraud.features</span><span class="w"> </span><span class="kn">import</span> <span class="n">online_features</span><span class="p">,</span> <span class="n">to_vector</span>   <span class="c1"># our own code</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fraud.serving</span><span class="w"> </span><span class="kn">import</span> <span class="n">metrics</span> <span class="k">as</span> <span class="n">m</span>
+</code></pre></div>
+
+<p>The import style in this codebase follows a convention: standard library first, then third-party, then local, each group alphabetical. The <code>ruff</code> linter checks it automatically (<code>I</code> in <code>select = ["E", "F", "I", "B", "UP"]</code> in <code>pyproject.toml</code>).</p>
+<p>Every module that can be run as a program ends like this:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/paysim.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+
+<p>When Python runs a file directly, it sets the special variable <code>__name__</code> to <code>"__main__"</code>. When the file is <em>imported</em> by another module, <code>__name__</code> is the module&rsquo;s name (<code>"fraud.paysim"</code>). So this line means: &ldquo;call <code>main()</code> only if I was run as a program, not if I was imported&rdquo;. That is why the tests can <code>import</code> <code>paysim</code> and call <code>generate()</code> without triggering the command-line program.</p>
+<p>And <code>python -m fraud.paysim</code> means &ldquo;find the module <code>fraud.paysim</code> on the import path and run it as <code>__main__</code>&rdquo;. It is how every command in the README starts a program: <code>python -m fraud.training.train</code>, <code>python -m fraud.producer</code>, <code>python -m fraud.serving.consumer</code>.</p>
+<aside class="callout c-try"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg><span class="callout-label">Try it on the platform</span><span class=callout-title>Run a module two ways</span></div><div class="callout-body"><div class="hl"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>fraud.paysim<span class="w"> </span>--rows<span class="w"> </span><span class="m">20000</span><span class="w"> </span>--out<span class="w"> </span>data/small.parquet
+python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from fraud import paysim; df = paysim.generate(5000); print(df.head()); print(df['is_fraud'].mean())"</span>
+</code></pre></div>
+
+<p>The first runs the module&rsquo;s <code>main()</code>. The second imports it and calls a function directly. Same code, two entry points.</p></div></aside>
+<h2 id="truthiness-and-the-conditional-expression">Truthiness and the conditional expression</h2>
+<p>In an <code>if</code>, Python treats empty containers, <code>0</code>, <code>0.0</code>, <code>""</code> and <code>None</code> as false, and almost everything else as true:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/serving/consumer.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="k">if</span> <span class="ow">not</span> <span class="n">events</span><span class="p">:</span>
+    <span class="k">continue</span>
+</code></pre></div>
+
+<p>&ldquo;If the list of events is empty, skip to the next loop iteration.&rdquo; And a one-line <code>if</code>, the <strong>conditional expression</strong>:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/features.py</span></div>
+
+<div class="hl"><pre><span></span><code><span class="n">avg</span> <span class="o">=</span> <span class="n">total</span> <span class="o">/</span> <span class="n">cnt</span> <span class="k">if</span> <span class="n">cnt</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+</code></pre></div>
+
+<p>&ldquo;Average is total over count if there is at least one transaction, otherwise zero&rdquo;, which avoids dividing by zero.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Use a virtual environment per project; install this one with <code>pip install -e ".[...]"</code>.</li>
+<li>Variables are names attached to values; assignment does not copy. Prefer building new dicts (<code>{**d, "k": v}</code>) over modifying shared ones.</li>
+<li>list for sequences, tuple for fixed groups and keys, dict for lookup by name, set for membership and uniqueness.</li>
+<li>Functions: defaults, keyword arguments, <code>*</code>/<code>**</code> to collect and spread. Never a mutable default.</li>
+<li>Comprehensions build containers from loops; generator expressions do it lazily.</li>
+<li>f-strings with format specs produce readable output.</li>
+<li>Exceptions travel up until caught; catch narrowly, convert at boundaries.</li>
+<li><code>if __name__ == "__main__"</code> separates &ldquo;run as program&rdquo; from &ldquo;imported as library&rdquo;; <code>python -m</code> runs a module.</li>
+</ul>
+<h2 id="watch">Watch</h2>
+<a class="video" href="https://www.youtube.com/watch?v=eWRfhZUzrAc" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Python for Beginners, Full Course</span><span class="video-meta">freeCodeCamp.org · 4.5 h <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=eWRfhZUzrAc</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=ihk_Xglr164" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Python Tutorial In Hindi</span><span class="video-meta">CodeWithHarry · long <span class="badge">Hindi</span></span><span class="video-url">youtube.com/watch?v=ihk_Xglr164</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=sfWyugl4JWA" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Introduction to Hash Tables and Dictionaries</span><span class="video-meta">CS Dojo · 10 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=sfWyugl4JWA</span></span></a>
+<h2 id="certification">Certification</h2>
+<a class="certcard" href="https://pythoninstitute.org/pcep" target="_blank" rel="noopener"><span class="cert-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.4L7 22l5-3 5 3-1.2-8.6"/></svg></span><span class="video-text"><span class="video-title">PCEP, Certified Entry-Level Python Programmer</span><span class="video-meta">Python Institute</span><span class="cert-why">A gentle, inexpensive first goal that checks exactly the core in this chapter. PCAP is the next level.</span></span></a>
+<h2 id="exercises">Exercises</h2>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Predict the output</span></div><div class="ex-q"><p>What does this print, and why?</p>
+<div class="hl"><pre><span></span><code><span class="n">base</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tx_id"</span><span class="p">:</span> <span class="s2">"t1"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="mf">10.0</span><span class="p">}</span>
+<span class="n">copy</span> <span class="o">=</span> <span class="n">base</span>
+<span class="n">copy</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">99.0</span>
+<span class="n">new</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">base</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="mf">5.0</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">base</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">],</span> <span class="n">copy</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">],</span> <span class="n">new</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">])</span>
+</code></pre></div></div><details class="ex-a"><summary>Show answer</summary><div><p><code>99.0 99.0 5.0</code>. <code>copy = base</code> attaches a second name to the same dict, so changing <code>copy</code> changes <code>base</code>. <code>{**base, "amount": 5.0}</code> builds a brand new dict, so it does not affect the other two.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Write a comprehension</span></div><div class="ex-q"><p>Using <code>ROLES = ("orig", "dest")</code> and <code>WINDOWS</code> names <code>"1h"</code> and <code>"24h"</code>, write one comprehension that builds the list of the four count feature names only (<code>orig_cnt_1h</code>, <code>orig_cnt_24h</code>, <code>dest_cnt_1h</code>, <code>dest_cnt_24h</code>).</p></div><details class="ex-a"><summary>Show answer</summary><div><div class="hl"><pre><span></span><code><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">role</span><span class="si">}</span><span class="s2">_cnt_</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">role</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"orig"</span><span class="p">,</span> <span class="s2">"dest"</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"1h"</span><span class="p">,</span> <span class="s2">"24h"</span><span class="p">)]</span>
+</code></pre></div>
+
+<p>With the real objects: <code>[f"{role}_cnt_{w.name}" for role in ROLES for w in WINDOWS]</code>.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Choose the container</span></div><div class="ex-q"><p>For each need, pick list, tuple, dict or set: (a) the order of features fed to the model, (b) the set of accounts seen in this minute, (c) mapping a transaction type to its numeric code, (d) a Redis read plan entry like (&ldquo;orig&rdquo;, &ldquo;1h&rdquo;) used as a key.</p></div><details class="ex-a"><summary>Show answer</summary><div><p>(a) list (ordered, and the order matters; a tuple also works if it never changes). (b) set (uniqueness, fast membership). (c) dict (lookup by name). (d) tuple (fixed pair, hashable, so it can be a dict key).</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Format it</span></div><div class="ex-q"><p>Write f-strings that produce: <code>tx000000007</code> from <code>i = 7</code>; <code>0.17%</code> from <code>rate = 0.0017</code>; <code>3:542.50</code> from <code>cnt = 3, total = 542.5</code>.</p></div><details class="ex-a"><summary>Show answer</summary><div><p><code>f"tx{i:09d}"</code>, <code>f"{rate:.2%}"</code>, <code>f"{cnt}:{total:.2f}"</code>. The last one is exactly the format <code>redis_sink.py</code> writes into Redis (<code>f"{int(cnt)}:{float(total):.2f}"</code>).</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Safe division</span></div><div class="ex-q"><p><code>derived_features</code> computes the average amount over 24 hours. Rewrite <code>avg = total / cnt if cnt &gt; 0 else 0.0</code> as a full <code>if</code>/<code>else</code> block. Then explain what would happen without the check for a brand new account.</p></div><details class="ex-a"><summary>Show answer</summary><div><div class="hl"><pre><span></span><code><span class="k">if</span> <span class="n">cnt</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">avg</span> <span class="o">=</span> <span class="n">total</span> <span class="o">/</span> <span class="n">cnt</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">avg</span> <span class="o">=</span> <span class="mf">0.0</span>
+</code></pre></div>
+
+<p>Without the check, a new account has <code>cnt == 0.0</code>, and <code>total / cnt</code> raises <code>ZeroDivisionError</code>, which would turn every first transaction of every account into an HTTP 500 error.</p></div></details></div><div class="done-box"><button class="done-btn" id="done-btn" data-slug="05-python-core"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Mark chapter as read</span></button></div><nav class="pager"><a class="prev" href="04-git-and-github.html"><small>Previous</small><span>Git and GitHub</span></a><a class="next" href="06-python-professional.html"><small>Next</small><span>Python, Part 2: The Professional Toolkit</span></a></nav></article></main><aside class="otp"><div class="otp-head">On this page</div><ol><li><a href="#reading-versus-writing">Reading versus writing</a></li><li><a href="#a-short-history">A short history</a></li><li><a href="#set-up-your-environment">Set up your environment</a></li><li><a href="#names-and-values">Names and values</a></li><li><a href="#the-four-containers">The four containers</a></li><li><a href="#control-flow">Control flow</a></li><li><a href="#functions">Functions</a></li><li><a href="#comprehensions">Comprehensions</a></li><li><a href="#strings-and-f-strings">Strings and f-strings</a></li><li><a href="#exceptions-when-things-go-wrong">Exceptions: when things go wrong</a></li><li><a href="#modules-imports-and-running-code">Modules, imports and running code</a></li><li><a href="#truthiness-and-the-conditional-expression">Truthiness and the conditional expression</a></li><li><a href="#summary">Summary</a></li><li><a href="#watch">Watch</a></li><li><a href="#certification">Certification</a></li><li><a href="#exercises">Exercises</a></li></ol></aside></div><script src="../assets/js/book.js"></script></body></html>

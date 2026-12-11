@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git and GitHub · Real-Time Fraud Detection Field Guide</title>
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body class="chapter" data-slug="04-git-and-github" style="--accent:#4f46e5"><header class="topbar"><button class="icon-btn" id="menu-btn" aria-label="Contents"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="topbar-title" href="../index.html">Real-Time Fraud Detection: Field Guide</a><div class="topbar-actions"><a class="pill" href="../fraud-platform-field-guide.pdf">PDF edition</a><button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div><div class="readbar" id="readbar"></div></header><div class="layout"><nav class="sidebar" id="sidebar"><a class="brand" href="../index.html"><span class="brand-mark">RT</span><span><b>Fraud Platform</b><small>Field Guide</small></span></a><div class="progress-summary"><div class="ps-bar"><div class="ps-fill" id="ps-fill"></div></div><span id="ps-text">0 of 0 chapters read</span></div><div class="toc-part" style="--accent:#4f46e5"><span></span>Start here</div><ol><li><a href="../chapters/01-the-big-picture.html" data-slug="01-the-big-picture"><span class="toc-num">1</span><span class="toc-title">The Big Picture</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#4f46e5"><span>Part 1</span>Foundations</div><ol><li><a href="../chapters/02-linux-and-the-terminal.html" data-slug="02-linux-and-the-terminal"><span class="toc-num">2</span><span class="toc-title">Linux and the Terminal</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/03-networking-and-http.html" data-slug="03-networking-and-http"><span class="toc-num">3</span><span class="toc-title">Networking, HTTP and JSON</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li class="current"><a href="../chapters/04-git-and-github.html" data-slug="04-git-and-github"><span class="toc-num">4</span><span class="toc-title">Git and GitHub</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/05-python-core.html" data-slug="05-python-core"><span class="toc-num">5</span><span class="toc-title">Python, Part 1: The Language Core</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/06-python-professional.html" data-slug="06-python-professional"><span class="toc-num">6</span><span class="toc-title">Python, Part 2: The Professional Toolkit</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/07-data-structures-and-algorithms.html" data-slug="07-data-structures-and-algorithms"><span class="toc-num">7</span><span class="toc-title">Data Structures and Algorithms You Will Actually Use</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/08-numpy-and-pandas.html" data-slug="08-numpy-and-pandas"><span class="toc-num">8</span><span class="toc-title">NumPy and pandas</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0d9488"><span>Part 2</span>Data in motion</div><ol><li><a href="../chapters/09-streaming-fundamentals.html" data-slug="09-streaming-fundamentals"><span class="toc-num">9</span><span class="toc-title">Streaming Fundamentals</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/10-kafka-and-redpanda.html" data-slug="10-kafka-and-redpanda"><span class="toc-num">10</span><span class="toc-title">Apache Kafka and Redpanda</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/11-spark-structured-streaming.html" data-slug="11-spark-structured-streaming"><span class="toc-num">11</span><span class="toc-title">Apache Spark and Structured Streaming</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/12-redis.html" data-slug="12-redis"><span class="toc-num">12</span><span class="toc-title">Redis, the Online Feature Store</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#d97706"><span>Part 3</span>Machine learning</div><ol><li><a href="../chapters/13-machine-learning-foundations.html" data-slug="13-machine-learning-foundations"><span class="toc-num">13</span><span class="toc-title">Machine Learning Foundations</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/14-features-and-leakage.html" data-slug="14-features-and-leakage"><span class="toc-num">14</span><span class="toc-title">Features, Leakage and Training-Serving Skew</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/15-trees-boosting-lightgbm.html" data-slug="15-trees-boosting-lightgbm"><span class="toc-num">15</span><span class="toc-title">Decision Trees, Gradient Boosting and LightGBM</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/16-mlflow-and-mlops.html" data-slug="16-mlflow-and-mlops"><span class="toc-num">16</span><span class="toc-title">MLflow and the Discipline of MLOps</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#e11d48"><span>Part 4</span>Serving models</div><ol><li><a href="../chapters/17-fastapi.html" data-slug="17-fastapi"><span class="toc-num">17</span><span class="toc-title">FastAPI, the Scoring Service</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/18-shadow-deployment.html" data-slug="18-shadow-deployment"><span class="toc-num">18</span><span class="toc-title">Shadow Deployment and Safe Model Releases</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/19-performance-and-load-testing.html" data-slug="19-performance-and-load-testing"><span class="toc-num">19</span><span class="toc-title">Performance, Latency and Load Testing</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0284c7"><span>Part 5</span>Shipping and operating</div><ol><li><a href="../chapters/20-docker.html" data-slug="20-docker"><span class="toc-num">20</span><span class="toc-title">Docker and Docker Compose</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/21-kubernetes-and-kind.html" data-slug="21-kubernetes-and-kind"><span class="toc-num">21</span><span class="toc-title">Kubernetes and kind</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/22-prometheus-and-grafana.html" data-slug="22-prometheus-and-grafana"><span class="toc-num">22</span><span class="toc-title">Monitoring with Prometheus and Grafana</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/23-github-actions.html" data-slug="23-github-actions"><span class="toc-num">23</span><span class="toc-title">Continuous Integration with GitHub Actions</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#7c3aed"><span>Part 6</span>Beyond this book</div><ol><li><a href="../chapters/24-where-to-go-next.html" data-slug="24-where-to-go-next"><span class="toc-num">24</span><span class="toc-title">Where to Go Next</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/90-glossary.html" data-slug="90-glossary"><span class="toc-num">A</span><span class="toc-title">Glossary</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/91-cheat-sheet.html" data-slug="91-cheat-sheet"><span class="toc-num">B</span><span class="toc-title">Command Cheat Sheet</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol></nav><main class="content"><article class="page"><header class="ch-head"><div class="ch-part">Part 1 · Foundations</div><div class="ch-num">Chapter 4</div><h1>Git and GitHub</h1><p class="ch-sub">A time machine for code, and a meeting place for the people who write it</p><div class="ch-meta"><span>About 35 minutes</span></div></header><div class="learn"><div class="learn-head">In this chapter you will</div><ul><li>understand commits, branches and merges as a graph of snapshots</li><li>use the dozen Git commands that cover daily work</li><li>follow the pull request workflow this repository uses</li><li>read the repository&rsquo;s layout and .gitignore</li></ul></div><h2 id="the-problem-git-solves">The problem Git solves</h2>
+<p>Imagine five engineers editing the same fraud platform. One changes the feature window from one hour to thirty minutes. Another renames a function the first one depends on. A third breaks the tests on Friday evening and nobody can tell which change did it. Without a system, this is chaos: files named <code>features_final_v3_REALLY_FINAL.py</code>, emailed zip files, lost work.</p>
+<p><strong>Git</strong> is that system. It records every version of every file, who changed what and why, lets people work on separate lines of development at the same time, and combines their work safely. <strong>GitHub</strong> is a website that hosts Git repositories and adds collaboration features on top: pull requests, code review, issues, and GitHub Actions (Chapter 23).</p>
+<h2 id="a-little-history">A little history</h2>
+<p>Until 2005, the Linux kernel was developed using a commercial version control tool called BitKeeper. When the free licence was withdrawn, Linus Torvalds (yes, the Linux one) wrote his own replacement in about two weeks. He wanted it to be fast, distributed (every developer has the full history, no central server required) and hard to corrupt. He called it Git. Today almost all software in the world is stored in Git.</p>
+<h2 id="commits-snapshots-not-diffs">Commits: snapshots, not diffs</h2>
+<p>The central idea in Git is the <strong>commit</strong>: a snapshot of every tracked file at one moment, plus a message explaining the change, an author, a time, and a pointer to the previous commit (its <strong>parent</strong>).</p>
+<p>Because each commit points to its parent, the history forms a chain. Because commits can have two parents (when lines of work are combined), the history is really a <strong>graph</strong>. Learning to see that graph is the key to understanding Git.</p>
+<p>Each commit has an ID, a long hexadecimal <strong>hash</strong> like <code>6c104738a1...</code>, computed from its contents. Change one byte anywhere in history and every later hash changes, which is why Git history is so hard to tamper with silently. You usually refer to commits by the first seven characters: <code>6c10473</code>.</p>
+<figure class="diagram"><svg viewBox="0 0 720 200" width="720">
+<g font-family="Inter, sans-serif">
+<rect x="20" y="40" width="190" height="110" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="115" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">Working directory</text>
+<text x="115" y="96" text-anchor="middle" font-size="12" fill="#92400e">the files you edit</text>
+<rect x="265" y="40" width="190" height="110" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+<text x="360" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#075985">Staging area</text>
+<text x="360" y="96" text-anchor="middle" font-size="12" fill="#075985">what goes in the next commit</text>
+<rect x="510" y="40" width="190" height="110" rx="14" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+<text x="605" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#065f46">Repository</text>
+<text x="605" y="96" text-anchor="middle" font-size="12" fill="#065f46">committed history (.git)</text>
+<g stroke="#64748b" stroke-width="2.5"><path d="M212 125 H262"/><path d="M457 125 H507"/></g>
+<text x="237" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#334155">git add</text>
+<text x="482" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#334155">git commit</text>
+</g>
+</svg>
+<figcaption>Three areas: where your changes live</figcaption></figure>
+<p>Git keeps your changes in three places. You edit files in the <strong>working directory</strong>. You choose which changes go into the next commit by <strong>staging</strong> them with <code>git add</code>. Then <code>git commit</code> records a snapshot of what is staged. This two-step dance feels odd at first, but it lets you commit a clean, focused change even when you have edited several unrelated things.</p>
+<h2 id="branches-movable-labels">Branches: movable labels</h2>
+<p>A <strong>branch</strong> is not a copy of the code. It is just a <strong>label that points at a commit</strong>, and it moves forward automatically when you commit on it. <code>main</code> is a branch. When you create <code>feature/shorter-window</code>, you create a second label at the same commit. Commit on it, and only that label moves. <code>HEAD</code> is a special pointer meaning &ldquo;the branch you are on right now&rdquo;.</p>
+<p>When the work is done, you <strong>merge</strong> the branch back: Git creates a merge commit with two parents, combining both lines of work. If both branches changed the same lines differently, Git stops and asks you to resolve the <strong>conflict</strong> by editing the file by hand.</p>
+<p>Play with the graph below. Make commits, create a branch, switch between branches, and merge. Watch how the labels move.</p>
+<figure class="sim" data-sim="git"><div class="sim-mount"></div><figcaption class="sim-print-note">Interactive simulation. Open this chapter in the web edition (docs/index.html in the repository) to run it.</figcaption></figure>
+<h2 id="the-commands-you-will-actually-use">The commands you will actually use</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git clone &lt;url&gt;</code></td>
+<td>download a repository with its full history</td>
+</tr>
+<tr>
+<td><code>git status</code></td>
+<td>what has changed, what is staged, which branch you are on</td>
+</tr>
+<tr>
+<td><code>git diff</code></td>
+<td>show unstaged changes line by line (<code>--staged</code> for staged ones)</td>
+</tr>
+<tr>
+<td><code>git add &lt;file&gt;</code></td>
+<td>stage a file&rsquo;s changes (<code>git add -p</code> to pick pieces interactively)</td>
+</tr>
+<tr>
+<td><code>git commit -m "message"</code></td>
+<td>record a snapshot of what is staged</td>
+</tr>
+<tr>
+<td><code>git log --oneline --graph</code></td>
+<td>show history as a graph</td>
+</tr>
+<tr>
+<td><code>git switch -c &lt;branch&gt;</code></td>
+<td>create a branch and move to it</td>
+</tr>
+<tr>
+<td><code>git switch &lt;branch&gt;</code></td>
+<td>move to an existing branch</td>
+</tr>
+<tr>
+<td><code>git pull</code></td>
+<td>fetch others&rsquo; commits and merge them into your branch</td>
+</tr>
+<tr>
+<td><code>git push -u origin &lt;branch&gt;</code></td>
+<td>upload your branch to GitHub</td>
+</tr>
+<tr>
+<td><code>git restore &lt;file&gt;</code></td>
+<td>throw away uncommitted changes to a file</td>
+</tr>
+<tr>
+<td><code>git stash</code></td>
+<td>put uncommitted changes aside temporarily</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout c-try"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg><span class="callout-label">Try it on the platform</span><span class=callout-title>Explore this repository&rsquo;s history</span></div><div class="callout-body"><p>In your clone of the platform:</p>
+<div class="hl"><pre><span></span><code>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>--graph<span class="w"> </span>--all<span class="w">     </span><span class="c1"># the whole graph</span>
+git<span class="w"> </span>show<span class="w"> </span>--stat<span class="w"> </span>164da24<span class="w">             </span><span class="c1"># one commit: message and the files it touched</span>
+git<span class="w"> </span>log<span class="w"> </span>--follow<span class="w"> </span>-p<span class="w"> </span>src/fraud/features.py<span class="w"> </span><span class="p">|</span><span class="w"> </span>less<span class="w">   </span><span class="c1"># every change ever made to one file</span>
+git<span class="w"> </span>blame<span class="w"> </span>src/fraud/serving/app.py<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30<span class="w">      </span><span class="c1"># who last changed each line</span>
+</code></pre></div>
+
+<p>Now make a throwaway experiment safely:</p>
+<div class="hl"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>experiment/rate
+sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/RATE: ${PRODUCER_RATE:-200}/RATE: ${PRODUCER_RATE:-50}/'</span><span class="w"> </span>docker-compose.yml<span class="w">   </span><span class="c1"># on macOS: sed -i ''</span>
+git<span class="w"> </span>diff
+git<span class="w"> </span>commit<span class="w"> </span>-am<span class="w"> </span><span class="s2">"Lower default producer rate"</span>
+git<span class="w"> </span>switch<span class="w"> </span>main<span class="w">          </span><span class="c1"># your change disappears from the files...</span>
+git<span class="w"> </span>switch<span class="w"> </span>experiment/rate<span class="w">   </span><span class="c1"># ...and comes back</span>
+</code></pre></div>
+
+<p>When you are done: <code>git switch main &amp;&amp; git branch -D experiment/rate</code>.</p></div></aside>
+<h2 id="remotes-github-and-pull-requests">Remotes, GitHub and pull requests</h2>
+<p>Your clone knows where it came from: a <strong>remote</strong> called <code>origin</code>, pointing at GitHub. <code>git push</code> sends your commits there; <code>git pull</code> brings others&rsquo; commits back.</p>
+<p>Professional teams rarely push straight to <code>main</code>. Instead:</p>
+<ol>
+<li>Create a branch for one piece of work.</li>
+<li>Commit, push the branch to GitHub.</li>
+<li>Open a <strong>pull request</strong> (PR): a proposal to merge your branch into <code>main</code>, with a description of what and why.</li>
+<li>Automated checks run (our CI pipeline: lint, tests, image builds; Chapter 23). Teammates review the code and comment.</li>
+<li>When it is approved and green, the PR is merged.</li>
+</ol>
+<p>This book itself arrived in the repository through a pull request.</p>
+<aside class="callout c-deep"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span class="callout-label">Going deeper</span><span class=callout-title>Merge, squash and rebase</span></div><div class="callout-body"><p>There are three common ways to land a PR. A <strong>merge commit</strong> keeps every commit and adds a commit with two parents. A <strong>squash merge</strong> combines the PR&rsquo;s commits into one tidy commit on <code>main</code>. A <strong>rebase</strong> replays your commits on top of the latest <code>main</code> as if you had started from there, giving a straight-line history. All three are fine; teams pick one for consistency. The one rule: never rebase commits that other people have already pulled, because rebasing rewrites hashes and their history will no longer match yours.</p></div></aside>
+<h2 id="what-not-to-commit-gitignore">What not to commit: .gitignore</h2>
+<p>Some files should never be in Git: generated files, large data, secrets. A file called <code>.gitignore</code> lists patterns Git should ignore. This repository ignores, among others:</p>
+<div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>.gitignore</span></div>
+
+<div class="hl"><pre><span></span><code>__pycache__/
+data/
+artifacts/
+mlruns/
+mlflow.db
+loadtest/payloads.json
+</code></pre></div>
+
+<p><code>__pycache__/</code> holds Python&rsquo;s compiled bytecode, regenerated automatically. <code>data/</code> is where the generated datasets go (one million rows is far too big for Git), and <code>loadtest/payloads.json</code> is generated before each load test. <code>artifacts/</code> and <code>mlruns/</code> hold trained models and MLflow&rsquo;s local data. Models belong in a model registry (Chapter 16), not in Git.</p>
+<aside class="callout c-warn"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg><span class="callout-label">Watch out</span><span class=callout-title>Never commit secrets</span></div><div class="callout-body"><p>Passwords, API keys and tokens must never go into a repository, not even a private one, and not even &ldquo;just for a minute&rdquo;: once pushed, they live in history forever. This project reads secrets like <code>MLFLOW_TRACKING_URI</code> from GitHub&rsquo;s encrypted <strong>secrets</strong> store at runtime instead (Chapter 23). If you ever commit a secret by mistake, assume it is compromised and rotate it.</p></div></aside>
+<h2 id="a-tour-of-the-repository">A tour of the repository</h2>
+<p>Now that you can navigate a repository, here is the map of this one. Each folder corresponds to a part of this book.</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What lives there</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/fraud/features.py</code></td>
+<td>feature definitions, online and offline</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>src/fraud/paysim.py</code></td>
+<td>data loader and synthetic data generator</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>src/fraud/producer.py</code></td>
+<td>replays transactions into Kafka</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>src/fraud/streaming/</code></td>
+<td>the Spark job and its Redis writer</td>
+<td>11, 12</td>
+</tr>
+<tr>
+<td><code>src/fraud/training/</code></td>
+<td>training, evaluation, model promotion</td>
+<td>15, 16</td>
+</tr>
+<tr>
+<td><code>src/fraud/serving/</code></td>
+<td>the FastAPI service, model store, metrics, Kafka bridge</td>
+<td>17, 18, 22</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>unit tests run by pytest</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>docker/</code>, <code>docker-compose.yml</code></td>
+<td>container images and the local stack</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>k8s/</code>, <code>scripts/kind-up.sh</code></td>
+<td>Kubernetes manifests and cluster setup</td>
+<td>21</td>
+</tr>
+<tr>
+<td><code>monitoring/</code></td>
+<td>Prometheus config, Grafana dashboard</td>
+<td>22</td>
+</tr>
+<tr>
+<td><code>loadtest/</code></td>
+<td>k6 load test</td>
+<td>19</td>
+</tr>
+<tr>
+<td><code>.github/workflows/ci.yml</code></td>
+<td>the CI pipeline</td>
+<td>23</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>this book</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="writing-good-commit-messages">Writing good commit messages</h2>
+<p>A commit message is a letter to a future engineer, often yourself in six months. A good one has a short summary line in the imperative mood (&ldquo;Add shadow scoring to the API&rdquo;, not &ldquo;added stuff&rdquo;), a blank line, then a few sentences on <em>why</em> the change was made, if that is not obvious. Look at this repository&rsquo;s history with <code>git log</code> for examples.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Git stores history as a graph of commit snapshots, each identified by a hash.</li>
+<li>Changes move from working directory to staging area (<code>git add</code>) to repository (<code>git commit</code>).</li>
+<li>A branch is a movable label on a commit; merging combines lines of work.</li>
+<li>On GitHub, work arrives through pull requests, checked by CI and reviewed by people.</li>
+<li><code>.gitignore</code> keeps generated files, data and models out of Git. Secrets never go into Git.</li>
+</ul>
+<h2 id="watch">Watch</h2>
+<a class="video" href="https://www.youtube.com/watch?v=hwP7WQkmECE" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Git Explained in 100 Seconds</span><span class="video-meta">Fireship · 2 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=hwP7WQkmECE</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=apGV9Kg7ics" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Complete Git and GitHub Tutorial</span><span class="video-meta">Kunal Kushwaha · 1 h 20 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=apGV9Kg7ics</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=Ez8F0nW6S-w" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Complete Git and GitHub Tutorial for Beginners</span><span class="video-meta">Apna College · 1 h <span class="badge">Hindi</span></span><span class="video-url">youtube.com/watch?v=Ez8F0nW6S-w</span></span></a>
+<h2 id="certification">Certification</h2>
+<a class="certcard" href="https://docs.github.com/en/get-started/showcase-your-expertise-with-github-certifications/about-github-certifications" target="_blank" rel="noopener"><span class="cert-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.4L7 22l5-3 5 3-1.2-8.6"/></svg></span><span class="video-text"><span class="video-title">GitHub Foundations</span><span class="video-meta">GitHub</span><span class="cert-why">The entry certificate in GitHub&#x27;s programme; covers repositories, collaboration and pull requests.</span></span></a>
+<h2 id="exercises">Exercises</h2>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Labels, not copies</span></div><div class="ex-q"><p>You are on <code>main</code> at commit C3. You run <code>git switch -c feature</code> and make two commits, F1 and F2. Where do the labels <code>main</code>, <code>feature</code> and <code>HEAD</code> point now?</p></div><details class="ex-a"><summary>Show answer</summary><div><p><code>main</code> still points at C3; it has not moved because you did not commit on it. <code>feature</code> points at F2. <code>HEAD</code> points at <code>feature</code> (and through it at F2). Creating the branch copied no files; it only added a label.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Two kinds of undo</span></div><div class="ex-q"><p>What is the difference between <code>git restore features.py</code> and <code>git revert &lt;hash&gt;</code>?</p></div><details class="ex-a"><summary>Show answer</summary><div><p><code>git restore</code> throws away <em>uncommitted</em> changes in your working directory; it does not touch history (and the lost edits cannot be recovered). <code>git revert &lt;hash&gt;</code> creates a <em>new commit</em> that undoes an earlier commit&rsquo;s changes, leaving history intact. Revert is the safe way to undo something that has already been pushed and shared.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Why not commit the parquet file?</span></div><div class="ex-q"><p>The training data is generated by <code>python -m fraud.paysim --rows 1000000</code>. It is written to <code>data/</code>, which is in <code>.gitignore</code>. Give two reasons it should not be committed.</p></div><details class="ex-a"><summary>Show answer</summary><div><p>First, size: a million rows is tens of megabytes; every version would bloat the repository&rsquo;s history forever, and every clone would download it. Second, it is reproducible: the generator is deterministic for a given seed, so the code <em>is</em> the data. Commit the recipe, not the output. (Large datasets that cannot be regenerated belong in object storage or a data versioning tool, not in Git.)</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Read a real commit</span></div><div class="ex-q"><p>Run <code>git show --stat HEAD~1</code> in your clone. What does <code>HEAD~1</code> mean, and what does <code>--stat</code> change about the output?</p></div><details class="ex-a"><summary>Show answer</summary><div><p><code>HEAD~1</code> means &ldquo;the first parent of the commit <code>HEAD</code> points at&rdquo;, that is, one commit back. <code>~2</code> would be two back. <code>--stat</code> replaces the full line-by-line diff with a summary: which files changed and how many lines were added and removed in each.</p></div></details></div><div class="done-box"><button class="done-btn" id="done-btn" data-slug="04-git-and-github"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Mark chapter as read</span></button></div><nav class="pager"><a class="prev" href="03-networking-and-http.html"><small>Previous</small><span>Networking, HTTP and JSON</span></a><a class="next" href="05-python-core.html"><small>Next</small><span>Python, Part 1: The Language Core</span></a></nav></article></main><aside class="otp"><div class="otp-head">On this page</div><ol><li><a href="#the-problem-git-solves">The problem Git solves</a></li><li><a href="#a-little-history">A little history</a></li><li><a href="#commits-snapshots-not-diffs">Commits: snapshots, not diffs</a></li><li><a href="#branches-movable-labels">Branches: movable labels</a></li><li><a href="#the-commands-you-will-actually-use">The commands you will actually use</a></li><li><a href="#remotes-github-and-pull-requests">Remotes, GitHub and pull requests</a></li><li><a href="#what-not-to-commit-gitignore">What not to commit: .gitignore</a></li><li><a href="#a-tour-of-the-repository">A tour of the repository</a></li><li><a href="#writing-good-commit-messages">Writing good commit messages</a></li><li><a href="#summary">Summary</a></li><li><a href="#watch">Watch</a></li><li><a href="#certification">Certification</a></li><li><a href="#exercises">Exercises</a></li></ol></aside></div><script src="../assets/js/book.js"></script>
+<script src="../assets/js/sims/git.js"></script></body></html>

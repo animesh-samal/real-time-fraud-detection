@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Big Picture · Real-Time Fraud Detection Field Guide</title>
+<link rel="stylesheet" href="../assets/css/book.css">
+<link rel="stylesheet" href="../assets/css/code.css">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body class="chapter" data-slug="01-the-big-picture" style="--accent:#4f46e5"><header class="topbar"><button class="icon-btn" id="menu-btn" aria-label="Contents"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="topbar-title" href="../index.html">Real-Time Fraud Detection: Field Guide</a><div class="topbar-actions"><a class="pill" href="../fraud-platform-field-guide.pdf">PDF edition</a><button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div><div class="readbar" id="readbar"></div></header><div class="layout"><nav class="sidebar" id="sidebar"><a class="brand" href="../index.html"><span class="brand-mark">RT</span><span><b>Fraud Platform</b><small>Field Guide</small></span></a><div class="progress-summary"><div class="ps-bar"><div class="ps-fill" id="ps-fill"></div></div><span id="ps-text">0 of 0 chapters read</span></div><div class="toc-part" style="--accent:#4f46e5"><span></span>Start here</div><ol><li class="current"><a href="../chapters/01-the-big-picture.html" data-slug="01-the-big-picture"><span class="toc-num">1</span><span class="toc-title">The Big Picture</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#4f46e5"><span>Part 1</span>Foundations</div><ol><li><a href="../chapters/02-linux-and-the-terminal.html" data-slug="02-linux-and-the-terminal"><span class="toc-num">2</span><span class="toc-title">Linux and the Terminal</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/03-networking-and-http.html" data-slug="03-networking-and-http"><span class="toc-num">3</span><span class="toc-title">Networking, HTTP and JSON</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/04-git-and-github.html" data-slug="04-git-and-github"><span class="toc-num">4</span><span class="toc-title">Git and GitHub</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/05-python-core.html" data-slug="05-python-core"><span class="toc-num">5</span><span class="toc-title">Python, Part 1: The Language Core</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/06-python-professional.html" data-slug="06-python-professional"><span class="toc-num">6</span><span class="toc-title">Python, Part 2: The Professional Toolkit</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/07-data-structures-and-algorithms.html" data-slug="07-data-structures-and-algorithms"><span class="toc-num">7</span><span class="toc-title">Data Structures and Algorithms You Will Actually Use</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/08-numpy-and-pandas.html" data-slug="08-numpy-and-pandas"><span class="toc-num">8</span><span class="toc-title">NumPy and pandas</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0d9488"><span>Part 2</span>Data in motion</div><ol><li><a href="../chapters/09-streaming-fundamentals.html" data-slug="09-streaming-fundamentals"><span class="toc-num">9</span><span class="toc-title">Streaming Fundamentals</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/10-kafka-and-redpanda.html" data-slug="10-kafka-and-redpanda"><span class="toc-num">10</span><span class="toc-title">Apache Kafka and Redpanda</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/11-spark-structured-streaming.html" data-slug="11-spark-structured-streaming"><span class="toc-num">11</span><span class="toc-title">Apache Spark and Structured Streaming</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/12-redis.html" data-slug="12-redis"><span class="toc-num">12</span><span class="toc-title">Redis, the Online Feature Store</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#d97706"><span>Part 3</span>Machine learning</div><ol><li><a href="../chapters/13-machine-learning-foundations.html" data-slug="13-machine-learning-foundations"><span class="toc-num">13</span><span class="toc-title">Machine Learning Foundations</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/14-features-and-leakage.html" data-slug="14-features-and-leakage"><span class="toc-num">14</span><span class="toc-title">Features, Leakage and Training-Serving Skew</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/15-trees-boosting-lightgbm.html" data-slug="15-trees-boosting-lightgbm"><span class="toc-num">15</span><span class="toc-title">Decision Trees, Gradient Boosting and LightGBM</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/16-mlflow-and-mlops.html" data-slug="16-mlflow-and-mlops"><span class="toc-num">16</span><span class="toc-title">MLflow and the Discipline of MLOps</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#e11d48"><span>Part 4</span>Serving models</div><ol><li><a href="../chapters/17-fastapi.html" data-slug="17-fastapi"><span class="toc-num">17</span><span class="toc-title">FastAPI, the Scoring Service</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/18-shadow-deployment.html" data-slug="18-shadow-deployment"><span class="toc-num">18</span><span class="toc-title">Shadow Deployment and Safe Model Releases</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/19-performance-and-load-testing.html" data-slug="19-performance-and-load-testing"><span class="toc-num">19</span><span class="toc-title">Performance, Latency and Load Testing</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#0284c7"><span>Part 5</span>Shipping and operating</div><ol><li><a href="../chapters/20-docker.html" data-slug="20-docker"><span class="toc-num">20</span><span class="toc-title">Docker and Docker Compose</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/21-kubernetes-and-kind.html" data-slug="21-kubernetes-and-kind"><span class="toc-num">21</span><span class="toc-title">Kubernetes and kind</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/22-prometheus-and-grafana.html" data-slug="22-prometheus-and-grafana"><span class="toc-num">22</span><span class="toc-title">Monitoring with Prometheus and Grafana</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/23-github-actions.html" data-slug="23-github-actions"><span class="toc-num">23</span><span class="toc-title">Continuous Integration with GitHub Actions</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol><div class="toc-part" style="--accent:#7c3aed"><span>Part 6</span>Beyond this book</div><ol><li><a href="../chapters/24-where-to-go-next.html" data-slug="24-where-to-go-next"><span class="toc-num">24</span><span class="toc-title">Where to Go Next</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/90-glossary.html" data-slug="90-glossary"><span class="toc-num">A</span><span class="toc-title">Glossary</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li><li><a href="../chapters/91-cheat-sheet.html" data-slug="91-cheat-sheet"><span class="toc-num">B</span><span class="toc-title">Command Cheat Sheet</span><span class="toc-done"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span></a></li></ol></nav><main class="content"><article class="page"><header class="ch-head"><div class="ch-part">Start here</div><div class="ch-num">Chapter 1</div><h1>The Big Picture</h1><p class="ch-sub">Fifty milliseconds in the life of a card payment</p><div class="ch-meta"><span>About 35 minutes</span></div></header><div class="learn"><div class="learn-head">In this chapter you will</div><ul><li>follow one transaction through every component of the platform</li><li>learn why each technology exists, in one sentence each</li><li>set up your own lab and run the whole platform on your laptop</li><li>understand how this book is organised and how to use it</li></ul></div><h2 id="a-story-to-begin-with">A story to begin with</h2>
+<p>It is 2:14 in the morning. Somewhere, a stranger has just logged into Priya&rsquo;s bank account with a password stolen from a forum. In the next four minutes they will move her savings, ₹3,80,000, to an account they control, in three quick transfers. Then a second account, a &ldquo;mule&rdquo;, will withdraw the money as cash.</p>
+<p>Priya is asleep. Her bank&rsquo;s fraud team is asleep. The only thing awake is software.</p>
+<p>That software has to answer one question, again and again, thousands of times a second: <strong>does this payment look like fraud?</strong> And it has to answer <em>before the money moves</em>, which in practice means in well under a tenth of a second.</p>
+<p>This book is about building that software. Not a toy version: the repository you are reading this book in contains a complete, working fraud detection platform. It streams card transactions through Apache Kafka, computes behaviour features with Apache Spark, keeps them in Redis, scores each payment with a LightGBM model served by FastAPI, tests a new model silently in &ldquo;shadow mode&rdquo;, tracks everything in MLflow, packages it all in Docker containers, runs it on Kubernetes, watches it with Prometheus and Grafana, and tests and ships it with GitHub Actions.</p>
+<p>If that sentence was full of words you do not know yet, good. By the end of this book you will know every one of them well enough to rebuild the platform yourself, explain it in an interview, and extend it.</p>
+<aside class="callout c-key"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg><span class="callout-label">Key idea</span></div><div class="callout-body"><p>Fraud detection is a race. A thief moves fast, so the system must decide in milliseconds, using what it knows about each account&rsquo;s <em>recent</em> behaviour. Every technology in this platform exists to make that decision fast, correct, safe to change, and easy to watch.</p></div></aside>
+<h2 id="the-platform-on-one-page">The platform on one page</h2>
+<p>Here is the whole system. Do not try to memorise it. You will meet each box in its own chapter, and by the end this picture will feel obvious.</p>
+<figure class="diagram"><svg class="flow" viewBox="0 0 954 88" role="img" aria-label="Producer/replays payments to Kafka/the event log to Spark/computes features to Redis/feature memory to FastAPI/scores in ms"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="10" y="12" width="150" height="64" rx="14" fill="#4f46e5" opacity=".12"/><rect x="10" y="12" width="150" height="64" rx="14" fill="none" stroke="#4f46e5" stroke-width="2"/><text x="85.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#4f46e5" font-family="Inter, sans-serif">Producer</text><text x="85.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#4f46e5" font-family="Inter, sans-serif">replays payments</text><line x1="164" y1="44.0" x2="200" y2="44.0" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)"/><rect x="206" y="12" width="150" height="64" rx="14" fill="#0d9488" opacity=".12"/><rect x="206" y="12" width="150" height="64" rx="14" fill="none" stroke="#0d9488" stroke-width="2"/><text x="281.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0d9488" font-family="Inter, sans-serif">Kafka</text><text x="281.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#0d9488" font-family="Inter, sans-serif">the event log</text><line x1="360" y1="44.0" x2="396" y2="44.0" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)"/><rect x="402" y="12" width="150" height="64" rx="14" fill="#d97706" opacity=".12"/><rect x="402" y="12" width="150" height="64" rx="14" fill="none" stroke="#d97706" stroke-width="2"/><text x="477.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#d97706" font-family="Inter, sans-serif">Spark</text><text x="477.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#d97706" font-family="Inter, sans-serif">computes features</text><line x1="556" y1="44.0" x2="592" y2="44.0" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)"/><rect x="598" y="12" width="150" height="64" rx="14" fill="#e11d48" opacity=".12"/><rect x="598" y="12" width="150" height="64" rx="14" fill="none" stroke="#e11d48" stroke-width="2"/><text x="673.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#e11d48" font-family="Inter, sans-serif">Redis</text><text x="673.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#e11d48" font-family="Inter, sans-serif">feature memory</text><line x1="752" y1="44.0" x2="788" y2="44.0" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)"/><rect x="794" y="12" width="150" height="64" rx="14" fill="#0284c7" opacity=".12"/><rect x="794" y="12" width="150" height="64" rx="14" fill="none" stroke="#0284c7" stroke-width="2"/><text x="869.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0284c7" font-family="Inter, sans-serif">FastAPI</text><text x="869.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#0284c7" font-family="Inter, sans-serif">scores in ms</text></svg></figure>
+<p>And the supporting cast, which makes the main line trustworthy:</p>
+<figure class="diagram"><svg class="flow" viewBox="0 0 954 88" role="img" aria-label="MLflow/model registry to Docker/packaging to Kubernetes/runs it all to Prometheus/collects metrics to Grafana/dashboards"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs><rect x="10" y="12" width="150" height="64" rx="14" fill="#4f46e5" opacity=".12"/><rect x="10" y="12" width="150" height="64" rx="14" fill="none" stroke="#4f46e5" stroke-width="2"/><text x="85.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#4f46e5" font-family="Inter, sans-serif">MLflow</text><text x="85.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#4f46e5" font-family="Inter, sans-serif">model registry</text><line x1="164" y1="44.0" x2="200" y2="44.0" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)"/><rect x="206" y="12" width="150" height="64" rx="14" fill="#0d9488" opacity=".12"/><rect x="206" y="12" width="150" height="64" rx="14" fill="none" stroke="#0d9488" stroke-width="2"/><text x="281.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0d9488" font-family="Inter, sans-serif">Docker</text><text x="281.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#0d9488" font-family="Inter, sans-serif">packaging</text><line x1="360" y1="44.0" x2="396" y2="44.0" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)"/><rect x="402" y="12" width="150" height="64" rx="14" fill="#d97706" opacity=".12"/><rect x="402" y="12" width="150" height="64" rx="14" fill="none" stroke="#d97706" stroke-width="2"/><text x="477.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#d97706" font-family="Inter, sans-serif">Kubernetes</text><text x="477.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#d97706" font-family="Inter, sans-serif">runs it all</text><line x1="556" y1="44.0" x2="592" y2="44.0" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)"/><rect x="598" y="12" width="150" height="64" rx="14" fill="#e11d48" opacity=".12"/><rect x="598" y="12" width="150" height="64" rx="14" fill="none" stroke="#e11d48" stroke-width="2"/><text x="673.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#e11d48" font-family="Inter, sans-serif">Prometheus</text><text x="673.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#e11d48" font-family="Inter, sans-serif">collects metrics</text><line x1="752" y1="44.0" x2="788" y2="44.0" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)"/><rect x="794" y="12" width="150" height="64" rx="14" fill="#0284c7" opacity=".12"/><rect x="794" y="12" width="150" height="64" rx="14" fill="none" stroke="#0284c7" stroke-width="2"/><text x="869.0" y="40.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0284c7" font-family="Inter, sans-serif">Grafana</text><text x="869.0" y="58.0" text-anchor="middle" font-size="12" font-weight="500" fill="#0284c7" font-family="Inter, sans-serif">dashboards</text></svg></figure>
+<p>Let us walk one payment through the main line, slowly.</p>
+<h3 id="step-1-a-payment-happens-the-producer">Step 1. A payment happens: the producer</h3>
+<p>In a real bank, a card terminal or a mobile app creates a payment event. We do not have a bank, so we use <strong>PaySim</strong>, a well-known synthetic dataset that imitates mobile money transactions, including realistic fraud. Our <code>producer</code> program reads those transactions and replays them, a few hundred per second, as if they were happening right now.</p>
+<p>Each payment is a small JSON document. JSON is just text that describes data with keys and values:</p>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"tx_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tx000004521-0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"ts"</span><span class="p">:</span><span class="w"> </span><span class="mf">1765459200.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TRANSFER"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mf">181000.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"name_orig"</span><span class="p">:</span><span class="w"> </span><span class="s2">"C1231006815"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"old_balance_orig"</span><span class="p">:</span><span class="w"> </span><span class="mf">181000.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"new_balance_orig"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"name_dest"</span><span class="p">:</span><span class="w"> </span><span class="s2">"C1666544295"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"old_balance_dest"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"new_balance_dest"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Read it like a sentence: <em>at time <code>ts</code>, customer <code>C1231006815</code> transferred 181,000 to customer <code>C1666544295</code>, which emptied their account.</em> That last part, the balance going to zero, is suspicious. Keep it in mind.</p>
+<h3 id="step-2-the-event-is-written-to-a-log-kafka">Step 2. The event is written to a log: Kafka</h3>
+<p>The producer does not send the payment to the fraud model directly. It writes it to <strong>Apache Kafka</strong> (we run a Kafka-compatible engine called <strong>Redpanda</strong>). Kafka is an append-only log: a very long, very fast, very durable list of events. Anyone who is interested can read from it, at their own pace, without slowing anyone else down.</p>
+<p>Why not just call the model directly? Because two very different jobs want to read every payment: one job computes behaviour statistics, and another job scores fraud. Kafka lets both read the same events independently. If one of them crashes, the events wait patiently in the log until it comes back. Chapter 10 is all about this.</p>
+<h3 id="step-3-behaviour-is-summarised-spark-structured-streaming">Step 3. Behaviour is summarised: Spark Structured Streaming</h3>
+<p>A single payment says little on its own. A transfer of 181,000 might be normal for a business and wildly abnormal for a student. What matters is <strong>behaviour over time</strong>: How many payments did this account make in the last hour? How much money did it move in the last 24 hours? Has the receiving account suddenly received five transfers from strangers?</p>
+<p><strong>Apache Spark</strong> is a distributed data processing engine. Its <strong>Structured Streaming</strong> mode reads the Kafka log continuously and keeps running totals per account: counts and sums of money in one-minute buckets and one-hour buckets. Chapter 11 explains how.</p>
+<h3 id="step-4-the-summaries-are-stored-in-fast-memory-redis">Step 4. The summaries are stored in fast memory: Redis</h3>
+<p>Spark writes those running totals into <strong>Redis</strong>, an in-memory database that answers simple questions in well under a millisecond. Redis is the platform&rsquo;s short-term memory: &ldquo;what has account C123 been doing lately?&rdquo; Chapter 12.</p>
+<h3 id="step-5-the-payment-is-scored-fastapi-and-lightgbm">Step 5. The payment is scored: FastAPI and LightGBM</h3>
+<p>A small bridge program reads each payment from Kafka and sends it, over HTTP, to the <strong>scoring service</strong>: a web API built with <strong>FastAPI</strong>. For each payment, the service:</p>
+<ol>
+<li>checks the JSON is valid,</li>
+<li>fetches the account&rsquo;s recent buckets from Redis in a single round trip,</li>
+<li>turns them into 21 numbers called <strong>features</strong> (for example &ldquo;number of payments by the sender in the last hour&rdquo;),</li>
+<li>feeds those numbers into a <strong>LightGBM</strong> model, a machine learning model made of hundreds of small decision trees, which returns a fraud score between 0 and 1,</li>
+<li>compares the score with a threshold and answers <code>is_fraud: true</code> or <code>false</code>.</li>
+</ol>
+<p>All of that takes about 5 to 50 milliseconds. Chapters 13 to 17 cover the machine learning and the service.</p>
+<h3 id="step-6-a-second-model-watches-quietly-shadow-deployment">Step 6. A second model watches quietly: shadow deployment</h3>
+<p>How do you know a new model is better before you trust it with real money? You let it <strong>shadow</strong> the current one. Our service loads two models: the <strong>champion</strong>, which makes the real decision, and the <strong>challenger</strong>, which scores the same payment <em>after</em> the answer has been sent, so it cannot slow anything down. We count how often they disagree. Chapter 18.</p>
+<h3 id="step-7-everything-is-measured-prometheus-and-grafana">Step 7. Everything is measured: Prometheus and Grafana</h3>
+<p>Every component exposes numbers: requests per second, latency, fraud rate, disagreement rate. <strong>Prometheus</strong> collects them every five seconds. <strong>Grafana</strong> draws them as live dashboards. Chapter 22.</p>
+<h3 id="step-8-models-are-versioned-mlflow">Step 8. Models are versioned: MLflow</h3>
+<p>Models are trained offline, on historical data, by a training script. Every training run, its settings, its scores and the model file itself are recorded in <strong>MLflow</strong>. MLflow&rsquo;s model registry holds versions of the model and two labels, <code>champion</code> and <code>challenger</code>. Moving a label is how we deploy. Chapter 16.</p>
+<h3 id="step-9-it-all-ships-in-boxes-docker-kubernetes-github-actions">Step 9. It all ships in boxes: Docker, Kubernetes, GitHub Actions</h3>
+<p>Each program runs in a <strong>Docker</strong> container, a sealed box with exactly the software it needs (Chapter 20). <strong>Kubernetes</strong> runs those boxes, restarts them when they crash and adds more when load rises (Chapter 21). <strong>GitHub Actions</strong> tests every change, builds the boxes and trains a candidate model automatically (Chapter 23).</p>
+<h2 id="watch-it-move">Watch it move</h2>
+<p>The simulation below is a miniature of the real platform. Each dot is a payment. Watch it travel through Kafka and Spark into Redis, and get scored by the API. Red dots are payments the model flags. Click <strong>Inject a fraud burst</strong> to replay Priya&rsquo;s night: four fast transfers out of one account.</p>
+<figure class="sim" data-sim="pipeline"><div class="sim-mount"></div><figcaption class="sim-print-note">Interactive simulation. Open this chapter in the web edition (docs/index.html in the repository) to run it.</figcaption></figure>
+<p>Notice two things. First, the feature path (Kafka to Spark to Redis) and the scoring path (Kafka to API) run <em>in parallel</em>. Second, the very first transfer in the burst is often <em>not</em> flagged, because the account has no suspicious history yet, while the later ones are. That is velocity features at work, and it is exactly what happens on the real platform.</p>
+<h2 id="why-so-many-technologies">Why so many technologies?</h2>
+<p>A fair question from any newcomer: &ldquo;Couldn&rsquo;t one Python script do all of this?&rdquo; For a hundred payments a day, yes. The platform is built for a harder world, and each technology solves one specific problem that appears as you grow.</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What goes wrong without a solution</th>
+<th>Technology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many programs need the same events, at different speeds</td>
+<td>Programs block each other; a crash loses data</td>
+<td>Kafka (Redpanda)</td>
+</tr>
+<tr>
+<td>Behaviour must be summarised continuously, for millions of accounts</td>
+<td>One machine cannot keep up; restarts lose totals</td>
+<td>Spark Structured Streaming</td>
+</tr>
+<tr>
+<td>Scoring must read history in under a millisecond</td>
+<td>Database queries take 10 to 100 ms</td>
+<td>Redis</td>
+</tr>
+<tr>
+<td>A model must be accurate on rare fraud (1 in 668 payments)</td>
+<td>Simple models miss most fraud or flag everyone</td>
+<td>LightGBM</td>
+</tr>
+<tr>
+<td>Models change; you must know which one is live and roll back</td>
+<td>&ldquo;Which model is in production?&rdquo; has no answer</td>
+<td>MLflow</td>
+</tr>
+<tr>
+<td>The scoring API must be fast and validate inputs</td>
+<td>Bad inputs crash the service; slow code misses deadlines</td>
+<td>FastAPI</td>
+</tr>
+<tr>
+<td>New models are risky</td>
+<td>A bad model blocks real customers</td>
+<td>Shadow deployment</td>
+</tr>
+<tr>
+<td>&ldquo;It works on my laptop&rdquo;</td>
+<td>Different versions everywhere</td>
+<td>Docker</td>
+</tr>
+<tr>
+<td>Machines crash, load changes</td>
+<td>Manual restarts at 3 a.m.</td>
+<td>Kubernetes</td>
+</tr>
+<tr>
+<td>You cannot fix what you cannot see</td>
+<td>Silent failures</td>
+<td>Prometheus and Grafana</td>
+</tr>
+<tr>
+<td>Humans make mistakes</td>
+<td>Broken code reaches production</td>
+<td>GitHub Actions</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout c-analogy"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg><span class="callout-label">Think of it like this</span><span class=callout-title>A restaurant kitchen</span></div><div class="callout-body"><p>Think of the platform as a busy restaurant. Orders (payments) arrive at a ticket rail (Kafka). One cook keeps a running tally of what each table has ordered tonight (Spark), written on a whiteboard everyone can glance at (Redis). The head chef (the API) looks at each new order and the whiteboard and decides in seconds whether something is off. A trainee chef (the challenger) makes the same call silently, so the owner can see whether the trainee is ready. A recipe book with version numbers (MLflow) records how each dish is made. The kitchen manager (Kubernetes) replaces a cook who goes home sick, and the wall of screens (Grafana) shows how many orders are waiting.</p></div></aside>
+<h2 id="set-up-your-lab">Set up your lab</h2>
+<p>This book is meant to be read with the platform running next to it. Let us get it running now. You need about 8 GB of free memory and 15 GB of disk.</p>
+<h3 id="1-install-the-tools">1. Install the tools</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+<th>How to install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git</td>
+<td>Version control, to download the code</td>
+<td><a href="https://git-scm.com/downloads">git-scm.com/downloads</a></td>
+</tr>
+<tr>
+<td>Docker Desktop (or Docker Engine on Linux)</td>
+<td>Runs containers</td>
+<td><a href="https://docs.docker.com/get-docker/">docs.docker.com/get-docker</a></td>
+</tr>
+<tr>
+<td>Python 3.11 or newer</td>
+<td>To run scripts and tests outside containers</td>
+<td><a href="https://www.python.org/downloads/">python.org/downloads</a></td>
+</tr>
+<tr>
+<td>A code editor</td>
+<td>To read the code</td>
+<td><a href="https://code.visualstudio.com/">VS Code</a> is a good free choice</td>
+</tr>
+</tbody>
+</table>
+<p>On Windows, install Docker Desktop with the <strong>WSL 2</strong> backend and run every command in this book inside a WSL Ubuntu terminal. Chapter 2 explains what a terminal is if you have never used one.</p>
+<aside class="callout c-note"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="callout-label">Note</span></div><div class="callout-body"><p>Check each install from a terminal. Each command should print a version number, not an error:</p>
+<div class="hl"><pre><span></span><code>git<span class="w"> </span>--version
+docker<span class="w"> </span>--version
+docker<span class="w"> </span>compose<span class="w"> </span>version
+python3<span class="w"> </span>--version
+</code></pre></div></div></aside>
+<h3 id="2-download-the-platform">2. Download the platform</h3>
+<div class="hl"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/animesh-samal/real-time-fraud-detection.git
+<span class="nb">cd</span><span class="w"> </span>real-time-fraud-detection
+</code></pre></div>
+
+<h3 id="3-start-everything">3. Start everything</h3>
+<div class="hl"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build
+</code></pre></div>
+
+<p>The first start takes a while (10 to 20 minutes on a laptop): Docker downloads base images, installs Python packages, and the trainer trains two models on one million synthetic transactions. You can watch progress with:</p>
+<div class="hl"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w">            </span><span class="c1"># what is running</span>
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>trainer<span class="w">   </span><span class="c1"># follow the training (Ctrl+C to stop following)</span>
+</code></pre></div>
+
+<p>When the trainer has finished and <code>scoring</code> shows as healthy, open these in your browser:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>URL</th>
+<th>What you will see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scoring API docs</td>
+<td><a href="http://localhost:8000/docs">localhost:8000/docs</a></td>
+<td>Interactive API documentation; you can send a payment from the browser</td>
+</tr>
+<tr>
+<td>Grafana</td>
+<td><a href="http://localhost:3000">localhost:3000</a></td>
+<td>The live fraud dashboard</td>
+</tr>
+<tr>
+<td>MLflow</td>
+<td><a href="http://localhost:5000">localhost:5000</a></td>
+<td>Training runs and registered models</td>
+</tr>
+<tr>
+<td>Prometheus</td>
+<td><a href="http://localhost:9090">localhost:9090</a></td>
+<td>The raw metrics database</td>
+</tr>
+<tr>
+<td>Spark UI</td>
+<td><a href="http://localhost:4040">localhost:4040</a></td>
+<td>The streaming job&rsquo;s progress</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout c-try"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg><span class="callout-label">Try it on the platform</span><span class=callout-title>Score your first payment</span></div><div class="callout-body"><p>Send Priya&rsquo;s suspicious transfer to the API yourself:</p>
+<div class="hl"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>localhost:8000/score<span class="w"> </span>-H<span class="w"> </span><span class="s1">'content-type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{</span>
+<span class="s1">  "tx_id": "t1", "ts": '</span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="s2">"</span><span class="s1">', "type": "TRANSFER", "amount": 181.0,</span>
+<span class="s1">  "name_orig": "C1", "old_balance_orig": 181.0, "new_balance_orig": 0.0,</span>
+<span class="s1">  "name_dest": "C2", "old_balance_dest": 0.0, "new_balance_dest": 0.0}'</span>
+</code></pre></div>
+
+<p>You get back something like <code>{"tx_id":"t1","score":0.93,"is_fraud":true,"threshold":0.41,"model_version":"1"}</code> (your exact numbers will differ, because they depend on the trained model). Now change <code>"type"</code> to <code>"PAYMENT"</code> and <code>new_balance_orig</code> to <code>100.0</code>, send it again, and watch the score fall. You have just used a machine learning system.</p></div></aside>
+<p>When you are done for the day, stop everything with <code>docker compose down</code>. Add <code>-v</code> (<code>docker compose down -v</code>) to also delete the stored models and start completely fresh next time.</p>
+<aside class="callout c-warn"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg><span class="callout-label">Watch out</span><span class=callout-title>If something fails</span></div><div class="callout-body"><p>The most common problems are not enough memory for Docker (raise it in Docker Desktop settings to at least 8 GB) and a port already used by another program (for example something else on port 5000; on macOS the AirPlay receiver uses it, and you can turn it off in System Settings). <code>docker compose logs &lt;service&gt;</code> shows what went wrong for one service.</p></div></aside>
+<h2 id="the-measured-results">The measured results</h2>
+<p>The README reports numbers measured on a single 4-CPU machine running the whole stack. You will learn exactly what each one means along the way, so treat this table as a promise of what is coming:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+<th>You will understand it in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precision at 80% recall</td>
+<td>0.77</td>
+<td>Chapter 13</td>
+</tr>
+<tr>
+<td>PR-AUC</td>
+<td>0.87</td>
+<td>Chapter 13</td>
+</tr>
+<tr>
+<td>Class imbalance</td>
+<td>1 fraud per 668 payments</td>
+<td>Chapter 13</td>
+</tr>
+<tr>
+<td>p95 latency at 500 events/s</td>
+<td>48 ms</td>
+<td>Chapter 19</td>
+</tr>
+<tr>
+<td>p95 latency at 800 events/s</td>
+<td>186 ms (over the 100 ms target)</td>
+<td>Chapter 19</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-this-book-works">How this book works</h2>
+<p>The chapters build on each other in five parts:</p>
+<ol>
+<li><strong>Foundations.</strong> Linux, networking, Git, Python, data structures and algorithms, NumPy and pandas. If you are confident in an area, skim its summary and exercises and move on.</li>
+<li><strong>Data in motion.</strong> Streaming concepts, Kafka, Spark Structured Streaming, Redis.</li>
+<li><strong>Machine learning.</strong> ML foundations, features and leakage, decision trees and LightGBM, MLflow and MLOps.</li>
+<li><strong>Serving models.</strong> FastAPI, shadow deployment, performance and load testing.</li>
+<li><strong>Shipping and operating.</strong> Docker, Kubernetes, Prometheus and Grafana, GitHub Actions.</li>
+</ol>
+<p>Then a final chapter on where to go next, and appendices with a glossary and command cheat sheet.</p>
+<p>Inside chapters you will see these boxes:</p>
+<aside class="callout c-try"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg><span class="callout-label">Try it on the platform</span></div><div class="callout-body"><p>Commands to run on your platform right now. This is where the learning sticks.</p></div></aside>
+<aside class="callout c-python"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span class="callout-label">Python corner</span></div><div class="callout-body"><p>A Python feature used in the code you just read, explained from scratch.</p></div></aside>
+<aside class="callout c-analogy"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg><span class="callout-label">Think of it like this</span></div><div class="callout-body"><p>An everyday comparison for an abstract idea.</p></div></aside>
+<aside class="callout c-deep"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span class="callout-label">Going deeper</span></div><div class="callout-body"><p>Extra detail for the curious. Safe to skip on a first read.</p></div></aside>
+<p>Every chapter ends with hand-picked videos (each one checked to exist, in English and sometimes Hindi), a certification that matches the skill, and optional exercises with answers hidden behind a click. Try the exercise before opening the answer: the struggle is where learning happens.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>The platform decides, in milliseconds, whether a card payment is fraud, using each account&rsquo;s recent behaviour.</li>
+<li>Payments flow through Kafka. Spark turns them into per-account running totals in Redis. FastAPI reads those totals, builds features and scores with LightGBM.</li>
+<li>A challenger model scores silently next to the champion. MLflow versions models. Prometheus and Grafana watch everything. Docker, Kubernetes and GitHub Actions package, run and ship it.</li>
+<li>Each technology solves a specific problem that appears at scale. Learning <em>the problem</em> first makes the tool easy to understand.</li>
+</ul>
+<h2 id="watch">Watch</h2>
+<a class="video" href="https://www.youtube.com/watch?v=uvb00oaa3k8" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Kafka in 100 Seconds</span><span class="video-meta">Fireship · 2 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=uvb00oaa3k8</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=G1rOthIU-uo" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Redis in 100 Seconds</span><span class="video-meta">Fireship · 2 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=G1rOthIU-uo</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=Gjnup-PuquQ" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Docker in 100 Seconds</span><span class="video-meta">Fireship · 2 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=Gjnup-PuquQ</span></span></a>
+<a class="video" href="https://www.youtube.com/watch?v=PziYflu8cB8" target="_blank" rel="noopener"><span class="video-play"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg></span><span class="video-text"><span class="video-title">Kubernetes Explained in 100 Seconds</span><span class="video-meta">Fireship · 2 min <span class="badge">English</span></span><span class="video-url">youtube.com/watch?v=PziYflu8cB8</span></span></a>
+<p>Four very short videos. Watch all four now: they give your brain a hook for every chapter that follows.</p>
+<h2 id="exercises">Exercises</h2>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>The two paths</span></div><div class="ex-q"><p>Why does the platform read each payment from Kafka twice, once in Spark and once in the scoring bridge, instead of having Spark call the model after updating Redis?</p></div><details class="ex-a"><summary>Show answer</summary><div><p>Because the two jobs have different needs. Spark processes events in small batches every few seconds and cares about correct totals; the scorer must answer each event within milliseconds. Keeping them independent means a slow or restarting Spark job never delays scoring, and the scorer never blocks Spark. Kafka makes this cheap because any number of readers can read the same log independently. The cost is that the scorer may see features that are a few seconds stale, which the feature design tolerates on purpose (Chapter 14).</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Read the JSON</span></div><div class="ex-q"><p>In the example payment, which two fields together tell you the sender&rsquo;s account was emptied? Which field would you compare across many payments to detect &ldquo;many transfers in a short time&rdquo;?</p></div><details class="ex-a"><summary>Show answer</summary><div><p><code>old_balance_orig</code> (181000.0) and <code>new_balance_orig</code> (0.0): the balance went to zero, and <code>amount</code> equals the old balance. To detect bursts you compare <code>ts</code> (the event time) across payments from the same <code>name_orig</code>.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Map the restaurant</span></div><div class="ex-q"><p>In the restaurant analogy, which component is the whiteboard, and why must it be a whiteboard rather than the restaurant&rsquo;s accounting ledger?</p></div><details class="ex-a"><summary>Show answer</summary><div><p>Redis is the whiteboard. It must be quick to glance at (sub-millisecond reads) and only needs recent information; old totals can be wiped (Redis entries expire). An accounting ledger (a traditional database) is durable and complete but slower to read, which would blow the millisecond budget.</p></div></details></div>
+<div class="exercise"><div class="ex-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Lab check</span></div><div class="ex-q"><p>After <code>docker compose up -d --build</code>, run <code>docker compose ps</code>. Which service is expected to show as exited, and why is that fine?</p></div><details class="ex-a"><summary>Show answer</summary><div><p><code>trainer</code> and <code>topics</code> exit after doing their one job: <code>topics</code> creates the Kafka topics, <code>trainer</code> trains and registers the champion and challenger models. Other services wait for them to finish successfully (<code>service_completed_successfully</code> in <code>docker-compose.yml</code>). An exit code of 0 means success.</p></div></details></div><div class="done-box"><button class="done-btn" id="done-btn" data-slug="01-the-big-picture"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Mark chapter as read</span></button></div><nav class="pager"><a class="prev" href="../index.html"><small>Previous</small><span>Cover</span></a><a class="next" href="02-linux-and-the-terminal.html"><small>Next</small><span>Linux and the Terminal</span></a></nav></article></main><aside class="otp"><div class="otp-head">On this page</div><ol><li><a href="#a-story-to-begin-with">A story to begin with</a></li><li><a href="#the-platform-on-one-page">The platform on one page</a></li><li><a href="#watch-it-move">Watch it move</a></li><li><a href="#why-so-many-technologies">Why so many technologies?</a></li><li><a href="#set-up-your-lab">Set up your lab</a></li><li><a href="#the-measured-results">The measured results</a></li><li><a href="#how-this-book-works">How this book works</a></li><li><a href="#summary">Summary</a></li><li><a href="#watch">Watch</a></li><li><a href="#exercises">Exercises</a></li></ol></aside></div><script src="../assets/js/book.js"></script>
+<script src="../assets/js/sims/pipeline.js"></script></body></html>
