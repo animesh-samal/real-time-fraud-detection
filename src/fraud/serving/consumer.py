@@ -32,6 +32,24 @@ async def score_batch(client: httpx.AsyncClient, url: str, events: list[dict], s
     return [r for r in await asyncio.gather(*(one(e) for e in events)) if r is not None]
 
 
+def decode(msgs) -> list[dict]:
+    """Parse Kafka messages into events, skipping errors and malformed payloads."""
+    events = []
+    for msg in msgs:
+        if msg.error() is not None:
+            continue
+        try:
+            ev = json.loads(msg.value())
+        except (TypeError, ValueError):
+            ev = None
+        if not isinstance(ev, dict):
+            CONSUMED.labels(status="bad_message").inc()
+            log.warning("skipping malformed message at offset %s", msg.offset())
+            continue
+        events.append(ev)
+    return events
+
+
 async def run(a) -> None:
     consumer = Consumer(
         {
@@ -45,15 +63,19 @@ async def run(a) -> None:
     producer = Producer({"bootstrap.servers": a.bootstrap, "linger.ms": 5})
     sem = asyncio.Semaphore(a.concurrency)
     limits = httpx.Limits(max_connections=a.concurrency, max_keepalive_connections=a.concurrency)
-    async with httpx.AsyncClient(timeout=2.0, limits=limits) as client:
-        while True:
-            msgs = await asyncio.to_thread(consumer.consume, 500, 0.5)
-            events = [json.loads(msg.value()) for msg in msgs if msg.error() is None]
-            if not events:
-                continue
-            for res in await score_batch(client, a.url, events, sem):
-                producer.produce(a.out_topic, key=res["tx_id"], value=json.dumps(res))
-            producer.poll(0)
+    try:
+        async with httpx.AsyncClient(timeout=2.0, limits=limits) as client:
+            while True:
+                msgs = await asyncio.to_thread(consumer.consume, 500, 0.5)
+                events = decode(msgs)
+                if not events:
+                    continue
+                for res in await score_batch(client, a.url, events, sem):
+                    producer.produce(a.out_topic, key=res["tx_id"], value=json.dumps(res))
+                producer.poll(0)
+    finally:
+        producer.flush(5)
+        consumer.close()
 
 
 def main() -> None:

@@ -65,3 +65,37 @@ def test_no_model_returns_503(monkeypatch, tmp_path):
     with TestClient(create_app(features, store)) as c:
         assert c.post("/score", json=TX).status_code == 503
         assert c.get("/readyz").status_code == 503
+
+
+class BrokenFeatureStore(FeatureStore):
+    async def fetch(self, tx):
+        raise ConnectionError("redis://secret-host:6379 refused")
+
+
+def test_feature_store_error_is_503_without_internals(model_dir, monkeypatch):
+    monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
+    store = ModelStore("fraud-lgbm", {"champion": "champion"}, str(model_dir), 0)
+    features = BrokenFeatureStore(fakeredis.FakeAsyncRedis(decode_responses=True))
+    with TestClient(create_app(features, store)) as c:
+        r = c.post("/score", json=TX)
+        assert r.status_code == 503 and "secret-host" not in r.text
+
+
+def test_shadow_skipped_when_challenger_is_champion(model_dir, tmp_path, monkeypatch):
+    # After a promotion both aliases resolve to one version: no self-comparison.
+    monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
+    for role in ("champion", "challenger"):
+        (tmp_path / f"{role}.txt").write_text((model_dir / "champion.txt").read_text())
+        (tmp_path / f"{role}.json").write_text((model_dir / "champion.json").read_text())
+    store = ModelStore("fraud-lgbm", {"champion": "champion", "challenger": "challenger"}, str(tmp_path), 0)
+    features = FeatureStore(fakeredis.FakeAsyncRedis(decode_responses=True))
+    with TestClient(create_app(features, store)) as c:
+        before = c.get("/metrics").text
+        assert c.post("/score", json=TX).status_code == 200
+        after = c.get("/metrics").text
+
+    def comparisons(text):
+        line = next((x for x in text.splitlines() if x.startswith("fraud_shadow_comparisons_total ")), "x 0")
+        return float(line.split()[1])
+
+    assert comparisons(after) == comparisons(before)
