@@ -23,6 +23,7 @@ from fraud.serving.feature_store import FeatureStore
 from fraud.serving.models import ModelStore
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger("scoring")
 
 
 class Transaction(BaseModel):
@@ -53,9 +54,16 @@ def _record(role: str, score: float, threshold: float) -> bool:
     return decision
 
 
+def store_version(store: ModelStore, role: str) -> str | None:
+    model = store.get(role)
+    return model.version if model else None
+
+
 async def shadow_score(store: ModelStore, x: np.ndarray, champion_score: float, champion_decision: bool) -> None:
     challenger = store.get("challenger")
-    if challenger is None:
+    if challenger is None or challenger.version == store_version(store, "champion"):
+        # Right after a promotion both aliases point at one version; comparing it with
+        # itself would report a perfect agreement that means nothing.
         return
     t0 = time.perf_counter()
     score = challenger.predict(x)
@@ -100,7 +108,8 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
             buckets = await request.app.state.features.fetch(event)
         except Exception as exc:
             m.REQUESTS.labels(status="feature_error").inc()
-            raise HTTPException(503, f"feature store unavailable: {exc}") from exc
+            log.warning("feature fetch failed for %s: %s", tx.tx_id, exc)
+            raise HTTPException(503, "feature store unavailable") from exc
         t1 = time.perf_counter()
         m.FEATURE_LATENCY.observe(t1 - t0)
 

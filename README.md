@@ -1,5 +1,9 @@
 # Cardinel
 
+[![CI](https://github.com/animesh-samal/real-time-fraud-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/animesh-samal/real-time-fraud-detection/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 Real-time fraud decisioning platform.
 
 Event-driven fraud scoring for card transactions. Transactions stream through Kafka, Spark Structured Streaming maintains rolling spend and velocity features in Redis, and a FastAPI service scores each event with an in-memory LightGBM model. A challenger model runs in shadow beside the champion, and Prometheus and Grafana track throughput, latency, fraud rate and model disagreement.
@@ -38,7 +42,7 @@ Producer ──▶ Kafka (Redpanda) ──▶ Spark Structured Streaming ──�
 - **Point-in-time correctness.** An event only sees buckets that closed before it. The event itself and anything in the open bucket are excluded, so training features never include information from the future, and the online path tolerates up to one bucket of streaming lag.
 - **Time-based splits.** Models are validated and tested on transactions that occur after the training period. The decision threshold is chosen on validation data at the target recall, then reported on the held-out test period.
 - **Shadow scoring off the request path.** The challenger runs as a post-response task, so it adds no latency to callers.
-- **Zero-downtime promotion.** Scoring pods poll the registry and swap models when an alias moves. `python -m fraud.training.promote` moves `champion` to the current challenger and keeps the old version as `previous-champion`.
+- **Zero-downtime promotion and rollback.** Scoring pods poll the registry and swap models when an alias moves. `python -m fraud.training.promote` moves `champion` to the current challenger and keeps the old version as `previous-champion`; `--rollback` restores it. Shadow comparison pauses while both aliases point at the same version.
 
 ## Results
 
@@ -89,11 +93,14 @@ pip install -e . && python loadtest/make_payloads.py
 K6_RATE=500 K6_DURATION=2m docker compose --profile loadtest run --rm --no-deps k6
 ```
 
-Promote the challenger:
+Promote the challenger, or roll back to the previous champion:
 
 ```bash
 docker compose run --rm trainer python -m fraud.training.promote
+docker compose run --rm trainer python -m fraud.training.promote --rollback
 ```
+
+Promotion is idempotent: running it again leaves the rollback target intact.
 
 ## Kubernetes (kind)
 
@@ -116,6 +123,15 @@ To use the public PaySim dataset, pass its CSV to `--data`; columns are mapped a
 ## CI
 
 GitHub Actions runs lint and tests, validates the Compose file and Kubernetes manifests, builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
+
+## Tests
+
+```bash
+pip install -e ".[serving,training,producer,dev]"
+ruff check src tests && pytest -q
+```
+
+The suite covers training and serving feature parity, point-in-time correctness, the scoring API and shadow path, the Redis sink, the Kafka bridge, and registry promotion and rollback against a local MLflow store.
 
 ## Repository layout
 
