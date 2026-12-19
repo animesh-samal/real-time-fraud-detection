@@ -49,14 +49,17 @@
 <tr><td>Resource limits and autoscaling</td><td><span class="tag yes">Built in</span></td><td>Requests and limits on each workload; scoring autoscales from 2 to 6 replicas</td></tr>
 <tr><td>Health and readiness probes</td><td><span class="tag yes">Built in</span></td><td>Pods take traffic only when a champion model and the feature store are available</td></tr>
 <tr><td>Input validation</td><td><span class="tag yes">Built in</span></td><td>Typed request schema; malformed requests are rejected before scoring</td></tr>
-<tr><td>Automated testing</td><td><span class="tag yes">Built in</span></td><td>Lint, unit tests and manifest validation on every change</td></tr>
+<tr><td>Pod security</td><td><span class="tag yes">Built in</span></td><td>Scoring, bridge and producer pods run non-root, with privilege escalation blocked, all Linux capabilities dropped and the default seccomp profile</td></tr>
+<tr><td>Alerting</td><td><span class="tag yes">Built in</span></td><td>Unit-tested alert rules for the latency target, error rate, a missing model, a stalled pipeline and fraud-rate spikes</td></tr>
+<tr><td>Automated testing</td><td><span class="tag yes">Built in</span></td><td>Lint and unit tests on two Python versions, Kubernetes schema validation and alert-rule tests on every change</td></tr>
 <tr><td>API authentication</td><td><span class="tag cfg">At deployment</span></td><td>Enforced at your ingress or service mesh (mTLS or OAuth 2.0)</td></tr>
 <tr><td>Encryption in transit</td><td><span class="tag cfg">At deployment</span></td><td>TLS for the event log, feature store and API through standard configuration</td></tr>
 <tr><td>Encryption at rest</td><td><span class="tag cfg">At deployment</span></td><td>Provided by your storage classes and cloud key management</td></tr>
 <tr><td>Network isolation</td><td><span class="tag cfg">At deployment</span></td><td>Kubernetes namespace plus your network policies</td></tr>
 <tr><td>Secrets management</td><td><span class="tag cfg">At deployment</span></td><td>Kubernetes secrets or your vault</td></tr>
-<tr><td>Decision reason codes</td><td><span class="tag road">Roadmap</span></td><td>Per-decision feature contributions for analysts and adverse-action notices</td></tr>
-<tr><td>Hardened default manifests</td><td><span class="tag road">Roadmap</span></td><td>Network policies, read-only file systems and pod security standards shipped by default</td></tr>
+<tr><td>Per-decision risk drivers</td><td><span class="tag yes">Built in</span></td><td>On request, the top feature contributions (SHAP) behind each score</td></tr>
+<tr><td>Analyst reason codes</td><td><span class="tag road">Roadmap</span></td><td>Plain-language codes mapped from risk drivers, for analysts and adverse-action notices</td></tr>
+<tr><td>Network policies and read-only file systems</td><td><span class="tag road">Roadmap</span></td><td>Shipped by default in the Kubernetes manifests</td></tr>
 </tbody></table>
 </div></section>
 
