@@ -99,7 +99,7 @@ The best way to make this knowledge permanent is to change the platform. Each of
 
 1. **Alert routing.** The platform already has tested Prometheus alerting rules (Chapter 22). Add Alertmanager to Compose and Kubernetes, route `severity: page` alerts to a Slack webhook and `ticket` alerts to email, and add an inhibition rule so `ChampionModelMissing` silences the error-rate alert it causes.
 2. **A new feature, end to end.** Add "distinct receivers per sender in the last hour" (Chapter 12's exercise): extend `features.py` on both paths, the Spark job and Redis sink, keep `test_offline_matches_online` green, retrain, compare PR-AUC in MLflow, and ship it as a challenger.
-3. **Explanations.** Use SHAP to return the top three reasons with each `/score` response (for example "drains_account, dest_cnt_1h, amount_to_avg_24h"), measure the latency cost, and make it optional.
+3. **Reason codes.** `/score?explain=true` already returns the top SHAP drivers (Chapter 17). Map them to analyst-friendly reason codes ("account drained", "new payee velocity"), publish them with each score on the `scores` topic, and add a Grafana panel of the most common reasons among flagged payments.
 4. **Delayed labels.** Write a small Spark or pandas job that reads the `scores` topic, joins the labels, and computes daily precision and recall per model version: the evaluation that shadow mode cannot give (Chapter 18).
 5. **Schema Registry.** Switch the `transactions` topic from JSON to Avro with Redpanda's built-in schema registry, and see what happens when the producer adds a field.
 6. **Flink port.** Re-implement the feature job in Apache Flink (PyFlink) and compare freshness and resource use with Spark.

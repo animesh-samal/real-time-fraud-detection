@@ -10,6 +10,7 @@ import logging
 import os
 import time
 from contextlib import asynccontextmanager
+from typing import Annotated, Literal
 
 import numpy as np
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
@@ -26,17 +27,26 @@ logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(
 log = logging.getLogger("scoring")
 
 
+TxType = Literal["PAYMENT", "TRANSFER", "CASH_OUT", "DEBIT", "CASH_IN"]
+AccountId = Annotated[str, Field(min_length=1, max_length=128)]
+
+
 class Transaction(BaseModel):
-    tx_id: str
-    ts: float = Field(description="Event time, epoch seconds")
-    type: str
+    tx_id: AccountId
+    ts: float = Field(gt=0, description="Event time, epoch seconds")
+    type: TxType
     amount: float = Field(ge=0)
-    name_orig: str
+    name_orig: AccountId
     old_balance_orig: float = 0.0
     new_balance_orig: float = 0.0
-    name_dest: str
+    name_dest: AccountId
     old_balance_dest: float = 0.0
     new_balance_dest: float = 0.0
+
+
+class Reason(BaseModel):
+    feature: str
+    contribution: float = Field(description="SHAP contribution to the score, in log-odds")
 
 
 class ScoreResponse(BaseModel):
@@ -45,6 +55,7 @@ class ScoreResponse(BaseModel):
     is_fraud: bool
     threshold: float
     model_version: str
+    reasons: list[Reason] | None = Field(default=None, description="Top risk drivers, when explain=true")
 
 
 def _record(role: str, score: float, threshold: float) -> bool:
@@ -96,7 +107,9 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
     app = FastAPI(title="Fraud scoring", version="1.0.0", lifespan=lifespan)
 
     @app.post("/score", response_model=ScoreResponse)
-    async def score(tx: Transaction, request: Request, background: BackgroundTasks) -> ScoreResponse:
+    async def score(
+        tx: Transaction, request: Request, background: BackgroundTasks, explain: bool = False
+    ) -> ScoreResponse:
         t0 = time.perf_counter()
         models: ModelStore = request.app.state.models
         champion = models.get("champion")
@@ -119,10 +132,20 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
         decision = _record("champion", s, champion.threshold)
         background.add_task(shadow_score, models, x, s, decision)
 
+        reasons = None
+        if explain:
+            # Opt-in: TreeSHAP costs about a millisecond, versus microseconds for the score.
+            reasons = [Reason(feature=f, contribution=c) for f, c in champion.explain(x)]
+
         m.REQUESTS.labels(status="ok").inc()
         m.LATENCY.observe(time.perf_counter() - t0)
         return ScoreResponse(
-            tx_id=tx.tx_id, score=s, is_fraud=decision, threshold=champion.threshold, model_version=champion.version
+            tx_id=tx.tx_id,
+            score=s,
+            is_fraud=decision,
+            threshold=champion.threshold,
+            model_version=champion.version,
+            reasons=reasons,
         )
 
     @app.get("/healthz")

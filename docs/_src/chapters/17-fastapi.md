@@ -3,7 +3,7 @@ title: FastAPI, the Scoring Service
 part: 4
 subtitle: Turning a model into a fast, validated, observable web API
 minutes: 55
-learn: explain ASGI and where FastAPI, Starlette, Pydantic and uvicorn fit; define routes and request and response models; understand validation errors (422), HTTPException (503), lifespan startup and shutdown, application state, background tasks and dependency-free testing with TestClient; read app.py end to end and trace one request through it
+learn: explain ASGI and where FastAPI, Starlette, Pydantic and uvicorn fit; define routes and request and response models; understand validation errors (422), HTTPException (503), lifespan startup and shutdown, application state, background tasks and dependency-free testing with TestClient; return per-prediction explanations with SHAP; read app.py end to end and trace one request through it
 ---
 
 ## From a function to a service
@@ -49,15 +49,19 @@ command: ["uvicorn", "fraud.serving.app:app", "--host", "0.0.0.0", "--port", "80
 ## Request and response models
 
 ```python file=src/fraud/serving/app.py
+TxType = Literal["PAYMENT", "TRANSFER", "CASH_OUT", "DEBIT", "CASH_IN"]
+AccountId = Annotated[str, Field(min_length=1, max_length=128)]
+
+
 class Transaction(BaseModel):
-    tx_id: str
-    ts: float = Field(description="Event time, epoch seconds")
-    type: str
+    tx_id: AccountId
+    ts: float = Field(gt=0, description="Event time, epoch seconds")
+    type: TxType
     amount: float = Field(ge=0)
-    name_orig: str
+    name_orig: AccountId
     old_balance_orig: float = 0.0
     new_balance_orig: float = 0.0
-    name_dest: str
+    name_dest: AccountId
     old_balance_dest: float = 0.0
     new_balance_dest: float = 0.0
 
@@ -72,9 +76,10 @@ class ScoreResponse(BaseModel):
 
 A Pydantic model is a class inheriting from `BaseModel` whose attributes are declared with type hints:
 
-- `tx_id: str` is a required string.
+- `tx_id: AccountId` is a required string of 1 to 128 characters. `Annotated[str, Field(...)]` attaches constraints to a type once, so every id field reuses them. The upper bound matters because ids become Redis keys.
+- `type: TxType` only accepts the five PaySim transaction types. `Literal[...]` lists the allowed values; anything else, such as `"WIRE"`, is rejected. Without it, an unknown type would silently become `type_code = -1`, a value the model never saw in training.
 - `old_balance_orig: float = 0.0` is optional, defaulting to 0.
-- `Field(ge=0)` adds a constraint: greater than or equal to 0. A negative amount is rejected.
+- `Field(ge=0)` adds a constraint: greater than or equal to 0. A negative amount is rejected. `Field(gt=0)` on `ts` rejects a missing-looking timestamp of 0.
 - `Field(description=...)` documents the field in `/docs`.
 
 Pydantic also **coerces** sensible inputs: the JSON string `"181"` for `amount` becomes the float `181.0`. Pydantic v2 (2023) rewrote its core in Rust, making validation fast enough that it rarely shows up in latency profiles.
@@ -204,18 +209,47 @@ def test_validation(client):
 
 `{**TX, "amount": -1}` copies the `TX` dict and overrides one key: dict unpacking, the dictionary cousin of `**kwargs`.
 
+## Explaining a score
+
+A fraud analyst who sees "0.93, blocked" will ask *why*. Add `?explain=true` to the request and the response carries the top three risk drivers. For the README's sample transfer, scored by a deep model trained on 200,000 synthetic rows:
+
+```json
+"score": 0.016,
+"is_fraud": false,
+"reasons": [
+  {"feature": "orig_balance_error", "contribution": 3.11},
+  {"feature": "type_code", "contribution": 2.09},
+  {"feature": "amount", "contribution": 0.53}
+]
+```
+
+Large positive contributions and a low score are not a contradiction. Contributions are added to a **bias** term, the model's starting point before it looks at any feature, and with fraud at roughly 1 in 668 that starting point is very negative in log-odds. The reasons say what moved *this* payment towards fraud; the score says whether it moved far enough.
+
+```python file=src/fraud/serving/models.py
+def explain(self, x: np.ndarray, top: int = 3) -> list[tuple[str, float]]:
+    contrib = self.booster.predict(x, num_threads=1, pred_contrib=True)[0][:-1]
+    order = np.argsort(contrib)[::-1][:top]
+    return [(self.feature_names[i], float(contrib[i])) for i in order if contrib[i] > 0]
+```
+
+- `pred_contrib=True` makes LightGBM return **SHAP values** instead of a score: one number per feature saying how much that feature moved this prediction away from the average, in log-odds. They add up, with the bias term in the last column, to the model's raw output. LightGBM computes them with **TreeSHAP**, an exact algorithm for tree models, so no extra library is needed.
+- Only positive contributions are returned: they are the features that made the payment look *riskier*.
+- `explain: bool = False` in the route's signature is a **query parameter**: FastAPI reads it from `?explain=true` and validates it as a boolean.
+- It is opt-in for a reason. Measured on the deep model, a plain prediction takes about 0.03 ms and the SHAP call about 1.5 ms, fifty times more. That is affordable for an analyst's screen, but not something to pay on every one of 500 payments a second.
+
 ## The bridge: the API's main customer
 
-In the running platform, most requests come from `consumer.py`, the **bridge** that reads payments from Kafka and calls the API (Chapter 6 covered its asyncio design). Note three choices: `httpx.AsyncClient(timeout=2.0, limits=...)` reuses up to 64 keep-alive connections (Chapter 3); `asyncio.Semaphore(64)` caps requests in flight so the API is not flooded; and failures are counted and skipped rather than retried forever, so one bad message cannot stall the stream.
+In the running platform, most requests come from `consumer.py`, the **bridge** that reads payments from Kafka and calls the API (Chapter 6 covered its asyncio design). Note four choices: `httpx.AsyncClient(timeout=2.0, limits=...)` reuses up to 64 keep-alive connections (Chapter 3); `asyncio.Semaphore(64)` caps requests in flight so the API is not flooded; transient failures (5xx, timeouts) are retried twice with exponential backoff; and anything else is counted and skipped rather than retried forever, so one bad message cannot stall the stream (Chapter 10).
 
 ## Try it on the platform
 
 :::try Drive the API by hand
 1. Open the interactive docs at [localhost:8000/docs](http://localhost:8000/docs). Expand **POST /score**, click **Try it out**, edit the example, and **Execute**. Look at the generated `curl` command and the response.
-2. Send an invalid request: set `"amount": -5` and remove `"name_dest"`. Read the 422 body: one entry per problem, with its location.
-3. Compare `/healthz` and `/readyz`. Stop Redis (`docker compose stop redis`) and check both again: healthz stays 200, readyz becomes 503. Start Redis again.
-4. Look at `/models` and `/metrics`. Find `fraud_score_latency_seconds_bucket` lines; Chapter 22 explains how Grafana turns them into percentiles.
-5. Run the API tests: `pytest tests/test_api.py -v`.
+2. Send an invalid request: set `"amount": -5`, set `"type": "WIRE"` and remove `"name_dest"`. Read the 422 body: one entry per problem, with its location.
+3. Score the same payment with `explain` set to `true` and read the `reasons`.
+4. Compare `/healthz` and `/readyz`. Stop Redis (`docker compose stop redis`) and check both again: healthz stays 200, readyz becomes 503. Start Redis again.
+5. Look at `/models` and `/metrics`. Find `fraud_score_latency_seconds_bucket` lines; Chapter 22 explains how Grafana turns them into percentiles.
+6. Run the API tests: `pytest tests/test_api.py -v`.
 :::
 
 ## Summary

@@ -56,6 +56,10 @@ def test_score_and_shadow(client):
 
 def test_validation(client):
     assert client.post("/score", json={**TX, "amount": -1}).status_code == 422
+    assert client.post("/score", json={**TX, "type": "WIRE"}).status_code == 422
+    assert client.post("/score", json={**TX, "name_orig": ""}).status_code == 422
+    assert client.post("/score", json={**TX, "ts": 0}).status_code == 422
+    assert client.post("/score", json={k: v for k, v in TX.items() if k != "name_dest"}).status_code == 422
 
 
 def test_no_model_returns_503(monkeypatch, tmp_path):
@@ -99,3 +103,27 @@ def test_shadow_skipped_when_challenger_is_champion(model_dir, tmp_path, monkeyp
         return float(line.split()[1])
 
     assert comparisons(after) == comparisons(before)
+
+
+def test_api_types_match_feature_encoding():
+    # The request contract and the model's type encoding must not drift apart.
+    from typing import get_args
+
+    from fraud.features import TX_TYPES
+    from fraud.serving.app import TxType
+
+    assert set(get_args(TxType)) == set(TX_TYPES)
+
+
+def test_explain_returns_top_risk_drivers(client):
+    plain = client.post("/score", json=TX).json()
+    assert plain["reasons"] is None
+    body = client.post("/score?explain=true", json=TX).json()
+    assert body["score"] == plain["score"]
+    reasons = body["reasons"]
+    assert 0 < len(reasons) <= 3
+    contributions = [r["contribution"] for r in reasons]
+    assert all(c > 0 for c in contributions) and contributions == sorted(contributions, reverse=True)
+    from fraud.features import FEATURE_NAMES
+
+    assert {r["feature"] for r in reasons} <= set(FEATURE_NAMES)
