@@ -3,7 +3,7 @@ import json
 
 import httpx
 
-from fraud.serving.consumer import decode, process, score_batch
+from fraud.serving.consumer import consume_loop, decode, process, score_batch
 
 
 class Msg:
@@ -138,3 +138,25 @@ def test_outcomes_build_a_confusion_matrix_per_model_version():
     after = {k: count(*k) for k in before}
     delta = {k: after[k] - before[k] for k in before}
     assert delta == {("fraud", "fraud"): 1, ("fraud", "legit"): 1, ("legit", "fraud"): 1, ("legit", "legit"): 0}
+
+
+def test_consume_loop_finishes_the_batch_in_flight_then_stops():
+    log = []
+    stop = asyncio.Event()
+
+    class OneBatchConsumer(FakeConsumer):
+        def consume(self, n, timeout):
+            stop.set()  # SIGTERM arrives while this batch is being fetched
+            return [Msg(json.dumps({"tx_id": "a"}).encode())]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"tx_id": "a", "score": 0.5})
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await consume_loop(
+                OneBatchConsumer(log), FakeProducer(log), client, "http://s/score", "scores", asyncio.Semaphore(1), stop
+            )
+
+    assert asyncio.run(go()) == 1
+    assert log == [("produce", "a"), ("flush",), ("commit", False)]  # scored, published and committed

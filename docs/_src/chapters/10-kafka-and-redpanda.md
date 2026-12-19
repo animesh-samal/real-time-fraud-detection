@@ -182,6 +182,8 @@ await asyncio.to_thread(consumer.commit, asynchronous=False)
 ```
 
 A crash now means the batch is consumed again after restart: **at-least-once** delivery. Scoring a payment twice is harmless (idempotent, Chapter 9), and readers of the `scores` topic deduplicate on `tx_id`. Two smaller safeguards sit next to it: transient scoring failures (5xx, timeouts) are retried with exponential backoff, and a message that is not valid transaction JSON is skipped and counted (`bridge_events_total{status="bad_message"}`) instead of crashing the loop. A single bad message that crashes a consumer on every restart is called a **poison pill**.
+
+Shutdown is handled the same careful way. Kubernetes stops a pod by sending SIGTERM and, 30 seconds later, SIGKILL. The bridge turns SIGTERM into an `asyncio.Event` (`loop.add_signal_handler(signal.SIGTERM, stop.set)`); the loop finishes the batch in flight, commits it, flushes the producer and calls `consumer.close()`, which tells the group it is leaving so its partitions move to another member immediately rather than after a session timeout. The producer does the same with a `threading.Event`, and even its rate-limiting sleep is `stop.wait(...)`, so it wakes up the moment the signal arrives.
 :::
 
 ## How Spark reads Kafka

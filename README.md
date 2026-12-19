@@ -32,7 +32,7 @@ Producer ──▶ Kafka (Redpanda) ──▶ Spark Structured Streaming ──�
 | Producer | Replays PaySim or PaySim-like synthetic transactions into Kafka at a set rate |
 | Spark Structured Streaming | Aggregates spend and count per payer and payee in 1-minute and 1-hour buckets, writes to Redis |
 | Scoring service | Reads buckets from Redis in one round trip, builds 1h and 24h features, scores with LightGBM |
-| Scoring bridge | Consumes Kafka, calls the API, publishes scores; commits offsets only after results are written (at-least-once) |
+| Scoring bridge | Consumes Kafka, calls the API, publishes scores; commits offsets only after results are written (at-least-once) and drains cleanly on SIGTERM |
 | Shadow deployment | Challenger scores the same features after the response is sent; disagreement and latency are exported |
 | MLflow | Tracks runs, registers models, serves them by alias (`champion`, `challenger`) |
 | Prometheus and Grafana | Throughput, latency, fraud rate, champion and challenger comparison, live precision and recall per model version on labelled replay, and seven unit-tested alert rules |
@@ -133,6 +133,7 @@ GitHub Actions runs lint, format and type checks and tests (with an 85% coverage
 ```bash
 pip install -e ".[serving,training,producer,dev]"
 make check   # lint, types, tests with coverage, manifests and alert rules
+pre-commit install   # optional: run ruff, mypy and the dashboard generator on every commit
 ```
 
 The suite covers training and serving feature parity, point-in-time correctness, time-based splits, the data generator and PaySim loader, model loading and feature-set checks, the scoring API and shadow path, the Redis sink, the Kafka producer and bridge (retries, malformed messages, commit ordering), registry promotion and rollback against a local MLflow store, the full train, register, serve and promote flow through MLflow, the Spark job (when pyspark is installed), and consistency of the monitoring config. Line coverage is about 88%. `make check` needs kubectl, kubeconform and promtool on the PATH; `make lint test` runs the Python checks alone.

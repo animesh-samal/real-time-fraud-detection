@@ -43,6 +43,7 @@ dev = [
   "pyyaml==6.0.5",
   "mypy==2.5.0",
   "pytest-cov==7.1.0",
+  "pre-commit==4.7.0",
 ]
 
 [tool.setuptools.packages.find]

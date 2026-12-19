@@ -10,6 +10,7 @@ import asyncio
 import json
 import logging
 import os
+import signal
 
 import httpx
 from confluent_kafka import Consumer, Producer
@@ -105,6 +106,16 @@ def decode(msgs) -> list[dict]:
     return events
 
 
+async def consume_loop(consumer, producer, client, url: str, out_topic: str, sem, stop: asyncio.Event) -> int:
+    """Poll, score and commit until ``stop`` is set. The batch in flight always finishes."""
+    batches = 0
+    while not stop.is_set():
+        msgs = await asyncio.to_thread(consumer.consume, 500, 0.5)
+        await process(msgs, consumer, producer, client, url, out_topic, sem)
+        batches += 1
+    return batches
+
+
 async def run(a) -> None:
     consumer = Consumer(
         {
@@ -118,14 +129,19 @@ async def run(a) -> None:
     producer = Producer({"bootstrap.servers": a.bootstrap, "linger.ms": 5})
     sem = asyncio.Semaphore(a.concurrency)
     limits = httpx.Limits(max_connections=a.concurrency, max_keepalive_connections=a.concurrency)
+    # Kubernetes stops a pod with SIGTERM. Finish the current batch, commit, then leave the
+    # group cleanly so its partitions are reassigned at once instead of after a session timeout.
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        loop.add_signal_handler(sig, stop.set)
     try:
         async with httpx.AsyncClient(timeout=2.0, limits=limits) as client:
-            while True:
-                msgs = await asyncio.to_thread(consumer.consume, 500, 0.5)
-                await process(msgs, consumer, producer, client, a.url, a.out_topic, sem)
+            await consume_loop(consumer, producer, client, a.url, a.out_topic, sem, stop)
     finally:
         producer.flush(5)
         consumer.close()
+        log.info("bridge stopped")
 
 
 def main() -> None:
