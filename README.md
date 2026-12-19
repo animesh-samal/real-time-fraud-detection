@@ -31,11 +31,11 @@ Producer ──▶ Kafka (Redpanda) ──▶ Spark Structured Streaming ──�
 |---|---|
 | Producer | Replays PaySim or PaySim-like synthetic transactions into Kafka at a set rate |
 | Spark Structured Streaming | Aggregates spend and count per payer and payee in 1-minute and 1-hour buckets, writes to Redis |
-| Scoring service | Reads buckets from Redis in one round trip, builds 1h and 24h features, scores with LightGBM |
-| Scoring bridge | Consumes Kafka, calls the API, publishes scores; commits offsets only after results are written (at-least-once) and drains cleanly on SIGTERM |
+| Scoring service | Reads buckets from Redis in one round trip, builds 1h and 24h features, scores with LightGBM; optional SHAP risk drivers |
+| Scoring bridge | Consumes Kafka, calls the API, publishes scores; at-least-once delivery and a clean drain on shutdown |
 | Shadow deployment | Challenger scores the same features after the response is sent; disagreement and latency are exported |
 | MLflow | Tracks runs, registers models, serves them by alias (`champion`, `challenger`) |
-| Prometheus and Grafana | Throughput, latency, fraud rate, champion and challenger comparison, live precision and recall per model version on labelled replay, and seven unit-tested alert rules |
+| Prometheus and Grafana | Throughput, latency, fraud rate, shadow comparison, live precision and recall on labelled replay; seven tested alert rules |
 
 ## Design decisions
 
