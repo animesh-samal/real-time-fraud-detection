@@ -253,6 +253,11 @@
 <td><code>max(fraud_model_info) by (role, version)</code></td>
 <td>deployment state</td>
 </tr>
+<tr>
+<td>Live precision and recall</td>
+<td>confusion-matrix counters from the bridge, <code>increase(...[1h])</code> ratios by model version</td>
+<td>ML correctness (replay only)</td>
+</tr>
 </tbody>
 </table>
 <p>Comparing the <strong>produced</strong>, <strong>bridged</strong> and <strong>scored</strong> lines on the Throughput panel is a quick health check of the whole pipeline: if production exceeds scoring for long, a backlog is growing in Kafka.</p>

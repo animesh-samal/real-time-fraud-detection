@@ -95,18 +95,20 @@
 
 <div class="hl"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Kubernetes manifests (render and validate against the API schema)</span>
 <span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kubectl kustomize k8s | kubeconform -strict -summary -kubernetes-version 1.33.0 -</span>
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Prometheus config, alert rules and rule unit tests</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Prometheus config, alert rules, rule unit tests and dashboard queries</span>
 <span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
 <span class="w">    </span><span class="no">promtool check config --syntax-only monitoring/prometheus/prometheus.yml</span>
 <span class="w">    </span><span class="no">promtool check rules monitoring/prometheus/alerts.yml</span>
-<span class="w">    </span><span class="no">cd monitoring/prometheus &amp;&amp; promtool test rules alerts.test.yml</span>
+<span class="w">    </span><span class="no">(cd monitoring/prometheus &amp;&amp; promtool test rules alerts.test.yml)</span>
+<span class="w">    </span><span class="no">python3 scripts/dashboard_queries.py &gt; /tmp/dashboard-rules.yml</span>
+<span class="w">    </span><span class="no">promtool check rules /tmp/dashboard-rules.yml</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Compose file</span>
 <span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker compose config -q</span>
 </code></pre></div>
 
 <ul>
 <li><code>kubectl kustomize k8s</code> renders the Kubernetes YAML. On its own that only proves the YAML parses. <strong>kubeconform</strong> checks every rendered object against the official Kubernetes API schema, so a misspelt field (<code>replica:</code> instead of <code>replicas:</code>) or a wrong type fails here rather than at deploy time. <code>-strict</code> rejects unknown fields.</li>
-<li><strong>promtool</strong> ships with Prometheus. <code>check rules</code> validates the alert rules&rsquo; PromQL; <code>test rules</code> runs unit tests that feed synthetic time series into the rules and assert which alerts fire and when (Chapter 22).</li>
+<li><strong>promtool</strong> ships with Prometheus. <code>check rules</code> validates the alert rules&rsquo; PromQL; <code>test rules</code> runs unit tests that feed synthetic time series into the rules and assert which alerts fire and when (Chapter 22). The last two lines borrow the same checker for the Grafana dashboard: a small script turns every panel&rsquo;s query into a recording rule, so a PromQL typo in a panel fails CI instead of showing &ldquo;No data&rdquo; in production. The parentheses run the <code>cd</code> in a subshell, so the next command starts back in the repository root.</li>
 <li><code>docker compose config -q</code> parses and validates the Compose file quietly. The <code>|</code> makes a multi-line YAML string, run as a shell script.</li>
 </ul>
 <p>If any step exits with a non-zero code, the job fails and the later jobs, which <code>need</code> it, do not run.</p>

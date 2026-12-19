@@ -17,6 +17,22 @@ from prometheus_client import Counter, start_http_server
 
 log = logging.getLogger("scorer-bridge")
 CONSUMED = Counter("bridge_events_total", "Transactions consumed and sent for scoring", ["status"])
+OUTCOMES = Counter(
+    "bridge_outcomes_total",
+    "Champion decisions against ground-truth labels, for events that carry one (labelled replay)",
+    ["model_version", "decision", "label"],
+)
+
+
+def record_outcome(result: dict, label) -> None:
+    """Count one confusion-matrix cell. Live traffic has no label yet; replayed data does."""
+    if label is None or "is_fraud" not in result:
+        return
+    OUTCOMES.labels(
+        model_version=str(result.get("model_version", "unknown")),
+        decision="fraud" if result["is_fraud"] else "legit",
+        label="fraud" if int(label) else "legit",
+    ).inc()
 
 
 async def score_batch(
@@ -38,7 +54,9 @@ async def score_batch(
                         raise httpx.HTTPStatusError("retryable", request=r.request, response=r)
                     r.raise_for_status()
                     CONSUMED.labels(status="ok").inc()
-                    return {**r.json(), "label": ev.get("is_fraud")}
+                    result = r.json()
+                    record_outcome(result, ev.get("is_fraud"))
+                    return {**result, "label": ev.get("is_fraud")}
                 except (httpx.TransportError, httpx.HTTPStatusError) as exc:
                     retryable = isinstance(exc, httpx.TransportError) or exc.response.status_code >= 500
                     if retryable and attempt < retries:

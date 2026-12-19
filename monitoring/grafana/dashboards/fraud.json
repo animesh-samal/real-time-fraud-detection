@@ -565,6 +565,56 @@
     },
     {
       "id": 12,
+      "type": "timeseries",
+      "title": "Live precision and recall by model version (labelled replay, 1h window)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(bridge_outcomes_total{decision=\"fraud\",label=\"fraud\"}[1h])) by (model_version) / sum(increase(bridge_outcomes_total{decision=\"fraud\"}[1h])) by (model_version)",
+          "legendFormat": "precision v{{model_version}}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(bridge_outcomes_total{decision=\"fraud\",label=\"fraud\"}[1h])) by (model_version) / sum(increase(bridge_outcomes_total{label=\"fraud\"}[1h])) by (model_version)",
+          "legendFormat": "recall v{{model_version}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 13,
       "type": "table",
       "title": "Firing alerts (monitoring/prometheus/alerts.yml)",
       "datasource": {
@@ -573,7 +623,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 36,
         "w": 24,
         "h": 6
       },

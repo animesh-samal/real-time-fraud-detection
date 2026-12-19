@@ -97,17 +97,19 @@ test:
 ```yaml file=.github/workflows/ci.yml
 - name: Kubernetes manifests (render and validate against the API schema)
   run: kubectl kustomize k8s | kubeconform -strict -summary -kubernetes-version 1.33.0 -
-- name: Prometheus config, alert rules and rule unit tests
+- name: Prometheus config, alert rules, rule unit tests and dashboard queries
   run: |
     promtool check config --syntax-only monitoring/prometheus/prometheus.yml
     promtool check rules monitoring/prometheus/alerts.yml
-    cd monitoring/prometheus && promtool test rules alerts.test.yml
+    (cd monitoring/prometheus && promtool test rules alerts.test.yml)
+    python3 scripts/dashboard_queries.py > /tmp/dashboard-rules.yml
+    promtool check rules /tmp/dashboard-rules.yml
 - name: Compose file
   run: docker compose config -q
 ```
 
 - `kubectl kustomize k8s` renders the Kubernetes YAML. On its own that only proves the YAML parses. **kubeconform** checks every rendered object against the official Kubernetes API schema, so a misspelt field (`replica:` instead of `replicas:`) or a wrong type fails here rather than at deploy time. `-strict` rejects unknown fields.
-- **promtool** ships with Prometheus. `check rules` validates the alert rules' PromQL; `test rules` runs unit tests that feed synthetic time series into the rules and assert which alerts fire and when (Chapter 22).
+- **promtool** ships with Prometheus. `check rules` validates the alert rules' PromQL; `test rules` runs unit tests that feed synthetic time series into the rules and assert which alerts fire and when (Chapter 22). The last two lines borrow the same checker for the Grafana dashboard: a small script turns every panel's query into a recording rule, so a PromQL typo in a panel fails CI instead of showing "No data" in production. The parentheses run the `cd` in a subshell, so the next command starts back in the repository root.
 - `docker compose config -q` parses and validates the Compose file quietly. The `|` makes a multi-line YAML string, run as a shell script.
 
 If any step exits with a non-zero code, the job fails and the later jobs, which `need` it, do not run.

@@ -78,8 +78,14 @@ panel("table", "Loaded models", [("max(fraud_model_info) by (role, version)", ""
       transformations=[{"id": "labelsToFields", "options": {}}])
 panels[-1]["targets"][0].update({"format": "table", "instant": True})
 
+tp = 'sum(increase(bridge_outcomes_total{decision="fraud",label="fraud"}[1h])) by (model_version)'
+panel("timeseries", "Live precision and recall by model version (labelled replay, 1h window)", [
+    (f'{tp} / sum(increase(bridge_outcomes_total{{decision="fraud"}}[1h])) by (model_version)', "precision v{{model_version}}"),
+    (f'{tp} / sum(increase(bridge_outcomes_total{{label="fraud"}}[1h])) by (model_version)', "recall v{{model_version}}"),
+], 0, 28, 24, 8, "percentunit")
+
 panel("table", "Firing alerts (monitoring/prometheus/alerts.yml)",
-      [('max(ALERTS{alertstate="firing"}) by (alertname, severity)', "")], 0, 28, 24, 6,
+      [('max(ALERTS{alertstate="firing"}) by (alertname, severity)', "")], 0, 36, 24, 6,
       transformations=[{"id": "labelsToFields", "options": {}}])
 panels[-1]["targets"][0].update({"format": "table", "instant": True})
 

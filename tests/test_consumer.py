@@ -117,3 +117,24 @@ def test_empty_poll_commits_nothing():
     log = []
     assert asyncio.run(process([], FakeConsumer(log), FakeProducer(log), None, "", "scores", None)) == 0
     assert log == []
+
+
+def test_outcomes_build_a_confusion_matrix_per_model_version():
+    from prometheus_client import REGISTRY
+
+    from fraud.serving.consumer import record_outcome
+
+    def count(decision, label):
+        v = REGISTRY.get_sample_value(
+            "bridge_outcomes_total", {"model_version": "v9", "decision": decision, "label": label}
+        )
+        return v or 0.0
+
+    before = {(d, lab): count(d, lab) for d in ("fraud", "legit") for lab in ("fraud", "legit")}
+    record_outcome({"is_fraud": True, "model_version": "v9"}, 1)  # true positive
+    record_outcome({"is_fraud": True, "model_version": "v9"}, 0)  # false positive
+    record_outcome({"is_fraud": False, "model_version": "v9"}, 1)  # false negative
+    record_outcome({"is_fraud": False, "model_version": "v9"}, None)  # live traffic: no label, not counted
+    after = {k: count(*k) for k in before}
+    delta = {k: after[k] - before[k] for k in before}
+    assert delta == {("fraud", "fraud"): 1, ("fraud", "legit"): 1, ("legit", "fraud"): 1, ("legit", "legit"): 0}

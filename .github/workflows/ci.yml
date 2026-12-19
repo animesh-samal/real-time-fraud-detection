@@ -53,11 +53,13 @@ jobs:
             | tar xz --strip-components=1 -C /usr/local/bin prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool
       - name: Kubernetes manifests (render and validate against the API schema)
         run: kubectl kustomize k8s | kubeconform -strict -summary -kubernetes-version 1.33.0 -
-      - name: Prometheus config, alert rules and rule unit tests
+      - name: Prometheus config, alert rules, rule unit tests and dashboard queries
         run: |
           promtool check config --syntax-only monitoring/prometheus/prometheus.yml
           promtool check rules monitoring/prometheus/alerts.yml
-          cd monitoring/prometheus && promtool test rules alerts.test.yml
+          (cd monitoring/prometheus && promtool test rules alerts.test.yml)
+          python3 scripts/dashboard_queries.py > /tmp/dashboard-rules.yml
+          promtool check rules /tmp/dashboard-rules.yml
       - name: Compose file
         run: docker compose config -q
 

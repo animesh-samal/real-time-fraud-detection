@@ -211,6 +211,7 @@ The first file creates the Prometheus data source; `access: proxy` means Grafana
 | Inference latency p95 | `by (le, role)` | latency |
 | Score delta | p50 and p95 of the absolute score difference | ML behaviour |
 | Loaded models | `max(fraud_model_info) by (role, version)` | deployment state |
+| Live precision and recall | confusion-matrix counters from the bridge, `increase(...[1h])` ratios by model version | ML correctness (replay only) |
 
 Comparing the **produced**, **bridged** and **scored** lines on the Throughput panel is a quick health check of the whole pipeline: if production exceeds scoring for long, a backlog is growing in Kafka.
 

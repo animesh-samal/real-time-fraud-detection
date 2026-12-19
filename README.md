@@ -35,7 +35,7 @@ Producer ──▶ Kafka (Redpanda) ──▶ Spark Structured Streaming ──�
 | Scoring bridge | Consumes Kafka, calls the API, publishes scores; commits offsets only after results are written (at-least-once) |
 | Shadow deployment | Challenger scores the same features after the response is sent; disagreement and latency are exported |
 | MLflow | Tracks runs, registers models, serves them by alias (`champion`, `challenger`) |
-| Prometheus and Grafana | Throughput, latency, fraud rate, champion and challenger comparison, and seven unit-tested alert rules |
+| Prometheus and Grafana | Throughput, latency, fraud rate, champion and challenger comparison, live precision and recall per model version on labelled replay, and seven unit-tested alert rules |
 
 ## Design decisions
 

@@ -83,6 +83,8 @@ The Grafana dashboard (Chapter 22) has four panels for shadow mode. What do they
 
 :::warn What shadow mode cannot tell you
 Shadow mode shows how the challenger **behaves**, not whether it is **right**. Fraud labels arrive days or weeks later (chargebacks, customer complaints). To measure accuracy, store both models' scores with the transaction ID (the bridge publishes results to the `scores` topic, including the synthetic label, precisely so that this can be analysed later) and evaluate once labels are known. In our synthetic world the label is known immediately; in a real bank, it is not.
+
+Because the replayed stream carries its label, the bridge also counts each champion decision against it, by model version: `bridge_outcomes_total{decision, label, model_version}`, the four cells of a confusion matrix (Chapter 13). Grafana divides them into live precision (`TP / (TP + FP)`) and recall (`TP / (TP + FN)`) over the last hour, one line per model version, so a promotion shows up as a new line. Treat it as a replay-only luxury: with real traffic the label is missing at scoring time, the counters stay empty, and the same calculation has to wait for chargebacks.
 :::
 
 Play with a champion and a challenger below. Change how different the challenger is and where its threshold sits, and watch the shadow metrics react.

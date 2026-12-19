@@ -19,6 +19,8 @@ check: lint test  ## Also validate manifests and alert rules (needs kubectl, kub
 	kubectl kustomize k8s | kubeconform -strict -summary -
 	promtool check rules monitoring/prometheus/alerts.yml
 	cd monitoring/prometheus && promtool test rules alerts.test.yml
+	$(PY) scripts/dashboard_queries.py > /tmp/dashboard-rules.yml
+	promtool check rules /tmp/dashboard-rules.yml
 
 up:  ## Start the full stack with Docker Compose
 	docker compose up -d --build

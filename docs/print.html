@@ -4163,7 +4163,8 @@ docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">ex
 <p><strong>Fraud rate by model</strong> compares the share of payments each model flags. If the champion flags 0.2% and the challenger 0.5%, promoting it would more than double the review queue. That is an operational question, not just a modelling one.</p>
 <p><strong>Score delta (p50, p95)</strong> shows how far apart the scores are. A tiny median with a long tail means the models agree on most payments but diverge sharply on some; those are the payments to investigate.</p>
 <p><strong>Inference latency by role</strong> checks that the challenger is not slower, since after promotion it would be on the critical path.</p>
-<aside class="callout c-warn"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg><span class="callout-label">Watch out</span><span class=callout-title>What shadow mode cannot tell you</span></div><div class="callout-body"><p>Shadow mode shows how the challenger <strong>behaves</strong>, not whether it is <strong>right</strong>. Fraud labels arrive days or weeks later (chargebacks, customer complaints). To measure accuracy, store both models&rsquo; scores with the transaction ID (the bridge publishes results to the <code>scores</code> topic, including the synthetic label, precisely so that this can be analysed later) and evaluate once labels are known. In our synthetic world the label is known immediately; in a real bank, it is not.</p></div></aside>
+<aside class="callout c-warn"><div class="callout-head"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg><span class="callout-label">Watch out</span><span class=callout-title>What shadow mode cannot tell you</span></div><div class="callout-body"><p>Shadow mode shows how the challenger <strong>behaves</strong>, not whether it is <strong>right</strong>. Fraud labels arrive days or weeks later (chargebacks, customer complaints). To measure accuracy, store both models&rsquo; scores with the transaction ID (the bridge publishes results to the <code>scores</code> topic, including the synthetic label, precisely so that this can be analysed later) and evaluate once labels are known. In our synthetic world the label is known immediately; in a real bank, it is not.</p>
+<p>Because the replayed stream carries its label, the bridge also counts each champion decision against it, by model version: <code>bridge_outcomes_total{decision, label, model_version}</code>, the four cells of a confusion matrix (Chapter 13). Grafana divides them into live precision (<code>TP / (TP + FP)</code>) and recall (<code>TP / (TP + FN)</code>) over the last hour, one line per model version, so a promotion shows up as a new line. Treat it as a replay-only luxury: with real traffic the label is missing at scoring time, the counters stay empty, and the same calculation has to wait for chargebacks.</p></div></aside>
 <p>Play with a champion and a challenger below. Change how different the challenger is and where its threshold sits, and watch the shadow metrics react.</p>
 <figure class="sim" data-sim="shadow"><div class="sim-mount"></div><figcaption class="sim-print-note">Interactive simulation. Open this chapter in the web edition (docs/index.html in the repository) to run it.</figcaption></figure>
 <h2 id="18-shadow-deployment-when-to-promote">When to promote</h2>
@@ -5171,6 +5172,11 @@ docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">ex
 <td><code>max(fraud_model_info) by (role, version)</code></td>
 <td>deployment state</td>
 </tr>
+<tr>
+<td>Live precision and recall</td>
+<td>confusion-matrix counters from the bridge, <code>increase(...[1h])</code> ratios by model version</td>
+<td>ML correctness (replay only)</td>
+</tr>
 </tbody>
 </table>
 <p>Comparing the <strong>produced</strong>, <strong>bridged</strong> and <strong>scored</strong> lines on the Throughput panel is a quick health check of the whole pipeline: if production exceeds scoring for long, a backlog is growing in Kafka.</p>
@@ -5370,18 +5376,20 @@ docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">ex
 
 <div class="hl"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Kubernetes manifests (render and validate against the API schema)</span>
 <span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kubectl kustomize k8s | kubeconform -strict -summary -kubernetes-version 1.33.0 -</span>
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Prometheus config, alert rules and rule unit tests</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Prometheus config, alert rules, rule unit tests and dashboard queries</span>
 <span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
 <span class="w">    </span><span class="no">promtool check config --syntax-only monitoring/prometheus/prometheus.yml</span>
 <span class="w">    </span><span class="no">promtool check rules monitoring/prometheus/alerts.yml</span>
-<span class="w">    </span><span class="no">cd monitoring/prometheus &amp;&amp; promtool test rules alerts.test.yml</span>
+<span class="w">    </span><span class="no">(cd monitoring/prometheus &amp;&amp; promtool test rules alerts.test.yml)</span>
+<span class="w">    </span><span class="no">python3 scripts/dashboard_queries.py &gt; /tmp/dashboard-rules.yml</span>
+<span class="w">    </span><span class="no">promtool check rules /tmp/dashboard-rules.yml</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Compose file</span>
 <span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker compose config -q</span>
 </code></pre></div>
 
 <ul>
 <li><code>kubectl kustomize k8s</code> renders the Kubernetes YAML. On its own that only proves the YAML parses. <strong>kubeconform</strong> checks every rendered object against the official Kubernetes API schema, so a misspelt field (<code>replica:</code> instead of <code>replicas:</code>) or a wrong type fails here rather than at deploy time. <code>-strict</code> rejects unknown fields.</li>
-<li><strong>promtool</strong> ships with Prometheus. <code>check rules</code> validates the alert rules&rsquo; PromQL; <code>test rules</code> runs unit tests that feed synthetic time series into the rules and assert which alerts fire and when (Chapter 22).</li>
+<li><strong>promtool</strong> ships with Prometheus. <code>check rules</code> validates the alert rules&rsquo; PromQL; <code>test rules</code> runs unit tests that feed synthetic time series into the rules and assert which alerts fire and when (Chapter 22). The last two lines borrow the same checker for the Grafana dashboard: a small script turns every panel&rsquo;s query into a recording rule, so a PromQL typo in a panel fails CI instead of showing &ldquo;No data&rdquo; in production. The parentheses run the <code>cd</code> in a subshell, so the next command starts back in the repository root.</li>
 <li><code>docker compose config -q</code> parses and validates the Compose file quietly. The <code>|</code> makes a multi-line YAML string, run as a shell script.</li>
 </ul>
 <p>If any step exits with a non-zero code, the job fails and the later jobs, which <code>need</code> it, do not run.</p>
