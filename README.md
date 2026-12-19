@@ -154,6 +154,14 @@ pre-commit install  # optional: run ruff, mypy and the dashboard generator on ev
 
 About 60 tests and 88% line coverage: feature parity between training, Spark and serving, point-in-time correctness, the API and shadow path, the Kafka bridge's delivery guarantees, and the full train, register, serve and promote flow through MLflow. `make check` needs kubectl, kubeconform and promtool on the PATH; `make lint test` runs the Python checks alone.
 
+## Limitations
+
+- Models are trained on synthetic PaySim-like data; precision and recall on real payments are unknown.
+- Labels arrive with the replayed event, so live precision and recall assume instant chargebacks. Real labels lag by weeks.
+- The Kubernetes manifests are schema-checked in CI but have not been load-tested on a cluster; the latency figures above come from Docker Compose.
+- One Redis instance holds all online features; there is no replication or failover.
+- p95 latency exceeds the 100 ms target at 800 events/s on a single 4 vCPU host; higher rates need more hosts or replicas.
+
 ## Repository layout
 
 ```
@@ -164,14 +172,17 @@ src/fraud/
   streaming/feature_job.py Spark Structured Streaming job
   streaming/redis_sink.py  Redis writer
   training/train.py        training, evaluation, MLflow registration
-  training/promote.py      challenger promotion
+  training/promote.py      challenger promotion and rollback
   serving/app.py           FastAPI scoring service
   serving/consumer.py      Kafka to scoring API bridge
 docker/                    Dockerfiles
 k8s/                       Kubernetes manifests (Kustomize) and kind config
 monitoring/                Prometheus config and alert rules, Grafana provisioning and dashboard
 loadtest/                  k6 script and payload generator
-tests/                     unit tests
+tests/                     unit and integration tests
+docs/                      Field Guide (website and PDF) and the on-call runbook
+site/                      Cardinel sales site
+scripts/                   smoke test, kind setup, dashboard generator
 ```
 
 ## License
