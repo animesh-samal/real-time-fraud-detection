@@ -141,7 +141,7 @@ This book is meant to be read with the platform running next to it. Let us get i
 |---|---|---|
 | Git | Version control, to download the code | [git-scm.com/downloads](https://git-scm.com/downloads) |
 | Docker Desktop (or Docker Engine on Linux) | Runs containers | [docs.docker.com/get-docker](https://docs.docker.com/get-docker/) |
-| Python 3.11 or newer | To run scripts and tests outside containers | [python.org/downloads](https://www.python.org/downloads/) |
+| Python 3.12 or newer | To run scripts and tests outside containers | [python.org/downloads](https://www.python.org/downloads/) |
 | A code editor | To read the code | [VS Code](https://code.visualstudio.com/) is a good free choice |
 
 On Windows, install Docker Desktop with the **WSL 2** backend and run every command in this book inside a WSL Ubuntu terminal. Chapter 2 explains what a terminal is if you have never used one.

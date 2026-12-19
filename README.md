@@ -1,7 +1,7 @@
 # Cardinel
 
 [![CI](https://github.com/animesh-samal/real-time-fraud-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/animesh-samal/real-time-fraud-detection/actions/workflows/ci.yml)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 Real-time fraud decisioning platform.
@@ -32,15 +32,17 @@ Producer ──▶ Kafka (Redpanda) ──▶ Spark Structured Streaming ──�
 | Producer | Replays PaySim or PaySim-like synthetic transactions into Kafka at a set rate |
 | Spark Structured Streaming | Aggregates spend and count per payer and payee in 1-minute and 1-hour buckets, writes to Redis |
 | Scoring service | Reads buckets from Redis in one round trip, builds 1h and 24h features, scores with LightGBM |
+| Scoring bridge | Consumes Kafka, calls the API, publishes scores; commits offsets only after results are written (at-least-once) |
 | Shadow deployment | Challenger scores the same features after the response is sent; disagreement and latency are exported |
 | MLflow | Tracks runs, registers models, serves them by alias (`champion`, `challenger`) |
-| Prometheus and Grafana | Throughput, latency, fraud rate, champion and challenger comparison |
+| Prometheus and Grafana | Throughput, latency, fraud rate, champion and challenger comparison, and seven unit-tested alert rules |
 
 ## Design decisions
 
 - **One feature definition for training and serving.** `src/fraud/features.py` defines the windows and the point-in-time rule once. Training computes it offline with a vectorised implementation; serving computes it from Redis buckets. A test checks both paths return identical values.
 - **Point-in-time correctness.** An event only sees buckets that closed before it. The event itself and anything in the open bucket are excluded, so training features never include information from the future, and the online path tolerates up to one bucket of streaming lag.
 - **Time-based splits.** Models are validated and tested on transactions that occur after the training period. The decision threshold is chosen on validation data at the target recall, then reported on the held-out test period.
+- **Alerts as tested code.** Rules for the 100 ms latency target, error rate, a missing champion, a stalled pipeline, fraud-rate spikes and shadow disagreement live in `monitoring/prometheus/alerts.yml`, with `promtool` unit tests that run in CI.
 - **Shadow scoring off the request path.** The challenger runs as a post-response task, so it adds no latency to callers.
 - **Zero-downtime promotion and rollback.** Scoring pods poll the registry and swap models when an alias moves. `python -m fraud.training.promote` moves `champion` to the current challenger and keeps the old version as `previous-champion`; `--rollback` restores it. Shadow comparison pauses while both aliases point at the same version.
 
@@ -61,7 +63,7 @@ Latency runs had the full stack on the same host, including Spark and 200 events
 
 ## Quick start
 
-Requirements: Docker with Compose.
+Requirements: Docker with Compose. Run `make help` for shortcuts to every command below.
 
 ```bash
 docker compose up -d --build
@@ -108,7 +110,7 @@ Promotion is idempotent: running it again leaves the rollback target intact.
 ./scripts/kind-up.sh
 ```
 
-Creates a kind cluster, builds and loads the images, and applies `k8s/` with Kustomize. The scoring Deployment runs two replicas behind a Service with a CPU-based HorizontalPodAutoscaler; Prometheus discovers pods through annotations. The same ports as Compose are mapped to localhost.
+Creates a kind cluster, builds and loads the images, and applies `k8s/` with Kustomize. The scoring Deployment runs two replicas behind a Service with a CPU-based HorizontalPodAutoscaler and a PodDisruptionBudget, uses startup, readiness and liveness probes and a preStop drain for zero-error rollouts, and runs as non-root with all capabilities dropped. Prometheus discovers pods through annotations. The same ports as Compose are mapped to localhost.
 
 ## Training
 
@@ -122,7 +124,7 @@ To use the public PaySim dataset, pass its CSV to `--data`; columns are mapped a
 
 ## CI
 
-GitHub Actions runs lint and tests, validates the Compose file and Kubernetes manifests, builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
+GitHub Actions runs lint, format checks and tests on Python 3.12 and 3.13, validates the Kubernetes manifests against the API schema (kubeconform), checks and unit-tests the alert rules (promtool), validates the Compose file, builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
 
 ## Tests
 
@@ -131,7 +133,7 @@ pip install -e ".[serving,training,producer,dev]"
 ruff check src tests && pytest -q
 ```
 
-The suite covers training and serving feature parity, point-in-time correctness, the scoring API and shadow path, the Redis sink, the Kafka bridge, and registry promotion and rollback against a local MLflow store.
+The suite covers training and serving feature parity, point-in-time correctness, time-based splits, the data generator and PaySim loader, model loading and feature-set checks, the scoring API and shadow path, the Redis sink, the Kafka producer and bridge (retries, malformed messages, commit ordering), registry promotion and rollback against a local MLflow store, and consistency of the monitoring config. `make check` also validates the manifests and runs the alert-rule tests.
 
 ## Repository layout
 
@@ -148,7 +150,7 @@ src/fraud/
   serving/consumer.py      Kafka to scoring API bridge
 docker/                    Dockerfiles
 k8s/                       Kubernetes manifests (Kustomize) and kind config
-monitoring/                Prometheus config, Grafana provisioning and dashboard
+monitoring/                Prometheus config and alert rules, Grafana provisioning and dashboard
 loadtest/                  k6 script and payload generator
 tests/                     unit tests
 ```

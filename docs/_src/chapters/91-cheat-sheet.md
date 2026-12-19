@@ -68,8 +68,10 @@ INFO memory
 ## Models and MLflow
 
 ```bash
-# promote the challenger to champion (keeps previous-champion)
+# promote the challenger to champion (keeps previous-champion; safe to repeat)
 docker compose run --rm trainer python -m fraud.training.promote
+# roll back to previous-champion
+docker compose run --rm trainer python -m fraud.training.promote --rollback
 
 # train and register a new challenger
 docker compose run --rm trainer python -m fraud.training.train \

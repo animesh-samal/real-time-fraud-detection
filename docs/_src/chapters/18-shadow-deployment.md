@@ -105,7 +105,7 @@ A reasonable checklist before running `promote.py`:
 1. Open Grafana at [localhost:3000](http://localhost:3000) (the fraud dashboard is the home page).
 2. Find **Champion / challenger disagreement**, **Fraud rate by model**, **Score delta** and **Inference latency p95: champion vs challenger**. With the default `baseline` champion and `deep` challenger you should see a small, non-zero disagreement.
 3. Query Prometheus directly at [localhost:9090](http://localhost:9090) with `sum(rate(fraud_shadow_disagreements_total[5m])) by (champion_decision)`.
-4. Promote (Chapter 16). Within seconds both aliases point at the same version, so disagreement drops to zero and the score delta to 0: a good sanity check that the comparison works.
+4. Promote (Chapter 16). Within seconds both aliases point at the same version. The service then pauses the shadow comparison, because a model compared with itself would always agree: the comparison counters stop increasing and the disagreement panel goes blank until a new challenger is registered.
 5. Train a new challenger to restart the experiment: `docker compose run --rm trainer python -m fraud.training.train --rows 300000 --profile baseline --register --alias challenger --out /tmp/artifacts`.
 :::
 

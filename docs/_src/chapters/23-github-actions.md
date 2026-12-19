@@ -3,7 +3,7 @@ title: Continuous Integration with GitHub Actions
 part: 5
 subtitle: Every push tested, every image built, every model gated, automatically
 minutes: 45
-learn: explain continuous integration and delivery and why they matter for ML; read a workflow file (triggers, jobs, steps, needs, matrix, permissions, env, secrets, expressions); follow each of the three jobs in ci.yml; understand GHCR publishing, build caching, artifacts and the model quality gate; trigger and debug runs
+learn: explain continuous integration and delivery and why they matter for ML; read a workflow file (triggers, jobs, steps, needs, matrix, permissions, env, secrets, expressions); follow each of the four jobs in ci.yml; understand GHCR publishing, build caching, artifacts and the model quality gate; trigger and debug runs
 ---
 
 ## Integrate continuously, or suffer at the end
@@ -23,15 +23,15 @@ This project's CI does all three in one workflow file.
 - A workflow has **jobs**. Each job runs on a fresh virtual machine (a **runner**, here `ubuntu-latest`). Jobs run in parallel unless one `needs` another.
 - A job has **steps**, executed in order on the same machine. A step either runs shell commands (`run:`) or uses a reusable **action** (`uses:`), a packaged piece of automation published on GitHub.
 
-:::figure The three jobs of ci.yml and their dependencies
-<svg viewBox="0 0 720 210" width="720">
+:::figure The four jobs of ci.yml and their dependencies
+<svg viewBox="0 0 720 230" width="720">
 <g font-family="Inter, sans-serif" font-size="12">
-<rect x="20" y="80" width="150" height="56" rx="12" fill="#4f46e5"/><text x="95" y="104" text-anchor="middle" fill="#fff" font-weight="700">push / PR / manual</text><text x="95" y="122" text-anchor="middle" fill="#e0e7ff">trigger</text>
-<rect x="220" y="80" width="150" height="56" rx="12" fill="#0d9488"/><text x="295" y="104" text-anchor="middle" fill="#fff" font-weight="700">test</text><text x="295" y="122" text-anchor="middle" fill="#ccfbf1">lint, pytest, manifests</text>
-<rect x="430" y="20" width="270" height="76" rx="12" fill="#0284c7"/><text x="565" y="44" text-anchor="middle" fill="#fff" font-weight="700">images (matrix × 5)</text><text x="565" y="62" text-anchor="middle" fill="#e0f2fe">build every image; push to GHCR</text><text x="565" y="78" text-anchor="middle" fill="#e0f2fe">only on main</text>
-<rect x="430" y="120" width="270" height="76" rx="12" fill="#d97706"/><text x="565" y="144" text-anchor="middle" fill="#fff" font-weight="700">register-model</text><text x="565" y="162" text-anchor="middle" fill="#fef3c7">train, gate precision ≥ 0.3, register</text><text x="565" y="178" text-anchor="middle" fill="#fef3c7">push to main or manual opt-in</text>
-<g stroke="#94a3b8" stroke-width="2" fill="none"><path d="M170 108 L220 108"/><path d="M370 108 L430 58"/><path d="M370 108 L430 158"/></g>
-<text x="400" y="104" text-anchor="middle" fill="#64748b" font-size="11">needs</text>
+<rect x="20" y="87" width="150" height="56" rx="12" fill="#4f46e5"/><text x="95" y="111" text-anchor="middle" fill="#fff" font-weight="700">push / PR / manual</text><text x="95" y="129" text-anchor="middle" fill="#e0e7ff">trigger</text>
+<rect x="220" y="30" width="160" height="62" rx="12" fill="#0d9488"/><text x="300" y="54" text-anchor="middle" fill="#fff" font-weight="700">test (Python × 2)</text><text x="300" y="72" text-anchor="middle" fill="#ccfbf1">lint, format, pytest</text>
+<rect x="220" y="138" width="160" height="62" rx="12" fill="#7c3aed"/><text x="300" y="162" text-anchor="middle" fill="#fff" font-weight="700">manifests</text><text x="300" y="180" text-anchor="middle" fill="#ede9fe">kubeconform, promtool</text>
+<rect x="430" y="20" width="270" height="76" rx="12" fill="#0284c7"/><text x="565" y="44" text-anchor="middle" fill="#fff" font-weight="700">images (matrix × 5)</text><text x="565" y="62" text-anchor="middle" fill="#e0f2fe">build every image; push to GHCR</text><text x="565" y="78" text-anchor="middle" fill="#e0f2fe">needs test and manifests; push only on main</text>
+<rect x="430" y="134" width="270" height="76" rx="12" fill="#d97706"/><text x="565" y="158" text-anchor="middle" fill="#fff" font-weight="700">register-model</text><text x="565" y="176" text-anchor="middle" fill="#fef3c7">train, gate precision ≥ 0.3, register</text><text x="565" y="192" text-anchor="middle" fill="#fef3c7">push to main or manual opt-in</text>
+<g stroke="#94a3b8" stroke-width="2" fill="none"><path d="M170 115 L220 61"/><path d="M170 115 L220 169"/><path d="M380 61 L430 58"/><path d="M380 169 L430 70"/><path d="M380 61 L430 172"/></g>
 </g>
 </svg>
 :::
@@ -63,32 +63,52 @@ env:
 - `permissions: contents: read` restricts the automatic `GITHUB_TOKEN` to reading the repository by default. Jobs that need more ask for it explicitly. **Least privilege** limits the damage if a step or a third-party action is compromised.
 - `env:` at the top defines variables for every job.
 
-## Job 1: test
+## Job 1: test, on two Python versions
 
 ```yaml file=.github/workflows/ci.yml
 test:
   runs-on: ubuntu-latest
+  strategy:
+    fail-fast: false
+    matrix:
+      python: ["3.12", "3.13"]
+  name: test (python ${{ matrix.python }})
   steps:
     - uses: actions/checkout@v5
     - uses: actions/setup-python@v6
       with:
-        python-version: ${{ env.PYTHON_VERSION }}
+        python-version: ${{ matrix.python }}
         cache: pip
     - run: pip install -e ".[serving,training,producer,dev]"
     - run: ruff check src tests
+    - run: ruff format --check src tests
     - run: pytest -q
-    - name: Validate deployment manifests
-      run: |
-        kubectl kustomize k8s > /dev/null
-        docker compose config -q
 ```
 
-1. `actions/checkout` clones the repository onto the runner. `@v5` pins the action's major version.
-2. `actions/setup-python` installs Python 3.12. `${{ ... }}` is an **expression**, evaluated by Actions before the step runs; `env.PYTHON_VERSION` reads the global variable. `cache: pip` caches downloaded packages between runs, keyed on the dependency files.
-3. Install the project in editable mode with all dependency groups.
-4. **Lint** with ruff (Chapter 6): style problems and likely bugs fail the build.
-5. **Test** with pytest: all of the feature, sink, training and API tests, including the offline-versus-online skew test from Chapter 14.
-6. **Validate manifests** without deploying: `kubectl kustomize k8s` renders the Kubernetes YAML and fails on errors (the output is thrown away with `> /dev/null`); `docker compose config -q` parses and validates the Compose file quietly. The `|` makes a multi-line YAML string, run as a shell script.
+1. The **matrix** runs the whole job twice in parallel, once per Python version. `pyproject.toml` promises `requires-python = ">=3.12"`; the matrix is what keeps that promise honest. (It already caught one broken promise: the file used to say 3.11, but the pinned scikit-learn release needs 3.12, which only a 3.11 run revealed.) `fail-fast: false` lets every version finish, so you see whether a failure is specific to one.
+2. `actions/checkout` clones the repository onto the runner. `@v5` pins the action's major version.
+3. `actions/setup-python` installs the matrix's Python. `${{ ... }}` is an **expression**, evaluated by Actions before the step runs. `cache: pip` caches downloaded packages between runs, keyed on the dependency files.
+4. Install the project in editable mode with all dependency groups.
+5. **Lint** with ruff (Chapter 6), then check formatting: style problems and likely bugs fail the build.
+6. **Test** with pytest: feature, sink, training, API, Kafka bridge, producer, promotion and monitoring tests, including the offline-versus-online skew test from Chapter 14.
+
+## Job 1b: manifests
+
+```yaml file=.github/workflows/ci.yml
+- name: Kubernetes manifests (render and validate against the API schema)
+  run: kubectl kustomize k8s | kubeconform -strict -summary -kubernetes-version 1.33.0 -
+- name: Prometheus config, alert rules and rule unit tests
+  run: |
+    promtool check config --syntax-only monitoring/prometheus/prometheus.yml
+    promtool check rules monitoring/prometheus/alerts.yml
+    cd monitoring/prometheus && promtool test rules alerts.test.yml
+- name: Compose file
+  run: docker compose config -q
+```
+
+- `kubectl kustomize k8s` renders the Kubernetes YAML. On its own that only proves the YAML parses. **kubeconform** checks every rendered object against the official Kubernetes API schema, so a misspelt field (`replica:` instead of `replicas:`) or a wrong type fails here rather than at deploy time. `-strict` rejects unknown fields.
+- **promtool** ships with Prometheus. `check rules` validates the alert rules' PromQL; `test rules` runs unit tests that feed synthetic time series into the rules and assert which alerts fire and when (Chapter 22).
+- `docker compose config -q` parses and validates the Compose file quietly. The `|` makes a multi-line YAML string, run as a shell script.
 
 If any step exits with a non-zero code, the job fails and the later jobs, which `need` it, do not run.
 
@@ -191,7 +211,7 @@ On GitHub, the **Actions** tab lists runs; click one to see the job graph, then 
 ## Try it on the platform
 
 :::try Make CI work for you
-1. In the repository on GitHub, open **Actions → CI** and look at the latest run on `main`: the three jobs, the five matrix builds, and the timing of each step.
+1. In the repository on GitHub, open **Actions → CI** and look at the latest run on `main`: the four jobs, the two Python versions, the five image builds, and the timing of each step.
 2. Open **Packages** on the repository page to see the published images, then pull one: `docker pull ghcr.io/<owner>/real-time-fraud-detection/fraud-serving:latest` (private repositories need `docker login ghcr.io` with a personal access token).
 3. Download the `model-<sha>` artifact from a run and open `artifacts/deep_metrics.json`: the same numbers MLflow would show.
 4. Click **Run workflow** on the CI page to trigger a manual run with the checkbox ticked, and watch `register-model`.
@@ -203,7 +223,7 @@ On GitHub, the **Actions** tab lists runs; click one to see the job graph, then 
 - CI integrates and tests every change automatically; CD makes every passing change releasable; continuous training retrains and gates models.
 - Workflows are YAML: triggers, jobs on fresh runners, steps that run commands or use actions; `needs` orders jobs, matrices fan them out.
 - Least-privilege `permissions`, masked `secrets`, conditional steps and expressions keep pipelines safe and flexible.
-- Our pipeline: test (lint, tests, manifest validation) → images (five parallel builds with layer caching, pushed to GHCR only from main) and register-model (train, precision gate, register, upload artifacts).
+- Our pipeline: test on two Python versions and manifests (schema and alert-rule validation) → images (five parallel builds with layer caching, pushed to GHCR only from main) and register-model (train, precision gate, register, upload artifacts).
 
 ## Watch
 
@@ -218,9 +238,9 @@ On GitHub, the **Actions** tab lists runs; click one to see the job graph, then 
 ## Exercises
 
 :::exercise Which jobs run?
-For each event, list which of `test`, `images` (and whether it pushes) and `register-model` run: (a) a pull request; (b) a push to `main`; (c) a manual run with `register_model` unticked; (d) a push to a feature branch without a pull request.
+For each event, list which of `test`, `manifests`, `images` (and whether it pushes) and `register-model` run: (a) a pull request; (b) a push to `main`; (c) a manual run with `register_model` unticked; (d) a push to a feature branch without a pull request.
 ???
-(a) test; images (build only, no push); register-model does not run. (b) test; images (build and push to GHCR); register-model. (c) test; images (build only, since the event is not a push); register-model does not run because the input is false. (d) Nothing: `push` is limited to `branches: [main]`.
+(a) test and manifests; images (build only, no push); register-model does not run. (b) test and manifests; images (build and push to GHCR); register-model. (c) test and manifests; images (build only, since the event is not a push); register-model does not run because the input is false. (d) Nothing: `push` is limited to `branches: [main]`.
 :::
 
 :::exercise Read an expression

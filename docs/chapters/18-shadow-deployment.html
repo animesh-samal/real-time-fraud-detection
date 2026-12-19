@@ -119,7 +119,7 @@
 <li>Open Grafana at <a href="http://localhost:3000">localhost:3000</a> (the fraud dashboard is the home page).</li>
 <li>Find <strong>Champion / challenger disagreement</strong>, <strong>Fraud rate by model</strong>, <strong>Score delta</strong> and <strong>Inference latency p95: champion vs challenger</strong>. With the default <code>baseline</code> champion and <code>deep</code> challenger you should see a small, non-zero disagreement.</li>
 <li>Query Prometheus directly at <a href="http://localhost:9090">localhost:9090</a> with <code>sum(rate(fraud_shadow_disagreements_total[5m])) by (champion_decision)</code>.</li>
-<li>Promote (Chapter 16). Within seconds both aliases point at the same version, so disagreement drops to zero and the score delta to 0: a good sanity check that the comparison works.</li>
+<li>Promote (Chapter 16). Within seconds both aliases point at the same version. The service then pauses the shadow comparison, because a model compared with itself would always agree: the comparison counters stop increasing and the disagreement panel goes blank until a new challenger is registered.</li>
 <li>Train a new challenger to restart the experiment: <code>docker compose run --rm trainer python -m fraud.training.train --rows 300000 --profile baseline --register --alias challenger --out /tmp/artifacts</code>.</li>
 </ol></div></aside>
 <h2 id="summary">Summary</h2>

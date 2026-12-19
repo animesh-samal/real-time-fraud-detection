@@ -144,23 +144,25 @@ The simulation shows the whole cycle: train versions, move aliases, and watch th
 ## Promotion and rollback
 
 ```python file=src/fraud/training/promote.py
-challenger = client.get_model_version_by_alias(a.model_name, "challenger")
-precision = float(challenger.tags.get("precision_at_recall", 0))
-if precision < a.min_precision:
-    raise SystemExit(f"challenger v{challenger.version} precision {precision:.3f} < {a.min_precision}")
-try:
-    champion = client.get_model_version_by_alias(a.model_name, "champion")
-    client.set_registered_model_alias(a.model_name, "previous-champion", champion.version)
-except mlflow.exceptions.MlflowException:
-    champion = None
-client.set_registered_model_alias(a.model_name, "champion", challenger.version)
+def promote(client, model_name, min_precision=0.0):
+    challenger = client.get_model_version_by_alias(model_name, CHALLENGER)
+    precision = float(challenger.tags.get("precision_at_recall", 0))
+    if precision < min_precision:
+        raise SystemExit(f"challenger v{challenger.version} precision {precision:.3f} < {min_precision}")
+    champion = _version(client, model_name, CHAMPION)
+    if champion == str(challenger.version):
+        return f"champion is already v{champion}; nothing to do"
+    if champion is not None:
+        client.set_registered_model_alias(model_name, PREVIOUS, champion)
+    client.set_registered_model_alias(model_name, CHAMPION, challenger.version)
 ```
 
 1. Find the challenger and check its quality gate (optional `--min-precision`). `raise SystemExit("message")` prints the message and exits with a non-zero status, failing any script or CI job that called it.
-2. Remember the current champion under the alias `previous-champion`. `try`/`except` handles the first-ever promotion, when no champion exists.
-3. Point `champion` at the challenger's version. Within 15 to 30 seconds, every scoring replica serves it.
+2. If the challenger already *is* the champion, stop. This makes promotion **idempotent**: running it twice has the same effect as running it once. Without this check, a second run would copy the new champion into `previous-champion` and silently destroy the rollback target.
+3. Remember the current champion under the alias `previous-champion`. `_version` returns `None` on the first-ever promotion, when no champion exists.
+4. Point `champion` at the challenger's version. Within 15 to 30 seconds, every scoring replica serves it.
 
-**Rollback** is the same operation in reverse: point `champion` back at the `previous-champion` version, either in the MLflow UI (open the model, choose the version, edit aliases) or in Python: `client.set_registered_model_alias("fraud-lgbm", "champion", "<old version>")`. After a promotion, champion and challenger point to the same version until a new challenger is trained, so the shadow comparison (Chapter 18) shows zero disagreement until then.
+**Rollback** is the same operation in reverse, and has its own flag: `python -m fraud.training.promote --rollback` points `champion` back at `previous-champion` and keeps the version it replaced as the new `previous-champion`, so a rollback can itself be undone. After a promotion, champion and challenger point to the same version until a new challenger is trained. The scoring service notices this and pauses the shadow comparison (Chapter 18) instead of reporting a meaningless 0% disagreement.
 
 ## Try it on the platform
 
@@ -170,7 +172,7 @@ client.set_registered_model_alias(a.model_name, "champion", challenger.version)
 3. Check what the API is serving: `curl -s localhost:8000/models`.
 4. Promote: `docker compose run --rm trainer python -m fraud.training.promote`. Watch the output line `champion: vX -> vY`.
 5. Repeat `curl -s localhost:8000/models` every few seconds. Within 15 seconds the champion version changes, with no restart. In Grafana, the **Loaded models** table shows the switch.
-6. Roll back in the MLflow UI by moving the `champion` alias to the version now tagged `previous-champion`, and watch `/models` again.
+6. Run the promotion again: it prints `nothing to do`. Then roll back with `docker compose run --rm trainer python -m fraud.training.promote --rollback` and watch `/models` again. The same move is possible by hand in the MLflow UI by editing the version's aliases.
 :::
 
 ## Summary
@@ -180,7 +182,7 @@ client.set_registered_model_alias(a.model_name, "champion", challenger.version)
 - `log_model` stores a model in a standard format with a signature; the registry gives it versions, tags and aliases.
 - The server here uses SQLite and a local artifact store served over HTTP; production would use a real database and object storage.
 - The API resolves aliases, loads models in a background thread and swaps them atomically: zero-downtime releases.
-- `promote.py` moves `champion` to the challenger after a quality gate and keeps `previous-champion` for one-step rollback.
+- `promote.py` moves `champion` to the challenger after a quality gate, is safe to run twice, and keeps `previous-champion` for one-step rollback with `--rollback`.
 
 ## Watch
 
@@ -215,18 +217,10 @@ Why does the API read the decision threshold from a version tag instead of from 
 The threshold belongs to a specific model: it was chosen on that model's validation scores, and a different model's scores have a different distribution. Storing it on the version guarantees that whenever an alias moves, the matching threshold moves with it. An environment variable would need a separate change and redeploy, and could easily get out of sync.
 :::
 
-:::exercise Write the rollback
-Write a short Python script that reads the version behind `previous-champion` and points `champion` at it.
+:::exercise Why idempotent?
+An operator runs `promote` and, unsure whether it worked, runs it again. Trace what the aliases would be after the second run if `promote` had no "already champion" check. Champion was v4, challenger is v5.
 ???
-```python
-import mlflow
-
-client = mlflow.MlflowClient()
-prev = client.get_model_version_by_alias("fraud-lgbm", "previous-champion")
-client.set_registered_model_alias("fraud-lgbm", "champion", prev.version)
-print(f"champion -> v{prev.version}")
-```
-Run it with `MLFLOW_TRACKING_URI` set, for example inside the trainer container: `docker compose run --rm trainer python rollback.py` (after copying the file in) or with a local Python environment pointing at `http://localhost:5000`.
+First run: `previous-champion = v4`, `champion = v5`. Second run without the check: it reads champion v5 and writes `previous-champion = v5`, then sets `champion = v5` again. The rollback target v4 is gone, and `--rollback` would "restore" v5. With the check, the second run returns `nothing to do` and v4 stays recoverable. Operations people retry under stress, so any command that changes production state should be safe to repeat.
 :::
 
 :::exercise Lazy imports

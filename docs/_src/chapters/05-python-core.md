@@ -14,7 +14,7 @@ Run every snippet. Reading code teaches you to recognise it; typing it teaches y
 
 ## A short history
 
-Guido van Rossum started Python as a holiday project in December 1989 and released it in 1991. He named it after the comedy group Monty Python, not the snake. Python's guiding philosophy, which you can read by typing `import this` in a Python shell, includes lines like *"Readability counts"* and *"There should be one, and preferably only one, obvious way to do it."* Python 3, released in 2008, cleaned up the language; this project requires Python 3.11 or newer (see `requires-python` in `pyproject.toml`).
+Guido van Rossum started Python as a holiday project in December 1989 and released it in 1991. He named it after the comedy group Monty Python, not the snake. Python's guiding philosophy, which you can read by typing `import this` in a Python shell, includes lines like *"Readability counts"* and *"There should be one, and preferably only one, obvious way to do it."* Python 3, released in 2008, cleaned up the language; this project requires Python 3.12 or newer (see `requires-python` in `pyproject.toml`).
 
 Python became the language of data and machine learning because of its libraries: NumPy, pandas, scikit-learn, LightGBM, PySpark, FastAPI. The language is slow on its own, but those libraries run their heavy work in fast compiled code. Python is the glue, and it is very good glue.
 

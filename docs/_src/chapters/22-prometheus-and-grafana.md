@@ -3,7 +3,7 @@ title: Monitoring with Prometheus and Grafana
 part: 5
 subtitle: Counting everything, asking questions in PromQL, and seeing the platform breathe
 minutes: 55
-learn: explain why monitoring matters and the pull model; use the four metric types (counter, gauge, histogram, summary) and labels, and avoid cardinality explosions; read metrics.py and the multiprocess setup; write PromQL with rate, sum by, and histogram_quantile; understand service discovery in Kubernetes; read the Grafana dashboard and its provisioning
+learn: explain why monitoring matters and the pull model; use the four metric types (counter, gauge, histogram, summary) and labels, and avoid cardinality explosions; read metrics.py and the multiprocess setup; write PromQL with rate, sum by, and histogram_quantile; understand service discovery in Kubernetes; read the Grafana dashboard and its provisioning; read and unit-test alerting rules
 ---
 
 ## You cannot fix what you cannot see
@@ -214,9 +214,38 @@ The first file creates the Prometheus data source; `access: proxy` means Grafana
 
 Comparing the **produced**, **bridged** and **scored** lines on the Throughput panel is a quick health check of the whole pipeline: if production exceeds scoring for long, a backlog is growing in Kafka.
 
-:::deep Alerting
-Dashboards need a human looking. **Alerting rules** in Prometheus evaluate PromQL continuously and fire when a condition holds for a while, for example `histogram_quantile(0.95, ...) > 0.1 for 5m`. **Alertmanager** then routes, groups and silences alerts and sends them to Slack, email or PagerDuty. Grafana has its own alerting too. This project stops at dashboards; adding three alerts (p95 latency, error rate, flag rate far from normal) is an excellent first extension.
-:::
+## Alerting rules
+
+Dashboards need a human looking. **Alerting rules** evaluate PromQL continuously and fire when a condition holds for a while. The platform's rules live in `monitoring/prometheus/alerts.yml`:
+
+```yaml file=monitoring/prometheus/alerts.yml
+- alert: ScoringLatencyHigh
+  expr: histogram_quantile(0.95, sum(rate(fraud_score_latency_seconds_bucket[5m])) by (le)) > 0.1
+  for: 5m
+  labels: { severity: page }
+  annotations:
+    summary: Scoring p95 latency is above the 100 ms target
+```
+
+- `expr` is ordinary PromQL. The alert is **pending** while it is true and **firing** once it has stayed true for the whole `for` duration, so a single slow scrape does not wake anyone.
+- `labels.severity` says how urgent it is. Here `page` means a person should act now; `ticket` means look at it during working hours.
+- `annotations` are the human-readable message, and can include the value: `{{ $value | humanizeDuration }}`.
+
+| Alert | Fires when | Severity |
+|---|---|---|
+| ScoringLatencyHigh | p95 above 100 ms for 5 minutes | page |
+| ScoringErrorRateHigh | over 1% of requests fail for 5 minutes | page |
+| ChampionModelMissing | no pod reports a loaded champion for 2 minutes | page |
+| PipelineStalled | transactions are produced but none scored for 3 minutes | page |
+| FraudRateSpike | flag rate over 3× its 6-hour baseline for 10 minutes | ticket |
+| ShadowDisagreementHigh | challenger disagrees on over 5% of events for 15 minutes | ticket |
+| BridgeMalformedMessages | the bridge is skipping bad messages | ticket |
+
+`ChampionModelMissing` uses `absent(...)`, which returns a value only when *no* series matches. That is the standard way to alert on something that has stopped reporting, since a missing series makes an ordinary comparison return nothing, and nothing never fires.
+
+Rules are code, so they have **unit tests**. `monitoring/prometheus/alerts.test.yml` feeds synthetic series into the rules and states which alerts must fire at which minute; `promtool test rules alerts.test.yml` runs them, and CI does so on every push (Chapter 23). Firing alerts also appear in the **Firing alerts** table at the bottom of the Grafana dashboard, which reads Prometheus's built-in `ALERTS` series.
+
+Prometheus only *evaluates* rules. Routing them to Slack, email or PagerDuty, grouping related alerts and silencing them during maintenance is the job of **Alertmanager**, a separate component this project does not run. Adding it is a natural next step.
 
 ## Try it on the platform
 
