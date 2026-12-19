@@ -2,6 +2,7 @@ import asyncio
 import json
 
 import httpx
+import pytest
 
 from fraud.serving.consumer import consume_loop, decode, process, score_batch
 
@@ -160,3 +161,38 @@ def test_consume_loop_finishes_the_batch_in_flight_then_stops():
 
     assert asyncio.run(go()) == 1
     assert log == [("produce", "a"), ("flush",), ("commit", False)]  # scored, published and committed
+
+
+def test_unexpected_response_is_skipped_not_fatal():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html>proxy error</html>")
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await score_batch(client, "http://s/score", [{"tx_id": "t"}], asyncio.Semaphore(1))
+
+    assert asyncio.run(go()) == []
+
+
+def test_unusable_label_is_ignored():
+    from fraud.serving.consumer import record_outcome
+
+    record_outcome({"is_fraud": True, "model_version": "v9"}, "yes")  # must not raise
+
+
+def test_commit_with_nothing_new_is_not_an_error():
+    from confluent_kafka import KafkaError, KafkaException
+
+    from fraud.serving.consumer import commit
+
+    class NothingToCommit:
+        def commit(self, asynchronous):
+            raise KafkaException(KafkaError(KafkaError._NO_OFFSET))
+
+    class Broken:
+        def commit(self, asynchronous):
+            raise KafkaException(KafkaError(KafkaError._TRANSPORT))
+
+    commit(NothingToCommit())
+    with pytest.raises(KafkaException):
+        commit(Broken())

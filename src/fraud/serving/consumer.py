@@ -13,7 +13,7 @@ import os
 import signal
 
 import httpx
-from confluent_kafka import Consumer, Producer
+from confluent_kafka import Consumer, KafkaError, KafkaException, Producer
 from prometheus_client import Counter, start_http_server
 
 log = logging.getLogger("scorer-bridge")
@@ -29,10 +29,14 @@ def record_outcome(result: dict, label) -> None:
     """Count one confusion-matrix cell. Live traffic has no label yet; replayed data does."""
     if label is None or "is_fraud" not in result:
         return
+    try:
+        is_fraud = bool(int(label))
+    except (TypeError, ValueError):
+        return
     OUTCOMES.labels(
         model_version=str(result.get("model_version", "unknown")),
         decision="fraud" if result["is_fraud"] else "legit",
-        label="fraud" if int(label) else "legit",
+        label="fraud" if is_fraud else "legit",
     ).inc()
 
 
@@ -66,6 +70,10 @@ async def score_batch(
                     CONSUMED.labels(status="error").inc()
                     log.debug("score failed for %s: %s", ev.get("tx_id"), exc)
                     return None
+                except Exception as exc:  # e.g. a 200 with a body that is not JSON: skip, never stall
+                    CONSUMED.labels(status="error").inc()
+                    log.warning("unexpected scoring failure for %s: %s", ev.get("tx_id"), exc)
+                    return None
             return None
 
     return [r for r in await asyncio.gather(*(one(e) for e in events)) if r is not None]
@@ -84,8 +92,18 @@ async def process(msgs, consumer, producer, client: httpx.AsyncClient, url: str,
     for res in results:
         producer.produce(out_topic, key=res["tx_id"], value=json.dumps(res))
     await asyncio.to_thread(producer.flush, 10)
-    await asyncio.to_thread(consumer.commit, asynchronous=False)
+    await asyncio.to_thread(commit, consumer)
     return len(results)
+
+
+def commit(consumer) -> None:
+    """Synchronous commit of the consumed positions. Nothing new to commit is not an error."""
+    try:
+        consumer.commit(asynchronous=False)
+    except KafkaException as exc:
+        if exc.args and exc.args[0].code() == KafkaError._NO_OFFSET:
+            return
+        raise
 
 
 def decode(msgs) -> list[dict]:
