@@ -36,3 +36,10 @@ def test_sink_and_store_round_trip():
     feats = online_features(tx, asyncio.run(store.fetch(tx)))
     assert feats["orig_cnt_1h"] == 3 and feats["orig_sum_1h"] == 75.0  # open minute excluded
     assert feats["orig_cnt_24h"] == 4 and feats["dest_cnt_24h"] == 7
+
+
+def test_sink_skips_incomplete_rows():
+    client = fakeredis.FakeRedis()
+    rows = [("orig", None, 5, 1, 1.0), ("orig", "C1", None, 1, 1.0), ("orig", "C1", 7, 2, None)]
+    assert write_buckets(client, rows, "m") == 1
+    assert client.hgetall("f:orig:C1:m") == {b"7": b"2:0.00"}

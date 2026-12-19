@@ -39,7 +39,7 @@ Producer ──▶ Kafka (Redpanda) ──▶ Spark Structured Streaming ──�
 
 ## Design decisions
 
-- **One feature definition for training and serving.** `src/fraud/features.py` defines the windows and the point-in-time rule once. Training computes it offline with a vectorised implementation; serving computes it from Redis buckets. A test checks both paths return identical values.
+- **One feature definition for training and serving.** `src/fraud/features.py` defines the windows and the point-in-time rule once. Training computes it offline with a vectorised implementation; serving computes it from Redis buckets. Tests check that both paths return identical values, including a run of the Spark job's own aggregation through Redis.
 - **Point-in-time correctness.** An event only sees buckets that closed before it. The event itself and anything in the open bucket are excluded, so training features never include information from the future, and the online path tolerates up to one bucket of streaming lag.
 - **Time-based splits.** Models are validated and tested on transactions that occur after the training period. The decision threshold is chosen on validation data at the target recall, then reported on the held-out test period.
 - **Alerts as tested code.** Rules for the 100 ms latency target, error rate, a missing champion, a stalled pipeline, fraud-rate spikes and shadow disagreement live in `monitoring/prometheus/alerts.yml`, with `promtool` unit tests that run in CI.
@@ -126,7 +126,7 @@ To use the public PaySim dataset, pass its CSV to `--data`; columns are mapped a
 
 ## CI
 
-GitHub Actions runs lint, format checks and tests on Python 3.12 and 3.13, validates the Kubernetes manifests against the API schema (kubeconform), checks and unit-tests the alert rules (promtool), validates the Compose file, builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
+GitHub Actions runs lint, format checks and tests on Python 3.12 and 3.13, validates the Kubernetes manifests against the API schema (kubeconform), checks and unit-tests the alert rules (promtool), validates the Compose file, boots the serving image against Redis and scores a transaction (smoke test), runs the Spark job's transformations and checks the resulting Redis features against the training features, then builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
 
 ## Tests
 

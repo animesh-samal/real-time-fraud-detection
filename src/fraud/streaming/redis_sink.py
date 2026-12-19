@@ -22,6 +22,9 @@ def write_buckets(client, rows: Iterable[tuple], granularity: str, batch_size: i
     pipe = client.pipeline(transaction=False)
     n = 0
     for role, account, bucket, cnt, total in rows:
+        if account is None or bucket is None or cnt is None:
+            continue  # defensive: the job filters malformed events, but never fail a batch on one
+        total = 0.0 if total is None else total
         key = redis_key(role, account, granularity)
         field = str(int(bucket))
         pipe.hset(key, field, f"{int(cnt)}:{float(total):.2f}")

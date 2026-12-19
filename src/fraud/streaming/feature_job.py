@@ -44,7 +44,23 @@ def read_transactions(spark: SparkSession) -> DataFrame:
         .option("failOnDataLoss", "false")
         .load()
     )
+    return parse_transactions(raw)
+
+
+def parse_transactions(raw: DataFrame) -> DataFrame:
+    """Kafka ``value`` bytes -> one row per (role, account, amount, event_time).
+
+    Works on a streaming or a batch DataFrame, so the same code is unit-tested without Kafka.
+    """
     tx = raw.select(F.from_json(F.col("value").cast("string"), SCHEMA).alias("t")).select("t.*")
+    # from_json turns a malformed message into nulls. Drop those rows here: a null account
+    # or timestamp would otherwise reach the Redis sink and fail the whole micro-batch.
+    tx = tx.where(
+        F.col("ts").isNotNull()
+        & F.col("amount").isNotNull()
+        & F.col("name_orig").isNotNull()
+        & F.col("name_dest").isNotNull()
+    )
     tx = tx.withColumn("event_time", F.col("ts").cast("timestamp")).withWatermark("event_time", WATERMARK)
     orig = tx.select(F.lit("orig").alias("role"), F.col("name_orig").alias("account"), "amount", "event_time")
     dest = tx.select(F.lit("dest").alias("role"), F.col("name_dest").alias("account"), "amount", "event_time")

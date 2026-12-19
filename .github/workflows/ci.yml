@@ -63,6 +63,25 @@ jobs:
       - name: Compose file
         run: docker compose config -q
 
+  spark:
+    # Runs the streaming job's own transformations on a batch DataFrame and checks that
+    # the resulting Redis buckets give exactly the offline training features.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -e ".[streaming,dev]" pyspark==4.0.1
+      - run: python -c "import pyspark; print(pyspark.__version__)"
+      - run: pytest -q tests/test_spark_job.py tests/test_redis_sink.py
+
   smoke:
     # Boot the real serving image with Redis and a freshly trained model, then score a transaction.
     needs: test
@@ -82,7 +101,7 @@ jobs:
       - run: ./scripts/smoke_test.sh
 
   images:
-    needs: [test, manifests, smoke]
+    needs: [test, manifests, smoke, spark]
     runs-on: ubuntu-latest
     permissions:
       contents: read

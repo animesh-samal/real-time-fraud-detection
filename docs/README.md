@@ -7,7 +7,7 @@ A textbook for engineers new to this stack. It teaches every technology in the p
 | Edition | How to open |
 |---|---|
 | Website | Open `docs/index.html` in a browser. Works offline from the file system; no server needed. |
-| PDF | `docs/fraud-platform-field-guide.pdf` (316 pages). Same text; simulations appear as their starting state. |
+| PDF | `docs/fraud-platform-field-guide.pdf` (318 pages). Same text; simulations appear as their starting state. |
 
 ## Contents
 
