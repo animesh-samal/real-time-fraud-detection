@@ -39,6 +39,15 @@ Transactions are being produced, but none have been scored for 3 minutes.
 2. Can it reach the API? Grafana, **Throughput**: a rising `bridge error` line means the API rejects or times out; see ScoringErrorRateHigh.
 3. Is it consuming? `kubectl -n fraud exec statefulset/redpanda -- rpk group describe scorer-bridge` shows lag per partition. Growing lag with a healthy bridge means it is too slow; raise `CONCURRENCY` or add scoring replicas.
 
+## FeaturesStale
+
+The streaming job has not written features to Redis for over 2 minutes while transactions are still being scored. Scoring keeps working, but every account looks new: velocity and spend features are empty, so fraud that the model catches through them is missed. Treat as urgent.
+
+1. Is the Spark job running? `kubectl -n fraud get pod -l app=spark-features` and `kubectl -n fraud logs deploy/spark-features --tail=100`.
+2. A query that died shows a stack trace in the logs. A malformed message is no longer a cause (the job drops them); look for Redis connection errors or out-of-memory.
+3. Restart: `kubectl -n fraud rollout restart deploy/spark-features`. It resumes from its checkpoint, so no events are lost while it catches up; watch `fraud_feature_age_seconds` fall.
+4. Spark UI (port 4040) shows the input rate against the processing rate. If processing is slower than input, the job is under-provisioned.
+
 ## FraudRateSpike
 
 The share of transactions flagged as fraud is more than 3 times its 6-hour baseline, for 10 minutes. Either an attack is under way or something upstream changed.

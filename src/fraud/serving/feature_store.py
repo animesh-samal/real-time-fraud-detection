@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping
 
 import redis.asyncio as redis
 
-from fraud.features import ROLES, WINDOWS, bucket_range, redis_key
+from fraud.features import GRANULARITIES, ROLES, WINDOWS, bucket_range, redis_key
 
 
 class FeatureStore:
@@ -48,6 +49,12 @@ class FeatureStore:
             dict(zip(plan[i : i + per_event], results[i : i + per_event], strict=True))
             for i in range(0, len(results), per_event)
         ]
+
+    async def feature_age(self) -> float | None:
+        """Seconds since the streaming job last wrote any batch; None if it never has."""
+        values = await self.client.mget([f"f:meta:last_batch:{g}" for g in GRANULARITIES])
+        stamps = [float(v) for v in values if v is not None]
+        return time.time() - max(stamps) if stamps else None
 
     async def ping(self) -> bool:
         try:

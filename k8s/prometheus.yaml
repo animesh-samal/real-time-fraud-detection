@@ -92,6 +92,17 @@ data:
               runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#pipelinestalled
               description: Check the Kafka bridge and the scoring service.
 
+          - alert: FeaturesStale
+            expr: >
+              min(fraud_feature_age_seconds) > 120
+              and on() sum(rate(fraud_score_requests_total{status="ok"}[5m])) > 0
+            for: 2m
+            labels: { severity: page }
+            annotations:
+              summary: Streaming features have not been updated for over 2 minutes
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#featuresstale
+              description: "Last feature write was {{ $value | humanizeDuration }} ago. Every account now looks new, so velocity fraud goes undetected."
+
           - alert: FraudRateSpike
             expr: >
               (sum(rate(fraud_predictions_total{role="champion",decision="fraud"}[5m]))

@@ -6,6 +6,7 @@ response is sent, so shadow scoring adds no latency to the caller.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import secrets
@@ -120,6 +121,18 @@ def require_api_key(authorization: str | None = Header(default=None, include_in_
         raise HTTPException(401, "missing or invalid API key", headers={"WWW-Authenticate": "Bearer"})
 
 
+async def watch_feature_age(features: FeatureStore, every: float) -> None:
+    """Export how fresh the streaming features are. Runs for the life of the app."""
+    while True:
+        try:
+            age = await features.feature_age()
+            if age is not None:
+                m.FEATURE_AGE.set(age)
+        except Exception as exc:  # Redis down is reported by readiness and the error rate
+            log.debug("feature age check failed: %s", exc)
+        await asyncio.sleep(every)
+
+
 def create_app(feature_store: FeatureStore | None = None, model_store: ModelStore | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -134,7 +147,11 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
             refresh_seconds=float(os.getenv("MODEL_REFRESH_SECONDS", "30")),
         )
         app.state.models.start()
+        watcher = asyncio.create_task(
+            watch_feature_age(app.state.features, float(os.getenv("FEATURE_AGE_SECONDS", "10")))
+        )
         yield
+        watcher.cancel()
         app.state.models.stop()
         await app.state.features.close()
 

@@ -239,9 +239,12 @@ Dashboards need a human looking. **Alerting rules** evaluate PromQL continuously
 | ScoringErrorRateHigh | over 1% of requests fail for 5 minutes | page |
 | ChampionModelMissing | no pod reports a loaded champion for 2 minutes | page |
 | PipelineStalled | transactions are produced but none scored for 3 minutes | page |
+| FeaturesStale | Spark has not written features for over 2 minutes while scoring continues | page |
 | FraudRateSpike | flag rate over 3× its 6-hour baseline for 10 minutes | ticket |
 | ShadowDisagreementHigh | challenger disagrees on over 5% of events for 15 minutes | ticket |
 | BridgeMalformedMessages | the bridge is skipping bad messages | ticket |
+
+`FeaturesStale` guards the quietest failure in the system. If the Spark job stops, scoring carries on, every request succeeds, and latency even improves; but every account now has empty rolling windows and looks brand new, so exactly the velocity patterns the model relies on go unseen. The job writes a heartbeat key to Redis after each micro-batch, the scoring service exports its age as `fraud_feature_age_seconds`, and the rule fires only while traffic is flowing, so an idle stream does not page anyone.
 
 `ChampionModelMissing` uses `absent(...)`, which returns a value only when *no* series matches. That is the standard way to alert on something that has stopped reporting, since a missing series makes an ordinary comparison return nothing, and nothing never fires.
 

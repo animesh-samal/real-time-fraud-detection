@@ -92,7 +92,14 @@ def make_sink(granularity: str):
         client.close()
 
     def write_batch(batch: DataFrame, _batch_id: int) -> None:
+        import redis
+
+        from fraud.streaming.redis_sink import mark_batch
+
         batch.foreachPartition(write_partition)
+        client = redis.from_url(REDIS_URL)  # foreachBatch runs on the driver
+        mark_batch(client, granularity)
+        client.close()
 
     return write_batch
 

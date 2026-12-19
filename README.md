@@ -35,14 +35,14 @@ Producer ──▶ Kafka (Redpanda) ──▶ Spark Structured Streaming ──�
 | Scoring bridge | Consumes Kafka, calls the API, publishes scores; at-least-once delivery and a clean drain on shutdown |
 | Shadow deployment | Challenger scores the same features after the response is sent; disagreement and latency are exported |
 | MLflow | Tracks runs, registers models, serves them by alias (`champion`, `challenger`) |
-| Prometheus and Grafana | Throughput, latency, fraud rate, shadow comparison, live precision and recall on labelled replay; seven tested alert rules |
+| Prometheus and Grafana | Throughput, latency, fraud rate, shadow comparison, live precision and recall on labelled replay; eight tested alert rules |
 
 ## Design decisions
 
 - **One feature definition for training and serving.** `src/fraud/features.py` defines the windows and the point-in-time rule once. Training computes it offline with a vectorised implementation; serving computes it from Redis buckets. Tests check that both paths return identical values, including a run of the Spark job's own aggregation through Redis.
 - **Point-in-time correctness.** An event only sees buckets that closed before it. The event itself and anything in the open bucket are excluded, so training features never include information from the future, and the online path tolerates up to one bucket of streaming lag.
 - **Time-based splits.** Models are validated and tested on transactions that occur after the training period. The decision threshold is chosen on validation data at the target recall, then reported on the held-out test period.
-- **Alerts as tested code.** Rules for the 100 ms latency target, error rate, a missing champion, a stalled pipeline, fraud-rate spikes and shadow disagreement live in `monitoring/prometheus/alerts.yml`, with `promtool` unit tests that run in CI. Each alert links to its section of the [runbook](docs/runbook.md).
+- **Alerts as tested code.** Rules for the 100 ms latency target, error rate, a missing champion, a stalled pipeline, stale streaming features, fraud-rate spikes and shadow disagreement live in `monitoring/prometheus/alerts.yml`, with `promtool` unit tests that run in CI. Each alert links to its section of the [runbook](docs/runbook.md).
 - **Shadow scoring off the request path.** The challenger runs as a post-response task, so it adds no latency to callers.
 - **Zero-downtime promotion and rollback.** Scoring pods poll the registry and swap models when an alias moves. `python -m fraud.training.promote` moves `champion` to the current challenger and keeps the old version as `previous-champion`; `--rollback` restores it. Shadow comparison pauses while both aliases point at the same version.
 

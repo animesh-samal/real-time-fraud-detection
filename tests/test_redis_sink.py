@@ -43,3 +43,17 @@ def test_sink_skips_incomplete_rows():
     rows = [("orig", None, 5, 1, 1.0), ("orig", "C1", None, 1, 1.0), ("orig", "C1", 7, 2, None)]
     assert write_buckets(client, rows, "m") == 1
     assert client.hgetall("f:orig:C1:m") == {b"7": b"2:0.00"}
+
+
+def test_heartbeat_gives_feature_age():
+    import time
+
+    from fraud.streaming.redis_sink import mark_batch
+
+    server = fakeredis.FakeServer()
+    store = FeatureStore(fakeredis.FakeAsyncRedis(server=server, decode_responses=True))
+    assert asyncio.run(store.feature_age()) is None  # the job has never run
+    sync = fakeredis.FakeRedis(server=server)
+    mark_batch(sync, "m", now=time.time() - 90)
+    mark_batch(sync, "h", now=time.time() - 30)
+    assert 29 < asyncio.run(store.feature_age()) < 35  # the most recent of the two queries

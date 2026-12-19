@@ -43,7 +43,9 @@ panels[-1]["fieldConfig"]["defaults"].update(decimals=0, color={"mode": "fixed",
 panel("stat", "p95 service latency", [(q_p95, "")], 6, 0, 6, 4, "s")
 panels[-1]["fieldConfig"]["defaults"]["thresholds"] = thresholds((None, "green"), (0.05, "yellow"), (0.1, "red"))
 panel("stat", "Flagged as fraud (champion)", [(q_fraud, "")], 12, 0, 6, 4, "percentunit")
-panel("stat", "Champion / challenger disagreement", [(q_dis, "")], 18, 0, 6, 4, "percentunit")
+panel("stat", "Champion / challenger disagreement", [(q_dis, "")], 18, 0, 3, 4, "percentunit")
+panel("stat", "Feature age", [("min(fraud_feature_age_seconds)", "")], 21, 0, 3, 4, "s")
+panels[-1]["fieldConfig"]["defaults"]["thresholds"] = thresholds((None, "green"), (60, "yellow"), (120, "red"))
 
 panel("timeseries", "Throughput", [
     (q_rate, "scored"),

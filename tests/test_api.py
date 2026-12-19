@@ -203,3 +203,20 @@ def test_fetch_many_matches_fetch():
     many, singles = asyncio.run(go())
     assert many == singles
     assert any(v is not None for v in many[0][("orig", "1h")])
+
+
+def test_feature_age_is_exported(model_dir, monkeypatch):
+    import time
+
+    from fraud.streaming.redis_sink import mark_batch
+
+    monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
+    monkeypatch.setenv("FEATURE_AGE_SECONDS", "0.01")
+    server = fakeredis.FakeServer()
+    mark_batch(fakeredis.FakeRedis(server=server), "m", now=time.time() - 42)
+    store = ModelStore("fraud-lgbm", {"champion": "champion"}, str(model_dir), 0)
+    features = FeatureStore(fakeredis.FakeAsyncRedis(server=server, decode_responses=True))
+    with TestClient(create_app(features, store)) as c:
+        time.sleep(0.1)
+        line = next(x for x in c.get("/metrics").text.splitlines() if x.startswith("fraud_feature_age_seconds "))
+        assert 41 < float(line.split()[1]) < 50

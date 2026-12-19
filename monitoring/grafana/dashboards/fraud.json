@@ -169,7 +169,7 @@
       "gridPos": {
         "x": 18,
         "y": 0,
-        "w": 6,
+        "w": 3,
         "h": 4
       },
       "targets": [
@@ -201,6 +201,64 @@
     },
     {
       "id": 5,
+      "type": "stat",
+      "title": "Feature age",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 21,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "min(fraud_feature_age_seconds)",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 120
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 6,
       "type": "timeseries",
       "title": "Throughput",
       "datasource": {
@@ -277,7 +335,7 @@
       }
     },
     {
-      "id": 6,
+      "id": 7,
       "type": "timeseries",
       "title": "Service latency",
       "datasource": {
@@ -363,7 +421,7 @@
       }
     },
     {
-      "id": 7,
+      "id": 8,
       "type": "timeseries",
       "title": "Fraud rate by model",
       "datasource": {
@@ -404,7 +462,7 @@
       }
     },
     {
-      "id": 8,
+      "id": 9,
       "type": "timeseries",
       "title": "Shadow disagreement rate",
       "datasource": {
@@ -454,7 +512,7 @@
       }
     },
     {
-      "id": 9,
+      "id": 10,
       "type": "timeseries",
       "title": "Inference latency p95: champion vs challenger",
       "datasource": {
@@ -495,7 +553,7 @@
       }
     },
     {
-      "id": 10,
+      "id": 11,
       "type": "timeseries",
       "title": "Score delta |challenger - champion|",
       "datasource": {
@@ -543,7 +601,7 @@
       }
     },
     {
-      "id": 11,
+      "id": 12,
       "type": "table",
       "title": "Loaded models",
       "datasource": {
@@ -582,7 +640,7 @@
       ]
     },
     {
-      "id": 12,
+      "id": 13,
       "type": "timeseries",
       "title": "Live precision and recall by model version (labelled replay, 1h window)",
       "datasource": {
@@ -632,7 +690,7 @@
       }
     },
     {
-      "id": 13,
+      "id": 14,
       "type": "table",
       "title": "Firing alerts (monitoring/prometheus/alerts.yml)",
       "datasource": {

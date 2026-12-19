@@ -75,3 +75,35 @@ tests:
               summary: More than 1% of scoring requests are failing
               runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#scoringerrorratehigh
               description: "100% of requests failed (no model, feature store down, or rejected)."
+
+  - name: stale features page while traffic flows
+    interval: 1m
+    input_series:
+      - series: 'fraud_feature_age_seconds'
+        values: "30 60 90 150 210 270 330 390 450 510 570"
+      - series: 'fraud_score_requests_total{status="ok"}'
+        values: "0+600x10"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: FeaturesStale
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: FeaturesStale
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: Streaming features have not been updated for over 2 minutes
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#featuresstale
+              description: "Last feature write was 5m 30s ago. Every account now looks new, so velocity fraud goes undetected."
+
+  - name: stale features stay quiet without traffic
+    interval: 1m
+    input_series:
+      - series: 'fraud_feature_age_seconds'
+        values: "1000x10"
+      - series: 'fraud_score_requests_total{status="ok"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: FeaturesStale
+        exp_alerts: []
