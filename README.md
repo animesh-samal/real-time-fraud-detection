@@ -88,7 +88,7 @@ curl -s localhost:8000/score -H 'content-type: application/json' -d '{
   "name_dest": "C2", "old_balance_dest": 0.0, "new_balance_dest": 0.0}'
 ```
 
-Add `?explain=true` to get the top risk drivers (SHAP contributions from LightGBM) with the score. It costs about 1.5 ms per call, so it is opt-in and not part of the latency results above.
+Set `SCORING_API_KEY` to require `Authorization: Bearer <key>` on `/score` (the bridge and the k6 test send it when the same variable is set). Add `?explain=true` to get the top risk drivers (SHAP contributions from LightGBM) with the score. It costs about 1.5 ms per call, so it is opt-in and not part of the latency results above.
 
 Load test:
 

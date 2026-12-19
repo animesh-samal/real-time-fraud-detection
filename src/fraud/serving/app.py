@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import logging
 import os
+import secrets
 import time
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 import numpy as np
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, generate_latest, multiprocess
 from pydantic import BaseModel, Field
@@ -86,6 +87,21 @@ async def shadow_score(store: ModelStore, x: np.ndarray, champion_score: float, 
         m.SHADOW_DISAGREEMENTS.labels(champion_decision="fraud" if champion_decision else "legit").inc()
 
 
+def require_api_key(authorization: str | None = Header(default=None, include_in_schema=False)) -> None:
+    """Optional bearer-token check on /score, enabled by setting SCORING_API_KEY.
+
+    Production deployments usually authenticate at the ingress or service mesh (mTLS, OAuth 2.0);
+    this covers deployments without one. Comparison is constant-time.
+    """
+    expected = os.getenv("SCORING_API_KEY")
+    if not expected:
+        return
+    scheme, _, token = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not secrets.compare_digest(token.encode(), expected.encode()):
+        m.REQUESTS.labels(status="unauthorized").inc()
+        raise HTTPException(401, "missing or invalid API key", headers={"WWW-Authenticate": "Bearer"})
+
+
 def create_app(feature_store: FeatureStore | None = None, model_store: ModelStore | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -106,7 +122,7 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
 
     app = FastAPI(title="Fraud scoring", version="1.0.0", lifespan=lifespan)
 
-    @app.post("/score", response_model=ScoreResponse)
+    @app.post("/score", response_model=ScoreResponse, dependencies=[Depends(require_api_key)])
     async def score(
         tx: Transaction, request: Request, background: BackgroundTasks, explain: bool = False
     ) -> ScoreResponse:

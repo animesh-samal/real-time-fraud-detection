@@ -34,7 +34,10 @@ export default function () {
   tx.name_orig = `${tx.name_orig}.k6.${__VU}.${__ITER}`;
   tx.name_dest = `${tx.name_dest}.k6.${__VU}.${__ITER}`;
   const res = http.post(`${BASE_URL}/score`, JSON.stringify(tx), {
-    headers: { "Content-Type": "application/json" },
+    headers: Object.assign(
+      { "Content-Type": "application/json" },
+      __ENV.SCORING_API_KEY ? { Authorization: `Bearer ${__ENV.SCORING_API_KEY}` } : {},
+    ),
   });
   check(res, { "status 200": (r) => r.status === 200 });
 }

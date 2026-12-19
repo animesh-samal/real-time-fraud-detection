@@ -147,6 +147,8 @@ async def run(a) -> None:
     producer = Producer({"bootstrap.servers": a.bootstrap, "linger.ms": 5})
     sem = asyncio.Semaphore(a.concurrency)
     limits = httpx.Limits(max_connections=a.concurrency, max_keepalive_connections=a.concurrency)
+    api_key = os.getenv("SCORING_API_KEY")
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else None
     # Kubernetes stops a pod with SIGTERM. Finish the current batch, commit, then leave the
     # group cleanly so its partitions are reassigned at once instead of after a session timeout.
     stop = asyncio.Event()
@@ -154,7 +156,7 @@ async def run(a) -> None:
     for sig in (signal.SIGTERM, signal.SIGINT):
         loop.add_signal_handler(sig, stop.set)
     try:
-        async with httpx.AsyncClient(timeout=2.0, limits=limits) as client:
+        async with httpx.AsyncClient(timeout=2.0, limits=limits, headers=headers) as client:
             await consume_loop(consumer, producer, client, a.url, a.out_topic, sem, stop)
     finally:
         producer.flush(5)

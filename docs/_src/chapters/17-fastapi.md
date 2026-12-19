@@ -237,6 +237,25 @@ def explain(self, x: np.ndarray, top: int = 3) -> list[tuple[str, float]]:
 - `explain: bool = False` in the route's signature is a **query parameter**: FastAPI reads it from `?explain=true` and validates it as a boolean.
 - It is opt-in for a reason. Measured on the deep model, a plain prediction takes about 0.03 ms and the SHAP call about 1.5 ms, fifty times more. That is affordable for an analyst's screen, but not something to pay on every one of 500 payments a second.
 
+## An optional API key: dependencies
+
+```python file=src/fraud/serving/app.py
+def require_api_key(authorization: str | None = Header(default=None, include_in_schema=False)) -> None:
+    expected = os.getenv("SCORING_API_KEY")
+    if not expected:
+        return
+    scheme, _, token = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not secrets.compare_digest(token.encode(), expected.encode()):
+        raise HTTPException(401, "missing or invalid API key", headers={"WWW-Authenticate": "Bearer"})
+
+@app.post("/score", response_model=ScoreResponse, dependencies=[Depends(require_api_key)])
+```
+
+- A **dependency** is a function FastAPI runs before the route. `Depends(require_api_key)` attaches it; if it raises, the route never runs. Dependencies are how FastAPI shares checks such as authentication, database sessions or rate limits across routes without repeating code.
+- `Header(...)` tells FastAPI to read the parameter from the `Authorization` request header.
+- `secrets.compare_digest` compares in **constant time**. An ordinary `==` stops at the first different character, so an attacker timing many requests could guess a key one character at a time.
+- The check is off unless `SCORING_API_KEY` is set, and it only guards `/score`: Kubernetes probes and Prometheus must keep working without credentials. Real deployments usually authenticate at the ingress or service mesh instead (mTLS, OAuth 2.0); this covers the ones without.
+
 ## The bridge: the API's main customer
 
 In the running platform, most requests come from `consumer.py`, the **bridge** that reads payments from Kafka and calls the API (Chapter 6 covered its asyncio design). Note four choices: `httpx.AsyncClient(timeout=2.0, limits=...)` reuses up to 64 keep-alive connections (Chapter 3); `asyncio.Semaphore(64)` caps requests in flight so the API is not flooded; transient failures (5xx, timeouts) are retried twice with exponential backoff; and anything else is counted and skipped rather than retried forever, so one bad message cannot stall the stream (Chapter 10).

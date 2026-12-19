@@ -19,7 +19,7 @@ groups:
         labels: { severity: page }
         annotations:
           summary: More than 1% of scoring requests are failing
-          description: "{{ $value | humanizePercentage }} of requests returned an error (no model or feature store down)."
+          description: "{{ $value | humanizePercentage }} of requests failed (no model, feature store down, or rejected)."
 
       - alert: ChampionModelMissing
         expr: absent(fraud_model_info{role="champion"} == 1)

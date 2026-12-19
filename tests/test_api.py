@@ -127,3 +127,14 @@ def test_explain_returns_top_risk_drivers(client):
     from fraud.features import FEATURE_NAMES
 
     assert {r["feature"] for r in reasons} <= set(FEATURE_NAMES)
+
+
+def test_api_key_is_enforced_only_when_configured(client, monkeypatch):
+    assert client.post("/score", json=TX).status_code == 200  # no key configured: open
+    monkeypatch.setenv("SCORING_API_KEY", "s3cret")
+    assert client.post("/score", json=TX).status_code == 401
+    assert client.post("/score", json=TX, headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert client.post("/score", json=TX, headers={"Authorization": "Basic s3cret"}).status_code == 401
+    ok = client.post("/score", json=TX, headers={"Authorization": "Bearer s3cret"})
+    assert ok.status_code == 200
+    assert client.get("/healthz").status_code == 200  # probes never need the key
