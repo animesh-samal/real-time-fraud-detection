@@ -44,18 +44,21 @@ For a fraud model, **shadow deployment** is especially attractive: every decisio
 Both models live in the same process, loaded by `ModelStore` under the aliases `champion` and `challenger` (Chapter 16). The `/score` handler predicts with the champion, decides, and then schedules the shadow comparison as a background task (Chapter 17):
 
 ```python file=src/fraud/serving/app.py
-async def shadow_score(store: ModelStore, x: np.ndarray, champion_score: float, champion_decision: bool) -> None:
+async def shadow_score(
+    store: ModelStore, x: np.ndarray, champion_scores: np.ndarray, champion_decisions: np.ndarray
+) -> None:
     challenger = store.get("challenger")
-    if challenger is None:
+    if challenger is None or challenger.version == store_version(store, "champion"):
         return
     t0 = time.perf_counter()
-    score = challenger.predict(x)
+    scores = challenger.predict_many(x)
     m.INFERENCE_LATENCY.labels(role="challenger").observe(time.perf_counter() - t0)
-    decision = _record("challenger", score, challenger.threshold)
-    m.SHADOW_COMPARISONS.inc()
-    m.SHADOW_SCORE_DELTA.observe(abs(score - champion_score))
-    if decision != champion_decision:
-        m.SHADOW_DISAGREEMENTS.labels(champion_decision="fraud" if champion_decision else "legit").inc()
+    for score, champion_score, champion_decision in zip(scores, champion_scores, champion_decisions, strict=True):
+        decision = _record("challenger", float(score), challenger.threshold)
+        m.SHADOW_COMPARISONS.inc()
+        m.SHADOW_SCORE_DELTA.observe(abs(float(score) - float(champion_score)))
+        if decision != bool(champion_decision):
+            m.SHADOW_DISAGREEMENTS.labels(champion_decision="fraud" if champion_decision else "legit").inc()
 ```
 
 Notice the design choices:
@@ -63,7 +66,8 @@ Notice the design choices:
 - The challenger receives **the exact same feature vector** `x` the champion used. Any difference in decisions is due to the models, not to a second Redis read seeing newer data.
 - Each model uses **its own threshold**, read from its own version tag. Comparing raw scores alone would mislead, since the two models' scores are on different scales.
 - It records four things: the challenger's own inference latency, its decision counts (through `_record`, labelled `role="challenger"`), the absolute score difference, and disagreements, split by what the champion decided.
-- If no challenger is loaded, it returns immediately: shadow mode is optional.
+- If no challenger is loaded, it returns immediately: shadow mode is optional. It also returns when the challenger *is* the champion, right after a promotion, because a model compared with itself always agrees.
+- It works on a matrix of rows, so one call shadows a single request or a whole `/score/batch` call, with one vectorised `predict_many`.
 
 An alternative architecture duplicates traffic at the network level: a service mesh or proxy (Istio, Envoy) mirrors each request to a separate challenger service. That isolates the challenger's CPU and crashes from the champion, at the cost of more infrastructure and of the challenger reading features separately. The in-process approach is simpler and makes comparisons exact.
 

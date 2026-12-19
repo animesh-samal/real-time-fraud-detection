@@ -142,7 +142,7 @@ booster = lgb.train(
 ### Predicting and saving
 
 ```python file=src/fraud/training/train.py
-p_val = booster.predict(X[va], num_iteration=booster.best_iteration)
+p_val = np.asarray(booster.predict(X[va], num_iteration=booster.best_iteration))
 ```
 
 `predict` returns probabilities (because the objective is binary), using only the trees up to the best iteration. The model is saved as a plain text file listing every tree's splits and leaf values:

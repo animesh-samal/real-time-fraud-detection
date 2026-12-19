@@ -145,7 +145,7 @@ The simulation shows the whole cycle: train versions, move aliases, and watch th
 ## Promotion and rollback
 
 ```python file=src/fraud/training/promote.py
-def promote(client, model_name, min_precision=0.0):
+def promote(client: mlflow.MlflowClient, model_name: str, min_precision: float = 0.0) -> str:
     challenger = client.get_model_version_by_alias(model_name, CHALLENGER)
     precision = float(challenger.tags.get("precision_at_recall", 0))
     if precision < min_precision:

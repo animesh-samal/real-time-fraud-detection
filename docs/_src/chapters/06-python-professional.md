@@ -247,7 +247,9 @@ async def score_batch(client, url, events, sem, retries=2, backoff=0.05) -> list
                     ...
                     r.raise_for_status()
                     CONSUMED.labels(status="ok").inc()
-                    return {**r.json(), "label": ev.get("is_fraud")}
+                    result = r.json()
+                    record_outcome(result, ev.get("is_fraud"))  # live precision/recall counters
+                    return {**result, "label": ev.get("is_fraud")}
                 except (httpx.TransportError, httpx.HTTPStatusError) as exc:
                     ...  # retry transient errors after backoff * 2**attempt seconds
                     CONSUMED.labels(status="error").inc()

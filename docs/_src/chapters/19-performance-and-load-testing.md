@@ -101,13 +101,16 @@ export default function () {
   tx.name_orig = `${tx.name_orig}.k6.${__VU}.${__ITER}`;
   tx.name_dest = `${tx.name_dest}.k6.${__VU}.${__ITER}`;
   const res = http.post(`${BASE_URL}/score`, JSON.stringify(tx), {
-    headers: { "Content-Type": "application/json" },
+    headers: Object.assign(
+      { "Content-Type": "application/json" },
+      __ENV.SCORING_API_KEY ? { Authorization: `Bearer ${__ENV.SCORING_API_KEY}` } : {},
+    ),
   });
   check(res, { "status 200": (r) => r.status === 200 });
 }
 ```
 
-Each iteration copies a random payload (`Object.assign({}, ...)` is a shallow copy, like Python's `dict(...)`), stamps it with the current time, and gives it unique account names. The comment in the script explains why: replaying 20,000 payloads at 500 per second would make the same accounts appear thousands of times, turning everyone into a high-velocity outlier. This test measures serving latency, not model behaviour. `SharedArray` loads `payloads.json` once and shares it read-only across all VUs to save memory. The backtick strings `` `k6-${__VU}` `` are JavaScript's template literals, the equivalent of Python f-strings.
+Each iteration copies a random payload (`Object.assign({}, ...)` is a shallow copy, like Python's `dict(...)`), stamps it with the current time, and gives it unique account names. The comment in the script explains why: replaying 20,000 payloads at 500 per second would make the same accounts appear thousands of times, turning everyone into a high-velocity outlier. This test measures serving latency, not model behaviour. `SharedArray` loads `payloads.json` once and shares it read-only across all VUs to save memory. The backtick strings `` `k6-${__VU}` `` are JavaScript's template literals, the equivalent of Python f-strings. The `headers` expression adds an `Authorization` header only when `SCORING_API_KEY` is set, mirroring the API's optional key (Chapter 17).
 
 ## Where the time goes
 

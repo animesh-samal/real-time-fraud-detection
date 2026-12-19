@@ -89,13 +89,15 @@ When validation fails, FastAPI answers **422 Unprocessable Entity** with a preci
 ## Routes
 
 ```python file=src/fraud/serving/app.py
-@app.post("/score", response_model=ScoreResponse)
-async def score(tx: Transaction, request: Request, background: BackgroundTasks) -> ScoreResponse:
+@app.post("/score", response_model=ScoreResponse, dependencies=[Depends(require_api_key)])
+async def score(
+    tx: Transaction, request: Request, background: BackgroundTasks, explain: bool = False
+) -> ScoreResponse:
 ```
 
 - `@app.post("/score", ...)` is a **decorator** that registers the function as the handler for `POST /score`. A decorator is a function that takes a function and returns it (possibly modified); the `@` syntax applies it at definition time.
 - `async def` makes the handler a **coroutine**, so it can `await` the Redis fetch without blocking other requests.
-- FastAPI reads the **parameter types** to decide what to inject: `tx: Transaction` means "parse the JSON body into a Transaction"; `request: Request` means "give me the raw request object"; `background: BackgroundTasks` means "give me a list of tasks to run after responding".
+- FastAPI reads the **parameter types** to decide what to inject: `tx: Transaction` means "parse the JSON body into a Transaction"; `request: Request` means "give me the raw request object"; `background: BackgroundTasks` means "give me a list of tasks to run after responding"; `explain: bool = False` is a query parameter. `dependencies=[...]` runs the optional API-key check first (below).
 - `response_model=ScoreResponse` validates and documents the output.
 
 The health endpoints are simpler:
@@ -153,7 +155,8 @@ try:
     buckets = await request.app.state.features.fetch(event)
 except Exception as exc:
     m.REQUESTS.labels(status="feature_error").inc()
-    raise HTTPException(503, f"feature store unavailable: {exc}") from exc
+    log.warning("feature fetch failed for %s: %s", tx.tx_id, exc)
+    raise HTTPException(503, "feature store unavailable") from exc
 t1 = time.perf_counter()
 m.FEATURE_LATENCY.observe(t1 - t0)
 
@@ -161,21 +164,34 @@ x = to_vector(online_features(event, buckets), champion.feature_names)
 s = champion.predict(x)
 m.INFERENCE_LATENCY.labels(role="champion").observe(time.perf_counter() - t1)
 decision = _record("champion", s, champion.threshold)
-background.add_task(shadow_score, models, x, s, decision)
+background.add_task(shadow_score, models, x, np.array([s]), np.array([decision]))
+
+reasons = None
+if explain:
+    reasons = [Reason(feature=f, contribution=c) for f, c in champion.explain(x)]
 
 m.REQUESTS.labels(status="ok").inc()
 m.LATENCY.observe(time.perf_counter() - t0)
-return ScoreResponse(tx_id=tx.tx_id, score=s, is_fraud=decision, threshold=champion.threshold, model_version=champion.version)
+observe_event_age(tx.ts)
+return ScoreResponse(
+    tx_id=tx.tx_id,
+    score=s,
+    is_fraud=decision,
+    threshold=champion.threshold,
+    model_version=champion.version,
+    reasons=reasons,
+)
 ```
 
 1. `time.perf_counter()` is a high-resolution clock for measuring durations (never use `time.time()` for that; it can jump when the system clock is adjusted).
 2. No champion loaded yet? Answer **503 Service Unavailable**: the caller should retry or fall back, and the metric records why.
 3. `tx.model_dump()` converts the Pydantic object to a plain dict.
-4. Fetch the bucket values from Redis (one pipelined round trip, Chapter 12). Any failure becomes a 503. `raise ... from exc` chains the original exception so logs show the root cause.
+4. Fetch the bucket values from Redis (one pipelined round trip, Chapter 12). Any failure is logged and becomes a 503 whose message reveals nothing internal. `raise ... from exc` chains the original exception so tracebacks show the root cause.
 5. Build the 21 features in the champion's expected order and predict.
 6. `_record` compares the score with the threshold, counts the decision in Prometheus, and returns it.
-7. `background.add_task(...)` schedules the challenger's shadow score to run **after the response has been sent** (Chapter 18). The caller never waits for it.
-8. Record latency and return. FastAPI serialises the `ScoreResponse` to JSON.
+7. `background.add_task(...)` schedules the challenger's shadow score to run **after the response has been sent** (Chapter 18). The caller never waits for it. It takes arrays because the batch endpoint shadows many rows at once; a single request passes arrays of one.
+8. Explanations only when asked for (below).
+9. Record latency and the event's age (time from its event time to now), and return. FastAPI serialises the `ScoreResponse` to JSON.
 
 What does a payment system do with a 503? That is a business choice: typically, **fail open** (approve, maybe with a lower limit) for small amounts and **fail closed** (hold for review) for large ones. The API's job is to fail fast and clearly, which is why Redis has a 250 ms socket timeout.
 
