@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Boot the real serving image against Redis with a freshly trained model and score a transaction.
+# Boot the real serving image against Redis with a freshly trained model, score a transaction,
+# and, when k6 is installed, run a short load test with the same p95 < 100 ms threshold.
 # Needs Docker, a Redis on localhost:6379 and the training extra installed (pip install -e ".[training]").
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -50,4 +51,12 @@ STATUS=$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/score -H 'content
 [ "$STATUS" = 422 ] || { echo "expected 422 for an invalid request, got $STATUS"; exit 1; }
 curl -fs localhost:8000/metrics | grep -q 'fraud_score_requests_total{status="ok"}' \
   || { echo "metrics endpoint is missing request counters"; exit 1; }
+if command -v k6 >/dev/null; then
+  echo "--- latency gate: k6 at ${SMOKE_RATE:-200} events/s for ${SMOKE_DURATION:-20s}, p95 must stay under 100 ms"
+  python loadtest/make_payloads.py --n 5000 >/dev/null
+  (cd loadtest && K6_NO_USAGE_REPORT=true RATE=${SMOKE_RATE:-200} DURATION=${SMOKE_DURATION:-20s} VUS=20 MAX_VUS=100 \
+    k6 run --quiet score.js)
+else
+  echo "--- k6 not installed; skipping the latency gate"
+fi
 echo "--- smoke test passed"

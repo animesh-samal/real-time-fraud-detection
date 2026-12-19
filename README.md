@@ -126,7 +126,7 @@ Each run writes the model file, its metrics and a model card (intended use, data
 
 ## CI
 
-GitHub Actions runs lint, format and type checks and tests (with an 85% coverage floor) on Python 3.12 and 3.13, validates the Kubernetes manifests against the API schema (kubeconform), checks and unit-tests the alert rules (promtool), validates the Compose file, boots the serving image against Redis and scores a transaction (smoke test), runs the Spark job's transformations and checks the resulting Redis features against the training features, then builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
+GitHub Actions runs lint, format and type checks and tests (with an 85% coverage floor) on Python 3.12 and 3.13, validates the Kubernetes manifests against the API schema (kubeconform), checks and unit-tests the alert rules (promtool), validates the Compose file, boots the serving image against Redis, scores a transaction and holds 200 events/s under the 100 ms p95 target with k6 (smoke test), runs the Spark job's transformations and checks the resulting Redis features against the training features, then builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
 
 ## Tests
 

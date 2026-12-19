@@ -89,7 +89,8 @@ jobs:
       - run: pytest -q tests/test_spark_job.py tests/test_redis_sink.py
 
   smoke:
-    # Boot the real serving image with Redis and a freshly trained model, then score a transaction.
+    # Boot the real serving image with Redis and a freshly trained model, score a transaction,
+    # then hold 200 events/s for 20 s with k6 and fail if p95 latency reaches 100 ms.
     needs: test
     runs-on: ubuntu-latest
     services:
@@ -104,6 +105,12 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
       - run: pip install -e ".[training]"
+      - name: Install k6
+        run: |
+          curl -sSL https://github.com/grafana/k6/releases/download/v${K6_VERSION}/k6-v${K6_VERSION}-linux-amd64.tar.gz \
+            | tar xz --strip-components=1 -C /usr/local/bin k6-v${K6_VERSION}-linux-amd64/k6
+        env:
+          K6_VERSION: 1.2.0
       - run: ./scripts/smoke_test.sh
 
   images:
