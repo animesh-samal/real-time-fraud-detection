@@ -79,7 +79,57 @@ async def score_batch(
     return [r for r in await asyncio.gather(*(one(e) for e in events)) if r is not None]
 
 
-async def process(msgs, consumer, producer, client: httpx.AsyncClient, url: str, out_topic: str, sem) -> int:
+async def score_chunks(
+    client: httpx.AsyncClient,
+    url: str,
+    events: list[dict],
+    sem: asyncio.Semaphore,
+    batch_size: int,
+    retries: int = 2,
+    backoff: float = 0.05,
+) -> list[dict]:
+    """Score events through ``/score/batch`` in chunks of ``batch_size``.
+
+    A chunk the API rejects as invalid (422) is re-sent one event at a time, so one bad
+    event costs only itself. Transient failures are retried like single requests.
+    """
+    batch_url = url.rstrip("/") + "/batch"
+
+    async def chunk(evs: list[dict]) -> list[dict]:
+        async with sem:
+            for attempt in range(retries + 1):
+                try:
+                    r = await client.post(batch_url, json={"transactions": evs})
+                    if r.status_code == 422:
+                        break
+                    if r.status_code >= 500 and attempt < retries:
+                        await asyncio.sleep(backoff * 2**attempt)
+                        continue
+                    r.raise_for_status()
+                    out = []
+                    for ev, result in zip(evs, r.json()["results"], strict=True):
+                        record_outcome(result, ev.get("is_fraud"))
+                        out.append({**result, "label": ev.get("is_fraud")})
+                    CONSUMED.labels(status="ok").inc(len(out))
+                    return out
+                except httpx.TransportError as exc:
+                    if attempt < retries:
+                        await asyncio.sleep(backoff * 2**attempt)
+                        continue
+                    log.debug("batch of %d failed: %s", len(evs), exc)
+                except Exception as exc:
+                    log.warning("batch of %d failed: %s", len(evs), exc)
+                    break
+        # Invalid or failed: fall back to per-event scoring, which isolates the bad events.
+        return await score_batch(client, url, evs, sem, retries=0, backoff=backoff)
+
+    chunks = [events[i : i + batch_size] for i in range(0, len(events), batch_size)]
+    return [r for part in await asyncio.gather(*(chunk(c) for c in chunks)) for r in part]
+
+
+async def process(
+    msgs, consumer, producer, client: httpx.AsyncClient, url: str, out_topic: str, sem, batch_size: int = 1
+) -> int:
     """Score one polled batch, publish the results, then commit the batch's offsets.
 
     Offsets are committed only after results are handed to the producer and flushed, so a
@@ -88,7 +138,11 @@ async def process(msgs, consumer, producer, client: httpx.AsyncClient, url: str,
     """
     if not msgs:
         return 0
-    results = await score_batch(client, url, decode(msgs), sem)
+    events = decode(msgs)
+    if batch_size > 1:
+        results = await score_chunks(client, url, events, sem, batch_size)
+    else:
+        results = await score_batch(client, url, events, sem)
     for res in results:
         producer.produce(out_topic, key=res["tx_id"], value=json.dumps(res))
     await asyncio.to_thread(producer.flush, 10)
@@ -124,12 +178,14 @@ def decode(msgs) -> list[dict]:
     return events
 
 
-async def consume_loop(consumer, producer, client, url: str, out_topic: str, sem, stop: asyncio.Event) -> int:
+async def consume_loop(
+    consumer, producer, client, url: str, out_topic: str, sem, stop: asyncio.Event, batch_size: int = 1
+) -> int:
     """Poll, score and commit until ``stop`` is set. The batch in flight always finishes."""
     batches = 0
     while not stop.is_set():
         msgs = await asyncio.to_thread(consumer.consume, 500, 0.5)
-        await process(msgs, consumer, producer, client, url, out_topic, sem)
+        await process(msgs, consumer, producer, client, url, out_topic, sem, batch_size)
         batches += 1
     return batches
 
@@ -157,7 +213,7 @@ async def run(a) -> None:
         loop.add_signal_handler(sig, stop.set)
     try:
         async with httpx.AsyncClient(timeout=2.0, limits=limits, headers=headers) as client:
-            await consume_loop(consumer, producer, client, a.url, a.out_topic, sem, stop)
+            await consume_loop(consumer, producer, client, a.url, a.out_topic, sem, stop, a.batch_size)
     finally:
         producer.flush(5)
         consumer.close()
@@ -174,6 +230,12 @@ def main() -> None:
     p.add_argument("--group", default=os.getenv("KAFKA_GROUP", "scorer-bridge"))
     p.add_argument("--url", default=os.getenv("SCORING_URL", "http://localhost:8000/score"))
     p.add_argument("--concurrency", type=int, default=int(os.getenv("CONCURRENCY", "64")))
+    p.add_argument(
+        "--batch-size",
+        type=int,
+        default=int(os.getenv("SCORING_BATCH_SIZE", "100")),
+        help="Events per /score/batch call; 1 sends one request per event.",
+    )
     p.add_argument("--metrics-port", type=int, default=int(os.getenv("METRICS_PORT", "8002")))
     a = p.parse_args()
     start_http_server(a.metrics_port)

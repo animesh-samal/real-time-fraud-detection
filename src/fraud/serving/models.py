@@ -29,6 +29,10 @@ class LoadedModel:
     def predict(self, x: np.ndarray) -> float:
         return float(self.booster.predict(x, num_threads=1)[0])
 
+    def predict_many(self, x: np.ndarray) -> np.ndarray:
+        """Scores for a matrix of feature rows, in one vectorised call."""
+        return np.asarray(self.booster.predict(x, num_threads=1), dtype=np.float64)
+
     def explain(self, x: np.ndarray, top: int = 3) -> list[tuple[str, float]]:
         """Features that pushed this score up the most, with their contribution in log-odds.
 

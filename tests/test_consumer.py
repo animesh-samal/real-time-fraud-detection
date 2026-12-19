@@ -4,7 +4,7 @@ import json
 import httpx
 import pytest
 
-from fraud.serving.consumer import consume_loop, decode, process, score_batch
+from fraud.serving.consumer import consume_loop, decode, process, score_batch, score_chunks
 
 
 class Msg:
@@ -196,3 +196,58 @@ def test_commit_with_nothing_new_is_not_an_error():
     commit(NothingToCommit())
     with pytest.raises(KafkaException):
         commit(Broken())
+
+
+def fake_api(calls, batch_status=None):
+    """Mock scoring API: /score/batch and /score; events with type WIRE are invalid."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        calls.append(request.url.path)
+        if request.url.path.endswith("/batch"):
+            if batch_status:
+                status = batch_status.pop(0)
+                if status != 200:
+                    return httpx.Response(status)
+            if any(t.get("type") == "WIRE" for t in body["transactions"]):
+                return httpx.Response(422)
+            return httpx.Response(
+                200, json={"results": [{"tx_id": t["tx_id"], "score": 0.1} for t in body["transactions"]]}
+            )
+        if body.get("type") == "WIRE":
+            return httpx.Response(422)
+        return httpx.Response(200, json={"tx_id": body["tx_id"], "score": 0.1})
+
+    return handler
+
+
+def run_chunks(handler, events, batch_size):
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await score_chunks(client, "http://s/score", events, asyncio.Semaphore(4), batch_size, backoff=0)
+
+    return asyncio.run(go())
+
+
+def test_chunks_use_the_batch_endpoint_and_keep_labels():
+    calls = []
+    events = [{"tx_id": f"t{i}", "is_fraud": i % 2} for i in range(5)]
+    results = run_chunks(fake_api(calls), events, batch_size=2)
+    assert [r["tx_id"] for r in results] == ["t0", "t1", "t2", "t3", "t4"]
+    assert [r["label"] for r in results] == [0, 1, 0, 1, 0]
+    assert calls == ["/score/batch"] * 3
+
+
+def test_invalid_event_only_costs_itself():
+    calls = []
+    events = [{"tx_id": "a"}, {"tx_id": "bad", "type": "WIRE"}, {"tx_id": "c"}]
+    results = run_chunks(fake_api(calls), events, batch_size=3)
+    assert [r["tx_id"] for r in results] == ["a", "c"]
+    assert calls == ["/score/batch", "/score", "/score", "/score"]
+
+
+def test_batch_retries_transient_errors():
+    calls = []
+    results = run_chunks(fake_api(calls, batch_status=[503]), [{"tx_id": "a"}], batch_size=10)
+    assert [r["tx_id"] for r in results] == ["a"]
+    assert calls == ["/score/batch", "/score/batch"]

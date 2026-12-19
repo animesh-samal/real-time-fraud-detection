@@ -238,25 +238,28 @@ With synchronous code, the CPU sits idle during every wait. With async, waits ov
 The bridge uses async to keep 64 HTTP requests in flight at once:
 
 ```python file=src/fraud/serving/consumer.py
-async def score_batch(client: httpx.AsyncClient, url: str, events: list[dict], sem: asyncio.Semaphore) -> list[dict]:
+async def score_batch(client, url, events, sem, retries=2, backoff=0.05) -> list[dict]:
     async def one(ev: dict) -> dict | None:
         async with sem:
-            try:
-                r = await client.post(url, json=ev)
-                r.raise_for_status()
-                CONSUMED.labels(status="ok").inc()
-                return {**r.json(), "label": ev.get("is_fraud")}
-            except Exception as exc:
-                CONSUMED.labels(status="error").inc()
-                log.debug("score failed for %s: %s", ev.get("tx_id"), exc)
-                return None
+            for attempt in range(retries + 1):
+                try:
+                    r = await client.post(url, json=ev)
+                    ...
+                    r.raise_for_status()
+                    CONSUMED.labels(status="ok").inc()
+                    return {**r.json(), "label": ev.get("is_fraud")}
+                except (httpx.TransportError, httpx.HTTPStatusError) as exc:
+                    ...  # retry transient errors after backoff * 2**attempt seconds
+                    CONSUMED.labels(status="error").inc()
+                    return None
 
     return [r for r in await asyncio.gather(*(one(e) for e in events)) if r is not None]
 ```
 
 - `asyncio.gather(*tasks)` starts all the coroutines together and waits for all of them, returning their results in order.
 - An `asyncio.Semaphore(64)` is a counter of permits. `async with sem:` takes a permit (waiting if none is free) and returns it at the end. So even if a batch holds 500 events, at most 64 requests are in flight: enough to keep the API busy, not so many that it is flooded.
-- `r.raise_for_status()` turns a 4xx or 5xx response into an exception, so failures are counted as errors.
+- `r.raise_for_status()` turns a 4xx or 5xx response into an exception, so failures are counted as errors. Timeouts and 5xx responses are retried a couple of times, waiting twice as long each time (**exponential backoff**), so a briefly overloaded API gets room to recover.
+- This sends one request per event. By default the bridge now groups events into calls to `/score/batch` instead (Chapter 19 measures why); `score_batch` remains the fallback that isolates a bad event.
 
 And one bridge between the two worlds: the Kafka client library is not async, so the bridge runs its blocking `consume` call in a helper thread with `await asyncio.to_thread(consumer.consume, 500, 0.5)`. The event loop stays free while the thread waits for messages.
 

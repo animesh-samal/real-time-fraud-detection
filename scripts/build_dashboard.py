@@ -58,6 +58,7 @@ panel("timeseries", "Service latency", [
     ("histogram_quantile(0.99, sum(rate(fraud_score_latency_seconds_bucket[1m])) by (le))", "p99"),
     ("histogram_quantile(0.95, sum(rate(fraud_feature_fetch_seconds_bucket[1m])) by (le))", "feature fetch p95"),
     ("histogram_quantile(0.95, sum(rate(fraud_event_age_seconds_bucket[1m])) by (le))", "event age p95 (event to decision)"),
+    ("histogram_quantile(0.95, sum(rate(fraud_batch_latency_seconds_bucket[1m])) by (le))", "batch call p95"),
 ], 12, 4, 12, 8, "s")
 
 panel("timeseries", "Fraud rate by model", [

@@ -58,8 +58,9 @@ Measured in this repository's Docker Compose stack on a single 4 vCPU host.
 | Training data | 1M synthetic PaySim-like transactions |
 | Scoring latency at 500 events/s, k6, 60 s | p95 48 ms, p99 92 ms, 0 errors |
 | Scoring latency at 800 events/s, k6, 60 s | p95 186 ms (over the 100 ms target on this host) |
+| Scoring throughput, one worker, 10,000 events | 454 events/s one request per event; 4,386 events/s via `/score/batch` in batches of 100 |
 
-Latency runs had the full stack on the same host, including Spark and 200 events/s of live Kafka traffic. Model metrics come from synthetic data and will differ on the public PaySim dataset.
+Latency runs had the full stack on the same host, including Spark and 200 events/s of live Kafka traffic. The throughput comparison used one uvicorn worker and a local Redis, without Kafka or Spark. Model metrics come from synthetic data and will differ on the public PaySim dataset.
 
 ## Quick start
 
@@ -88,7 +89,7 @@ curl -s localhost:8000/score -H 'content-type: application/json' -d '{
   "name_dest": "C2", "old_balance_dest": 0.0, "new_balance_dest": 0.0}'
 ```
 
-Set `SCORING_API_KEY` to require `Authorization: Bearer <key>` on `/score` (the bridge and the k6 test send it when the same variable is set). Add `?explain=true` to get the top risk drivers (SHAP contributions from LightGBM) with the score. It costs about 1.5 ms per call, so it is opt-in and not part of the latency results above.
+`POST /score/batch` scores up to 1,000 transactions in one call; the bridge uses it in batches of `SCORING_BATCH_SIZE` (default 100). Set `SCORING_API_KEY` to require `Authorization: Bearer <key>` on `/score` (the bridge and the k6 test send it when the same variable is set). Add `?explain=true` to get the top risk drivers (SHAP contributions from LightGBM) with the score. It costs about 1.5 ms per call, so it is opt-in and not part of the latency results above.
 
 Load test:
 

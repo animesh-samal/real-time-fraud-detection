@@ -152,3 +152,54 @@ def test_event_age_is_recorded_for_live_events(client):
     client.post("/score", json={**TX, "ts": time.time() - 0.2})
     client.post("/score", json=TX)  # historical replay timestamp: not an event age
     assert count() == before + 1
+
+
+def test_batch_matches_single_scoring_in_order(client):
+    txs = [
+        TX,
+        {**TX, "tx_id": "t2", "type": "PAYMENT", "amount": 12.5, "name_dest": "M7"},
+        {**TX, "tx_id": "t3", "type": "CASH_OUT", "amount": 9_000.0, "old_balance_orig": 9_000.0},
+    ]
+
+    def comparisons():
+        text = client.get("/metrics").text
+        line = next((x for x in text.splitlines() if x.startswith("fraud_shadow_comparisons_total ")), "x 0")
+        return float(line.split()[1])
+
+    before = comparisons()
+    r = client.post("/score/batch", json={"transactions": txs})
+    assert r.status_code == 200, r.text
+    results = r.json()["results"]
+    assert [x["tx_id"] for x in results] == ["t1", "t2", "t3"]
+    assert comparisons() == before + 3  # the challenger shadows every event in the batch
+    for tx, got in zip(txs, results, strict=True):
+        single = client.post("/score", json=tx).json()
+        assert got["score"] == pytest.approx(single["score"], rel=1e-12)
+        assert got["is_fraud"] == single["is_fraud"] and got["reasons"] is None
+
+
+def test_batch_limits(client):
+    assert client.post("/score/batch", json={"transactions": []}).status_code == 422
+    too_many = {"transactions": [{**TX, "tx_id": f"t{i}"} for i in range(1001)]}
+    assert client.post("/score/batch", json=too_many).status_code == 422
+    one_bad = {"transactions": [TX, {**TX, "type": "WIRE"}]}
+    assert client.post("/score/batch", json=one_bad).status_code == 422
+
+
+def test_fetch_many_matches_fetch():
+    import asyncio
+
+    from fraud.streaming.redis_sink import write_buckets
+
+    server = fakeredis.FakeServer()
+    ts = TX["ts"]
+    write_buckets(fakeredis.FakeRedis(server=server), [("orig", "C1", int(ts // 60) - 2, 3, 30.0)], "m")
+    store = FeatureStore(fakeredis.FakeAsyncRedis(server=server, decode_responses=True))
+    txs = [TX, {**TX, "name_orig": "C9"}]
+
+    async def go():
+        return await store.fetch_many(txs), [await store.fetch(t) for t in txs]
+
+    many, singles = asyncio.run(go())
+    assert many == singles
+    assert any(v is not None for v in many[0][("orig", "1h")])

@@ -59,6 +59,14 @@ class ScoreResponse(BaseModel):
     reasons: list[Reason] | None = Field(default=None, description="Top risk drivers, when explain=true")
 
 
+class BatchRequest(BaseModel):
+    transactions: list[Transaction] = Field(min_length=1, max_length=1000)
+
+
+class BatchResponse(BaseModel):
+    results: list[ScoreResponse]
+
+
 def _record(role: str, score: float, threshold: float) -> bool:
     decision = score >= threshold
     m.PREDICTIONS.labels(role=role, decision="fraud" if decision else "legit").inc()
@@ -71,20 +79,30 @@ def store_version(store: ModelStore, role: str) -> str | None:
     return model.version if model else None
 
 
-async def shadow_score(store: ModelStore, x: np.ndarray, champion_score: float, champion_decision: bool) -> None:
+async def shadow_score(
+    store: ModelStore, x: np.ndarray, champion_scores: np.ndarray, champion_decisions: np.ndarray
+) -> None:
+    """Score the same feature rows with the challenger and record how it compares."""
     challenger = store.get("challenger")
     if challenger is None or challenger.version == store_version(store, "champion"):
         # Right after a promotion both aliases point at one version; comparing it with
         # itself would report a perfect agreement that means nothing.
         return
     t0 = time.perf_counter()
-    score = challenger.predict(x)
+    scores = challenger.predict_many(x)
     m.INFERENCE_LATENCY.labels(role="challenger").observe(time.perf_counter() - t0)
-    decision = _record("challenger", score, challenger.threshold)
-    m.SHADOW_COMPARISONS.inc()
-    m.SHADOW_SCORE_DELTA.observe(abs(score - champion_score))
-    if decision != champion_decision:
-        m.SHADOW_DISAGREEMENTS.labels(champion_decision="fraud" if champion_decision else "legit").inc()
+    for score, champion_score, champion_decision in zip(scores, champion_scores, champion_decisions, strict=True):
+        decision = _record("challenger", float(score), challenger.threshold)
+        m.SHADOW_COMPARISONS.inc()
+        m.SHADOW_SCORE_DELTA.observe(abs(float(score) - float(champion_score)))
+        if decision != bool(champion_decision):
+            m.SHADOW_DISAGREEMENTS.labels(champion_decision="fraud" if champion_decision else "legit").inc()
+
+
+def observe_event_age(ts: float) -> None:
+    age = time.time() - ts
+    if 0 <= age < 86_400:  # replays of historical event times would only add noise
+        m.EVENT_AGE.observe(age)
 
 
 def require_api_key(authorization: str | None = Header(default=None, include_in_schema=False)) -> None:
@@ -146,7 +164,7 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
         s = champion.predict(x)
         m.INFERENCE_LATENCY.labels(role="champion").observe(time.perf_counter() - t1)
         decision = _record("champion", s, champion.threshold)
-        background.add_task(shadow_score, models, x, s, decision)
+        background.add_task(shadow_score, models, x, np.array([s]), np.array([decision]))
 
         reasons = None
         if explain:
@@ -155,9 +173,7 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
 
         m.REQUESTS.labels(status="ok").inc()
         m.LATENCY.observe(time.perf_counter() - t0)
-        age = time.time() - tx.ts
-        if 0 <= age < 86_400:  # replays of historical event times would only add noise
-            m.EVENT_AGE.observe(age)
+        observe_event_age(tx.ts)
         return ScoreResponse(
             tx_id=tx.tx_id,
             score=s,
@@ -165,6 +181,54 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
             threshold=champion.threshold,
             model_version=champion.version,
             reasons=reasons,
+        )
+
+    @app.post("/score/batch", response_model=BatchResponse, dependencies=[Depends(require_api_key)])
+    async def score_batch(batch: BatchRequest, request: Request, background: BackgroundTasks) -> BatchResponse:
+        """Score up to 1,000 transactions in one call: one Redis round trip, one model call.
+
+        For stream consumers: far fewer HTTP requests and a vectorised prediction. Results come
+        back in request order. Explanations are not available here; use /score?explain=true.
+        """
+        t0 = time.perf_counter()
+        models: ModelStore = request.app.state.models
+        champion = models.get("champion")
+        n = len(batch.transactions)
+        if champion is None:
+            m.REQUESTS.labels(status="no_model").inc(n)
+            raise HTTPException(503, "champion model not loaded")
+        events = [tx.model_dump() for tx in batch.transactions]
+        try:
+            buckets = await request.app.state.features.fetch_many(events)
+        except Exception as exc:
+            m.REQUESTS.labels(status="feature_error").inc(n)
+            log.warning("feature fetch failed for a batch of %d: %s", n, exc)
+            raise HTTPException(503, "feature store unavailable") from exc
+        t1 = time.perf_counter()
+        m.FEATURE_LATENCY.observe(t1 - t0)
+
+        rows = [to_vector(online_features(e, b), champion.feature_names) for e, b in zip(events, buckets, strict=True)]
+        x = np.vstack(rows)
+        scores = champion.predict_many(x)
+        m.INFERENCE_LATENCY.labels(role="champion").observe(time.perf_counter() - t1)
+        decisions = np.array([_record("champion", float(s), champion.threshold) for s in scores])
+        background.add_task(shadow_score, models, x, scores, decisions)
+
+        m.REQUESTS.labels(status="ok").inc(n)
+        m.BATCH_LATENCY.observe(time.perf_counter() - t0)
+        for tx in batch.transactions:
+            observe_event_age(tx.ts)
+        return BatchResponse(
+            results=[
+                ScoreResponse(
+                    tx_id=tx.tx_id,
+                    score=float(s),
+                    is_fraud=bool(d),
+                    threshold=champion.threshold,
+                    model_version=champion.version,
+                )
+                for tx, s, d in zip(batch.transactions, scores, decisions, strict=True)
+            ]
         )
 
     @app.get("/healthz")

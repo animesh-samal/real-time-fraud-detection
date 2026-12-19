@@ -47,6 +47,9 @@ assert r["model_version"] == "smoke" and 0.0 <= r["score"] <= 1.0, r
 assert isinstance(r["reasons"], list), r
 EOF
 
+BATCH=$(curl -fs localhost:8000/score/batch -H 'content-type: application/json' -d "{\"transactions\": [$TX, $TX]}")
+python -c 'import json, sys; r = json.loads(sys.argv[1])["results"]; assert len(r) == 2 and r[0]["score"] == r[1]["score"], r' "$BATCH"
+
 STATUS=$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/score -H 'content-type: application/json' -d '{"tx_id": "x"}')
 [ "$STATUS" = 422 ] || { echo "expected 422 for an invalid request, got $STATUS"; exit 1; }
 curl -fs localhost:8000/metrics | grep -q 'fraud_score_requests_total{status="ok"}' \
