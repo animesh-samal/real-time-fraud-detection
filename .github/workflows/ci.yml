@@ -63,8 +63,26 @@ jobs:
       - name: Compose file
         run: docker compose config -q
 
+  smoke:
+    # Boot the real serving image with Redis and a freshly trained model, then score a transaction.
+    needs: test
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -e ".[training]"
+      - run: ./scripts/smoke_test.sh
+
   images:
-    needs: [test, manifests]
+    needs: [test, manifests, smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: read

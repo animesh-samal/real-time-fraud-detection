@@ -22,6 +22,9 @@ check: lint test  ## Also validate manifests and alert rules (needs kubectl, kub
 	$(PY) scripts/dashboard_queries.py > /tmp/dashboard-rules.yml
 	promtool check rules /tmp/dashboard-rules.yml
 
+smoke:  ## Build the serving image and score a transaction against it (needs Docker and Redis on :6379)
+	./scripts/smoke_test.sh
+
 up:  ## Start the full stack with Docker Compose
 	docker compose up -d --build
 
@@ -44,4 +47,4 @@ dashboard:  ## Regenerate the Grafana dashboard JSON
 kind:  ## Deploy to a local kind cluster
 	./scripts/kind-up.sh
 
-.PHONY: help install lint test check up down loadtest promote rollback dashboard kind
+.PHONY: help install lint test check smoke up down loadtest promote rollback dashboard kind
