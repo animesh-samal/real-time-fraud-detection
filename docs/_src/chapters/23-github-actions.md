@@ -114,11 +114,19 @@ test:
     promtool check rules /tmp/dashboard-rules.yml
 - name: Compose file
   run: docker compose config -q
+- name: Generated files are up to date (dashboard, field guide HTML, sales site)
+  run: |
+    pip install -q markdown==3.11.4 pygments==2.21.0
+    python scripts/build_dashboard.py
+    python docs/_src/build.py
+    python site/_src/build.py
+    git diff --exit-code --stat || { echo "Rebuild and commit the generated files listed above."; exit 1; }
 ```
 
 - `kubectl kustomize k8s` renders the Kubernetes YAML. On its own that only proves the YAML parses. **kubeconform** checks every rendered object against the official Kubernetes API schema, so a misspelt field (`replica:` instead of `replicas:`) or a wrong type fails here rather than at deploy time. `-strict` rejects unknown fields.
 - **promtool** ships with Prometheus. `check rules` validates the alert rules' PromQL; `test rules` runs unit tests that feed synthetic time series into the rules and assert which alerts fire and when (Chapter 22). The last two lines borrow the same checker for the Grafana dashboard: a small script turns every panel's query into a recording rule, so a PromQL typo in a panel fails CI instead of showing "No data" in production. The parentheses run the `cd` in a subshell, so the next command starts back in the repository root.
 - `docker compose config -q` parses and validates the Compose file quietly. The `|` makes a multi-line YAML string, run as a shell script.
+- The last step guards files that are generated from a source: the dashboard JSON, this guide's HTML and the sales site. It rebuilds them and `git diff --exit-code` fails if anything changed, which means someone edited a source and forgot to rebuild (or edited the output by hand). `make generate` does the rebuild locally. The library versions are pinned because a different syntax highlighter version would produce slightly different HTML.
 
 If any step exits with a non-zero code, the job fails and the later jobs, which `need` it, do not run.
 
