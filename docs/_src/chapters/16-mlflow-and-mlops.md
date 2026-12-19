@@ -73,6 +73,7 @@ with mlflow.start_run(run_name=f"lgbm-{args.profile}") as run:
 - `with mlflow.start_run(...) as run:` opens a run; the `with` block guarantees the run is marked finished (or failed, on an exception) when the block ends. This is a **context manager**, the same idea as `with open(...)`.
 - `log_params` records a dictionary of inputs; `log_metrics` a dictionary of numeric outputs. `asdict(result)` converts the `EvalResult` **dataclass** into a dictionary, and the dict comprehension prefixes every key with `test_`.
 - `log_dict` writes a dictionary as a JSON artifact.
+- `log_text(card, "model_card.md")` stores a **model card**: a one-page Markdown summary of what the model is for, what data it saw, how it scored on the held-out period, and its known limits. `model_card()` in `train.py` fills it in from the run's own numbers, so it can never drift from them. Model cards come from a 2019 Google paper and are now a common expectation in regulated industries such as banking, where a model risk team must sign off before a model makes decisions. Open any run's **Artifacts** tab to read its card.
 
 ### Logging the model with a signature
 

@@ -138,7 +138,43 @@ def train(
     return booster, result, info
 
 
-def log_to_mlflow(booster: lgb.Booster, result: EvalResult, info: dict, args) -> str | None:
+def model_card(summary: dict, data: str) -> str:
+    """A short model card: what the model is for, how it was evaluated, and its limits."""
+    pct = f"{summary['target_recall']:.0%}"
+    return f"""# Model card: fraud-lgbm ({summary["profile"]})
+
+## Intended use
+Scores card and payment transactions for fraud risk in real time. The score ranks risk;
+the decision threshold turns it into a flag for review or decline. Not for credit decisions.
+
+## Data
+- Source: {data}
+- Rows: {summary["rows"]:,} (train {summary["train_rows"]:,}, validation {summary["val_rows"]:,}, \
+test {summary["test_rows"]:,})
+- Split by time: validation and test come strictly after training.
+- Class imbalance: 1:{summary["imbalance_ratio"]:.0f} (fraud to legitimate)
+- Features: {len(FEATURE_NAMES)} point-in-time features (event, 1h and 24h rolling, derived); see src/fraud/features.py
+
+## Evaluation on the held-out test period
+| Metric | Value |
+|---|---|
+| Precision at {pct} recall | {summary["precision_at_recall"]:.3f} |
+| PR-AUC | {summary["pr_auc"]:.3f} |
+| ROC-AUC | {summary["roc_auc"]:.3f} |
+| Decision threshold (chosen on validation at {pct} recall) | {summary["decision_threshold"]:.4f} |
+| Precision / recall at that threshold | {summary["precision_at_val_threshold"]:.3f} / \
+{summary["recall_at_val_threshold"]:.3f} |
+| Fraud cases in test | {summary["positives"]} |
+
+## Limitations
+- Trained on {data}; metrics on real traffic will differ, and fraud patterns drift.
+- Few positive cases in test make precision noisy; compare models on PR-AUC as well.
+- Labels arrive late in production. Release new versions in shadow first and watch disagreement.
+- Account identifiers only feed velocity features; no demographic attributes are used.
+"""
+
+
+def log_to_mlflow(booster: lgb.Booster, result: EvalResult, info: dict, args, card: str = "") -> str | None:
     import mlflow
     import mlflow.lightgbm
     from mlflow.models import infer_signature
@@ -162,6 +198,8 @@ def log_to_mlflow(booster: lgb.Booster, result: EvalResult, info: dict, args) ->
         importance = dict(zip(FEATURE_NAMES, booster.feature_importance("gain").round(2).tolist(), strict=True))
         mlflow.log_dict(importance, "feature_importance.json")
         mlflow.log_dict({"feature_names": FEATURE_NAMES, "threshold": info["decision_threshold"]}, "serving.json")
+        if card:
+            mlflow.log_text(card, "model_card.md")
         example = pd.DataFrame(np.zeros((1, len(FEATURE_NAMES))), columns=FEATURE_NAMES)
         model_info = mlflow.lightgbm.log_model(
             booster,
@@ -229,10 +267,12 @@ def main() -> None:
         **{k: v for k, v in info.items() if k != "params"},
     }
     (out / f"{args.profile}_metrics.json").write_text(json.dumps(summary, indent=2))
+    card = model_card(summary, args.data or f"synthetic PaySim-like data ({len(df):,} rows)")
+    (out / f"{args.profile}_model_card.md").write_text(card)
     print(json.dumps(summary, indent=2))
 
     if not args.no_mlflow:
-        version = log_to_mlflow(booster, result, info, args)
+        version = log_to_mlflow(booster, result, info, args, card)
         if version:
             print(f"registered {args.model_name} v{version} aliases={args.alias}")
 

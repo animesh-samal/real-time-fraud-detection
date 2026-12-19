@@ -122,7 +122,7 @@ python -m fraud.paysim --rows 1000000 --out data/transactions.parquet
 python -m fraud.training.train --data data/transactions.parquet --no-mlflow
 ```
 
-To use the public PaySim dataset, pass its CSV to `--data`; columns are mapped automatically. With `MLFLOW_TRACKING_URI` set, add `--register --alias challenger` to register the model.
+Each run writes the model file, its metrics and a model card (intended use, data, held-out evaluation, limitations) to `--out`, and logs the card to MLflow. To use the public PaySim dataset, pass its CSV to `--data`; columns are mapped automatically. With `MLFLOW_TRACKING_URI` set, add `--register --alias challenger` to register the model.
 
 ## CI
 

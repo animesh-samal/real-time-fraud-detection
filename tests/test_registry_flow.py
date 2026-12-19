@@ -34,6 +34,12 @@ def test_train_register_serve_promote(registry, monkeypatch, tmp_path):
 
     champion = registry.get_model_version_by_alias("fraud-lgbm", "champion")
     assert 0 < float(champion.tags["threshold"]) < 1
+    card = (tmp_path / "a" / "baseline_model_card.md").read_text()
+    assert "Precision at 80% recall" in card and "Split by time" in card
+    import mlflow
+
+    logged = mlflow.artifacts.load_text(f"runs:/{champion.run_id}/model_card.md")
+    assert logged == card
     assert float(champion.tags["precision_at_recall"]) > 0
 
     store = ModelStore("fraud-lgbm", {"champion": "champion", "challenger": "challenger"}, None, 0)
