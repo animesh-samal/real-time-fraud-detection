@@ -5380,7 +5380,8 @@ docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">ex
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pip install -e ".[serving,training,producer,dev]"</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ruff check src tests</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ruff format --check src tests</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytest -q</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mypy src</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytest -q --cov --cov-report=term --cov-fail-under=85</span>
 </code></pre></div>
 
 <ol>
@@ -5389,7 +5390,8 @@ docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">ex
 <li><code>actions/setup-python</code> installs the matrix&rsquo;s Python. <code>${{ ... }}</code> is an <strong>expression</strong>, evaluated by Actions before the step runs. <code>cache: pip</code> caches downloaded packages between runs, keyed on the dependency files.</li>
 <li>Install the project in editable mode with all dependency groups.</li>
 <li><strong>Lint</strong> with ruff (Chapter 6), then check formatting: style problems and likely bugs fail the build.</li>
-<li><strong>Test</strong> with pytest: feature, sink, training, API, Kafka bridge, producer, promotion and monitoring tests, including the offline-versus-online skew test from Chapter 14.</li>
+<li><strong>Type-check</strong> with mypy: it reads the type hints and reports calls that cannot work, such as passing a list where an array is expected, without running anything.</li>
+<li><strong>Test</strong> with pytest: feature, sink, training, API, Kafka bridge, producer, promotion, MLflow registry and monitoring tests, including the offline-versus-online skew test from Chapter 14. <code>--cov</code> measures which lines the tests executed, and <code>--cov-fail-under=85</code> fails the job if coverage drops below 85%. Coverage is a floor, not a goal: it shows what is <em>not</em> tested, but a covered line is not necessarily a checked one.</li>
 </ol>
 <h2 id="23-github-actions-job-1b-manifests">Job 1b: manifests</h2>
 <div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>.github/workflows/ci.yml</span></div>

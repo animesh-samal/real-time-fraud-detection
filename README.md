@@ -126,16 +126,16 @@ To use the public PaySim dataset, pass its CSV to `--data`; columns are mapped a
 
 ## CI
 
-GitHub Actions runs lint, format checks and tests on Python 3.12 and 3.13, validates the Kubernetes manifests against the API schema (kubeconform), checks and unit-tests the alert rules (promtool), validates the Compose file, boots the serving image against Redis and scores a transaction (smoke test), runs the Spark job's transformations and checks the resulting Redis features against the training features, then builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
+GitHub Actions runs lint, format and type checks and tests (with an 85% coverage floor) on Python 3.12 and 3.13, validates the Kubernetes manifests against the API schema (kubeconform), checks and unit-tests the alert rules (promtool), validates the Compose file, boots the serving image against Redis and scores a transaction (smoke test), runs the Spark job's transformations and checks the resulting Redis features against the training features, then builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
 
 ## Tests
 
 ```bash
 pip install -e ".[serving,training,producer,dev]"
-ruff check src tests && pytest -q
+make check   # lint, types, tests with coverage, manifests and alert rules
 ```
 
-The suite covers training and serving feature parity, point-in-time correctness, time-based splits, the data generator and PaySim loader, model loading and feature-set checks, the scoring API and shadow path, the Redis sink, the Kafka producer and bridge (retries, malformed messages, commit ordering), registry promotion and rollback against a local MLflow store, and consistency of the monitoring config. `make check` also validates the manifests and runs the alert-rule tests.
+The suite covers training and serving feature parity, point-in-time correctness, time-based splits, the data generator and PaySim loader, model loading and feature-set checks, the scoring API and shadow path, the Redis sink, the Kafka producer and bridge (retries, malformed messages, commit ordering), registry promotion and rollback against a local MLflow store, the full train, register, serve and promote flow through MLflow, the Spark job (when pyspark is installed), and consistency of the monitoring config. Line coverage is about 88%. `make check` needs kubectl, kubeconform and promtool on the PATH; `make lint test` runs the Python checks alone.
 
 ## Repository layout
 

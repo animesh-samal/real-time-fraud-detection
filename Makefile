@@ -11,9 +11,10 @@ install:  ## Install the package with every extra, for development
 lint:  ## Lint and format check
 	ruff check src tests
 	ruff format --check src tests
+	mypy src
 
-test:  ## Run the unit tests
-	$(PY) -m pytest -q
+test:  ## Run the unit tests with coverage
+	$(PY) -m pytest -q --cov --cov-report=term-missing
 
 check: lint test  ## Also validate manifests and alert rules (needs kubectl, kubeconform, promtool)
 	kubectl kustomize k8s | kubeconform -strict -summary -

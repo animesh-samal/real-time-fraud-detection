@@ -41,6 +41,8 @@ dev = [
   "fakeredis==2.41.0",
   "ruff==0.17.6",
   "pyyaml==6.0.5",
+  "mypy==2.5.0",
+  "pytest-cov==7.1.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -49,6 +51,16 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[tool.coverage.run]
+source = ["fraud"]
+# Needs a Spark runtime; covered by tests/test_spark_job.py in its own CI job.
+omit = ["*/fraud/streaming/feature_job.py"]
 
 [tool.ruff]
 line-length = 120

@@ -121,9 +121,9 @@ def train(
         callbacks=[lgb.early_stopping(100, verbose=False), lgb.log_evaluation(0)],
     )
 
-    p_val = booster.predict(X[va], num_iteration=booster.best_iteration)
+    p_val = np.asarray(booster.predict(X[va], num_iteration=booster.best_iteration))
     _, val_threshold = precision_at_recall(y[va], p_val, target_recall)
-    p_test = booster.predict(X[te], num_iteration=booster.best_iteration)
+    p_test = np.asarray(booster.predict(X[te], num_iteration=booster.best_iteration))
     result = evaluate(y[te], p_test, target_recall, val_threshold)
     info = dict(
         rows=len(df),

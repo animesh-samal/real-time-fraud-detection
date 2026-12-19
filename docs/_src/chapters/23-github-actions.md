@@ -88,7 +88,8 @@ test:
     - run: pip install -e ".[serving,training,producer,dev]"
     - run: ruff check src tests
     - run: ruff format --check src tests
-    - run: pytest -q
+    - run: mypy src
+    - run: pytest -q --cov --cov-report=term --cov-fail-under=85
 ```
 
 1. The **matrix** runs the whole job twice in parallel, once per Python version. `pyproject.toml` promises `requires-python = ">=3.12"`; the matrix is what keeps that promise honest. (It already caught one broken promise: the file used to say 3.11, but the pinned scikit-learn release needs 3.12, which only a 3.11 run revealed.) `fail-fast: false` lets every version finish, so you see whether a failure is specific to one.
@@ -96,7 +97,8 @@ test:
 3. `actions/setup-python` installs the matrix's Python. `${{ ... }}` is an **expression**, evaluated by Actions before the step runs. `cache: pip` caches downloaded packages between runs, keyed on the dependency files.
 4. Install the project in editable mode with all dependency groups.
 5. **Lint** with ruff (Chapter 6), then check formatting: style problems and likely bugs fail the build.
-6. **Test** with pytest: feature, sink, training, API, Kafka bridge, producer, promotion and monitoring tests, including the offline-versus-online skew test from Chapter 14.
+6. **Type-check** with mypy: it reads the type hints and reports calls that cannot work, such as passing a list where an array is expected, without running anything.
+7. **Test** with pytest: feature, sink, training, API, Kafka bridge, producer, promotion, MLflow registry and monitoring tests, including the offline-versus-online skew test from Chapter 14. `--cov` measures which lines the tests executed, and `--cov-fail-under=85` fails the job if coverage drops below 85%. Coverage is a floor, not a goal: it shows what is *not* tested, but a covered line is not necessarily a checked one.
 
 ## Job 1b: manifests
 

@@ -89,7 +89,7 @@ def generate(n: int = 1_000_000, n_steps: int = 744, fraud_rate: float = 0.0015,
     steps = rng.choice(np.arange(1, n_steps + 1), size=n_legit, p=_hourly_profile(n_steps))
     ts = BASE_TS + (steps - 1) * 3600 + rng.uniform(0, 3600, n_legit)
     mu = np.vectorize(AMOUNT_MU.get)(types)
-    amount = np.round(np.exp(rng.normal(mu, 1.0)), 2)
+    amount: np.ndarray = np.asarray(np.round(np.exp(rng.normal(mu, 1.0)), 2))
 
     # Activity is skewed: a minority of customers make most transactions.
     activity = rng.pareto(1.5, n_customers) + 1
@@ -132,7 +132,7 @@ def generate(n: int = 1_000_000, n_steps: int = 744, fraud_rate: float = 0.0015,
     )
 
     # ---- fraud: account takeover, drain via transfers to a mule, mule cashes out
-    rows = []
+    rows: list[tuple] = []
     n_mules = max(20, n_fraud_target // 25)
     mules = rng.integers(n_customers, n_customers * 2, n_mules)
     step_p = _hourly_profile(n_steps)
