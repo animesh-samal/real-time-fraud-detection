@@ -89,7 +89,14 @@ curl -s localhost:8000/score -H 'content-type: application/json' -d '{
   "name_dest": "C2", "old_balance_dest": 0.0, "new_balance_dest": 0.0}'
 ```
 
-`POST /score/batch` scores up to 1,000 transactions in one call; the bridge uses it in batches of `SCORING_BATCH_SIZE` (default 100). Set `SCORING_API_KEY` to require `Authorization: Bearer <key>` on `/score` (the bridge and the k6 test send it when the same variable is set). Add `?explain=true` to get the top risk drivers (SHAP contributions from LightGBM) with the score. It costs about 1.5 ms per call, so it is opt-in and not part of the latency results above.
+| Endpoint | Purpose |
+|---|---|
+| `POST /score` | Score one transaction |
+| `POST /score?explain=true` | Also return the top risk drivers (LightGBM SHAP); about 1.5 ms extra, so opt-in |
+| `POST /score/batch` | Score up to 1,000 transactions in one call; the bridge sends batches of `SCORING_BATCH_SIZE` (100) |
+| `GET /models`, `/healthz`, `/readyz`, `/metrics` | Loaded versions, probes, Prometheus metrics |
+
+Set `SCORING_API_KEY` to require `Authorization: Bearer <key>` on the scoring endpoints; the bridge and the k6 test send it when the same variable is set.
 
 Load test:
 
@@ -127,7 +134,14 @@ Each run writes the model file, its metrics and a model card (intended use, data
 
 ## CI
 
-GitHub Actions runs lint, format and type checks and tests (with an 85% coverage floor) on Python 3.12 and 3.13, validates the Kubernetes manifests against the API schema (kubeconform), checks and unit-tests the alert rules (promtool), validates the Compose file, boots the serving image against Redis, scores a transaction and holds 200 events/s under the 100 ms p95 target with k6 (smoke test), runs the Spark job's transformations and checks the resulting Redis features against the training features, then builds all images (pushed to GHCR on `main`), and trains and registers a challenger model with a minimum precision gate. Set the `MLFLOW_TRACKING_URI` repository secret to register against a shared MLflow server.
+| Job | Checks |
+|---|---|
+| test | ruff, format, mypy and pytest with an 85% coverage floor, on Python 3.12 and 3.13 |
+| manifests | Kubernetes schema (kubeconform), alert rules and their unit tests, dashboard PromQL (promtool), Compose file |
+| smoke | Builds the serving image, boots it against Redis, scores a transaction, then holds 200 events/s with k6 under the 100 ms p95 target |
+| spark | Runs the streaming job's aggregation and checks every feature, read back through Redis, against the training features |
+| images | Builds all five images; pushes to GHCR on `main` |
+| register-model | On `main`: trains, applies a minimum-precision gate and registers a challenger. Set the `MLFLOW_TRACKING_URI` secret to use a shared MLflow server |
 
 ## Tests
 
@@ -137,7 +151,7 @@ make check   # lint, types, tests with coverage, manifests and alert rules
 pre-commit install   # optional: run ruff, mypy and the dashboard generator on every commit
 ```
 
-The suite covers training and serving feature parity, point-in-time correctness, time-based splits, the data generator and PaySim loader, model loading and feature-set checks, the scoring API and shadow path, the Redis sink, the Kafka producer and bridge (retries, malformed messages, commit ordering), registry promotion and rollback against a local MLflow store, the full train, register, serve and promote flow through MLflow, the Spark job (when pyspark is installed), and consistency of the monitoring config. Line coverage is about 88%. `make check` needs kubectl, kubeconform and promtool on the PATH; `make lint test` runs the Python checks alone.
+About 60 tests and 88% line coverage: feature parity between training, Spark and serving, point-in-time correctness, the API and shadow path, the Kafka bridge's delivery guarantees, and the full train, register, serve and promote flow through MLflow. `make check` needs kubectl, kubeconform and promtool on the PATH; `make lint test` runs the Python checks alone.
 
 ## Repository layout
 
