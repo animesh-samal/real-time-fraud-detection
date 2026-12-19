@@ -251,3 +251,23 @@ def test_batch_retries_transient_errors():
     results = run_chunks(fake_api(calls, batch_status=[503]), [{"tx_id": "a"}], batch_size=10)
     assert [r["tx_id"] for r in results] == ["a"]
     assert calls == ["/score/batch", "/score/batch"]
+
+
+def test_short_batch_response_falls_back_without_double_counting():
+    from prometheus_client import REGISTRY
+
+    def handler(request):
+        body = json.loads(request.content)
+        result = {"score": 0.9, "is_fraud": True, "threshold": 0.5, "model_version": "v-short"}
+        if request.url.path == "/score/batch":  # one result for two events: malformed
+            return httpx.Response(200, json={"results": [{**result, "tx_id": body["transactions"][0]["tx_id"]}]})
+        return httpx.Response(200, json={**result, "tx_id": body["tx_id"]})
+
+    def fraud_fraud():
+        labels = {"model_version": "v-short", "decision": "fraud", "label": "fraud"}
+        return REGISTRY.get_sample_value("bridge_outcomes_total", labels) or 0.0
+
+    before = fraud_fraud()
+    results = run_chunks(handler, [{"tx_id": "a", "is_fraud": 1}, {"tx_id": "b", "is_fraud": 1}], batch_size=2)
+    assert [r["tx_id"] for r in results] == ["a", "b"]
+    assert fraud_fraud() - before == 2

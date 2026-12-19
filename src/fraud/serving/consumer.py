@@ -106,8 +106,11 @@ async def score_chunks(
                         await asyncio.sleep(backoff * 2**attempt)
                         continue
                     r.raise_for_status()
+                    # Pair every result before counting any, so a malformed response that
+                    # falls back to per-event scoring is not counted twice.
+                    pairs = list(zip(evs, r.json()["results"], strict=True))
                     out = []
-                    for ev, result in zip(evs, r.json()["results"], strict=True):
+                    for ev, result in pairs:
                         record_outcome(result, ev.get("is_fraud"))
                         out.append({**result, "label": ev.get("is_fraud")})
                     CONSUMED.labels(status="ok").inc(len(out))
