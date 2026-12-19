@@ -53,6 +53,7 @@
 <tr><td>Alerting</td><td><span class="tag yes">Built in</span></td><td>Unit-tested alert rules for the latency target, error rate, a missing model, a stalled pipeline and fraud-rate spikes</td></tr>
 <tr><td>Automated testing</td><td><span class="tag yes">Built in</span></td><td>Lint, type checks and unit tests on two Python versions, Kubernetes schema validation, alert-rule tests and a container smoke test on every change</td></tr>
 <tr><td>API key on the scoring endpoint</td><td><span class="tag yes">Built in</span></td><td>Optional bearer token, compared in constant time; off unless configured</td></tr>
+<tr><td>Request size limit</td><td><span class="tag yes">Built in</span></td><td>Bodies over 1 MB rejected with 413 before parsing; configurable</td></tr>
 <tr><td>API authentication</td><td><span class="tag cfg">At deployment</span></td><td>mTLS or OAuth 2.0 at your ingress or service mesh</td></tr>
 <tr><td>Encryption in transit</td><td><span class="tag cfg">At deployment</span></td><td>TLS for the event log, feature store and API through standard configuration</td></tr>
 <tr><td>Encryption at rest</td><td><span class="tag cfg">At deployment</span></td><td>Provided by your storage classes and cloud key management</td></tr>

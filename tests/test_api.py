@@ -220,3 +220,25 @@ def test_feature_age_is_exported(model_dir, monkeypatch):
         time.sleep(0.1)
         line = next(x for x in c.get("/metrics").text.splitlines() if x.startswith("fraud_feature_age_seconds "))
         assert 41 < float(line.split()[1]) < 50
+
+
+def test_full_batch_fits_the_body_limit(client):
+    full = {"transactions": [{**TX, "tx_id": f"t{i}", "name_orig": f"C{i:0>40}"} for i in range(1000)]}
+    assert len(json.dumps(full)) < 1024 * 1024
+    assert client.post("/score/batch", json=full).status_code == 200
+
+
+def test_oversized_bodies_are_rejected_before_parsing(client):
+    big = b'{"transactions": [' + b" " * (1024 * 1024) + b"]}"
+    r = client.post("/score/batch", content=big, headers={"content-type": "application/json"})
+    assert r.status_code == 413 and r.json() == {"detail": "request body too large"}
+
+    def chunked():  # no Content-Length: the limit must count the bytes received
+        yield b'{"transactions": ['
+        for _ in range(64):
+            yield b" " * 32 * 1024
+        yield b"]}"
+
+    r = client.post("/score/batch", content=chunked(), headers={"content-type": "application/json"})
+    assert r.status_code == 413
+    assert client.post("/score", json=TX).status_code == 200

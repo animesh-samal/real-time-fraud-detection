@@ -96,7 +96,7 @@ curl -s localhost:8000/score -H 'content-type: application/json' -d '{
 | `POST /score/batch` | Score up to 1,000 transactions in one call; the bridge sends batches of `SCORING_BATCH_SIZE` (100) |
 | `GET /models`, `/healthz`, `/readyz`, `/metrics` | Loaded versions, probes, Prometheus metrics |
 
-Set `SCORING_API_KEY` to require `Authorization: Bearer <key>` on the scoring endpoints; the bridge and the k6 test send it when the same variable is set.
+Set `SCORING_API_KEY` to require `Authorization: Bearer <key>` on the scoring endpoints; the bridge and the k6 test send it when the same variable is set. Request bodies over 1 MB are rejected with 413 before parsing (`MAX_BODY_BYTES`); a full batch of 1,000 events is about 270 KB.
 
 Load test:
 

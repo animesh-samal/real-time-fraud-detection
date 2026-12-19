@@ -133,6 +133,71 @@ async def watch_feature_age(features: FeatureStore, every: float) -> None:
         await asyncio.sleep(every)
 
 
+class BodySizeLimit:
+    """Reject request bodies over ``max_bytes`` with 413, before they are buffered and parsed.
+
+    Checks the declared Content-Length and also counts the bytes actually received, so a
+    chunked upload without a length cannot get around it. A full /score/batch of 1,000
+    events is about 270 KB, well inside the 1 MB default.
+    """
+
+    def __init__(self, app, max_bytes: int) -> None:
+        self.app, self.max_bytes = app, max_bytes
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        length = dict(scope["headers"]).get(b"content-length")
+        if length is not None and length.isdigit() and int(length) > self.max_bytes:
+            await self._reject(send)
+            return
+        received = 0
+        too_large = False
+
+        async def counting_receive():
+            nonlocal received, too_large
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > self.max_bytes:
+                    too_large = True  # stop reading; the app sees a disconnected client
+                    return {"type": "http.disconnect"}
+            return message
+
+        started = replaced = False
+
+        async def guarded_send(message) -> None:
+            # Whatever the app answers to a truncated body, the client gets the 413 instead.
+            nonlocal started, replaced
+            if not too_large or started:
+                started = started or message["type"] == "http.response.start"
+                await send(message)
+            elif not replaced:
+                replaced = True
+                await self._reject(send)
+
+        try:
+            await self.app(scope, counting_receive, guarded_send)
+        except Exception:
+            if not too_large:
+                raise
+        if too_large and not started and not replaced:  # the app gave up without answering
+            await self._reject(send)
+
+    @staticmethod
+    async def _reject(send) -> None:
+        body = b'{"detail":"request body too large"}'
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 413,
+                "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+            }
+        )
+        await send({"type": "http.response.body", "body": body})
+
+
 def create_app(feature_store: FeatureStore | None = None, model_store: ModelStore | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -156,6 +221,7 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
         await app.state.features.close()
 
     app = FastAPI(title="Fraud scoring", version="1.0.0", lifespan=lifespan)
+    app.add_middleware(BodySizeLimit, max_bytes=int(os.getenv("MAX_BODY_BYTES", str(1024 * 1024))))
 
     @app.post("/score", response_model=ScoreResponse, dependencies=[Depends(require_api_key)])
     async def score(
