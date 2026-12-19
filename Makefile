@@ -45,7 +45,12 @@ rollback:  ## Restore the previous champion
 dashboard:  ## Regenerate the Grafana dashboard JSON
 	$(PY) scripts/build_dashboard.py
 
+generate:  ## Rebuild every generated file: dashboard JSON, field guide HTML, sales site
+	$(PY) scripts/build_dashboard.py
+	$(PY) docs/_src/build.py
+	$(PY) site/_src/build.py
+
 kind:  ## Deploy to a local kind cluster
 	./scripts/kind-up.sh
 
-.PHONY: help install lint test check smoke up down loadtest promote rollback dashboard kind
+.PHONY: help install lint test check smoke up down loadtest promote rollback dashboard generate kind

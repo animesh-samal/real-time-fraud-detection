@@ -137,7 +137,7 @@ Each run writes the model file, its metrics and a model card (intended use, data
 | Job | Checks |
 |---|---|
 | test | ruff, format, mypy and pytest with an 85% coverage floor, on Python 3.12 and 3.13 |
-| manifests | Kubernetes schema (kubeconform), alert rules and their unit tests, dashboard PromQL (promtool), Compose file |
+| manifests | Kubernetes schema (kubeconform), alert rules and their unit tests, dashboard PromQL (promtool), Compose file, generated files (dashboard, field guide, site) match their sources |
 | smoke | Builds the serving image, boots it against Redis, scores a transaction, then holds 200 events/s with k6 under the 100 ms p95 target |
 | spark | Runs the streaming job's aggregation and checks every feature, read back through Redis, against the training features |
 | images | Builds all five images; pushes to GHCR on `main` |
@@ -147,8 +147,9 @@ Each run writes the model file, its metrics and a model card (intended use, data
 
 ```bash
 pip install -e ".[serving,training,producer,dev]"
-make check   # lint, types, tests with coverage, manifests and alert rules
-pre-commit install   # optional: run ruff, mypy and the dashboard generator on every commit
+make check      # lint, types, tests with coverage, manifests and alert rules
+make generate   # rebuild the dashboard JSON, field guide HTML and site after editing their sources
+pre-commit install  # optional: run ruff, mypy and the dashboard generator on every commit
 ```
 
 About 60 tests and 88% line coverage: feature parity between training, Spark and serving, point-in-time correctness, the API and shadow path, the Kafka bridge's delivery guarantees, and the full train, register, serve and promote flow through MLflow. `make check` needs kubectl, kubeconform and promtool on the PATH; `make lint test` runs the Python checks alone.

@@ -68,6 +68,16 @@ jobs:
           promtool check rules /tmp/dashboard-rules.yml
       - name: Compose file
         run: docker compose config -q
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Generated files are up to date (dashboard, field guide HTML, sales site)
+        run: |
+          pip install -q markdown==3.11.4 pygments==2.21.0
+          python scripts/build_dashboard.py
+          python docs/_src/build.py
+          python site/_src/build.py
+          git diff --exit-code --stat || { echo "Rebuild and commit the generated files listed above."; exit 1; }
 
   spark:
     # Runs the streaming job's own transformations on a batch DataFrame and checks that
