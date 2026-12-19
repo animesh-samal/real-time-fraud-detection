@@ -120,7 +120,7 @@ Promotion is idempotent: running it again leaves the rollback target intact.
 ./scripts/kind-up.sh
 ```
 
-Creates a kind cluster, builds and loads the images, and applies `k8s/` with Kustomize. The scoring Deployment runs two replicas behind a Service with a CPU-based HorizontalPodAutoscaler and a PodDisruptionBudget, uses startup, readiness and liveness probes and a preStop drain for zero-error rollouts, and runs as non-root with all capabilities dropped. Prometheus discovers pods through annotations. The same ports as Compose are mapped to localhost.
+Creates a kind cluster with metrics-server (for the autoscaler), builds and loads the images, and applies `k8s/` with Kustomize. The scoring Deployment runs two replicas behind a Service with a CPU-based HorizontalPodAutoscaler and a PodDisruptionBudget, uses startup, readiness and liveness probes and a preStop drain for zero-error rollouts, and runs as non-root with all capabilities dropped. Prometheus discovers pods through annotations. The same ports as Compose are mapped to localhost.
 
 ## Training
 

@@ -245,8 +245,8 @@ With 2 pods at 140% of their request: ceil(2 × 140 / 70) = **4 pods**. Why 70% 
 
 [[sim:k8s]]
 
-:::warn kind needs metrics-server for the HPA
-The HPA reads CPU usage from the **metrics-server** add-on, which managed clouds install by default but kind does not. Without it, `kubectl get hpa` shows `<unknown>` and the HPA never scales. Install it with the manifest from the metrics-server GitHub releases and add the `--kubelet-insecure-tls` argument for kind. Everything else in the platform works without it.
+:::note kind needs metrics-server for the HPA
+The HPA reads CPU usage from the **metrics-server** add-on, which managed clouds install by default but kind does not. Without it, `kubectl get hpa` shows `<unknown>` and the HPA never scales. `scripts/kind-up.sh` installs it for you, pinned to a release, and adds the `--kubelet-insecure-tls` argument because kind's kubelets use self-signed certificates. Never use that flag on a real cluster.
 :::
 
 ### Recreate versus rolling
