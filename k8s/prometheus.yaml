@@ -58,6 +58,7 @@ data:
             labels: { severity: page }
             annotations:
               summary: Scoring p95 latency is above the 100 ms target
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#scoringlatencyhigh
               description: "p95 is {{ $value | humanizeDuration }} over the last 5 minutes."
 
           - alert: ScoringErrorRateHigh
@@ -68,6 +69,7 @@ data:
             labels: { severity: page }
             annotations:
               summary: More than 1% of scoring requests are failing
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#scoringerrorratehigh
               description: "{{ $value | humanizePercentage }} of requests failed (no model, feature store down, or rejected)."
 
           - alert: ChampionModelMissing
@@ -76,6 +78,7 @@ data:
             labels: { severity: page }
             annotations:
               summary: No scoring pod has a champion model loaded
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#championmodelmissing
               description: Check the MLflow registry and the champion alias.
 
           - alert: PipelineStalled
@@ -86,6 +89,7 @@ data:
             labels: { severity: page }
             annotations:
               summary: Transactions are produced but none are being scored
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#pipelinestalled
               description: Check the Kafka bridge and the scoring service.
 
           - alert: FraudRateSpike
@@ -98,6 +102,7 @@ data:
             labels: { severity: ticket }
             annotations:
               summary: Flagged-as-fraud rate is over 3x its 6-hour baseline
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#fraudratespike
               description: Either an attack is under way or the model or its features have drifted.
 
           - alert: ShadowDisagreementHigh
@@ -108,6 +113,7 @@ data:
             labels: { severity: ticket }
             annotations:
               summary: Challenger disagrees with the champion on more than 5% of events
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#shadowdisagreementhigh
               description: Review the challenger before promoting it.
 
           - alert: BridgeMalformedMessages
@@ -116,6 +122,7 @@ data:
             labels: { severity: ticket }
             annotations:
               summary: The Kafka bridge is skipping malformed messages
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#bridgemalformedmessages
               description: An upstream producer is writing payloads that are not transaction JSON.
 ---
 apiVersion: apps/v1

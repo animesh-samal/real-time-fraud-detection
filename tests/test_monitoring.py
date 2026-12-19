@@ -24,13 +24,16 @@ def test_both_prometheus_configs_load_the_rules():
     assert compose["rule_files"] == k8s["rule_files"] == ["/etc/prometheus/alerts.yml"]
 
 
-def test_every_alert_has_severity_and_summary():
+def test_every_alert_has_severity_summary_and_runbook():
     rules = yaml.safe_load((ROOT / "monitoring/prometheus/alerts.yml").read_text())
     alerts = [r for g in rules["groups"] for r in g["rules"]]
+    runbook = (ROOT / "docs/runbook.md").read_text()
     assert alerts
     for r in alerts:
         assert r["labels"]["severity"] in {"page", "ticket"}, r["alert"]
         assert r["annotations"]["summary"], r["alert"]
+        anchor = r["annotations"]["runbook_url"].rsplit("#", 1)[1]
+        assert f"## {r['alert']}" in runbook and anchor == r["alert"].lower(), r["alert"]
 
 
 def test_dashboard_is_generated_from_script():

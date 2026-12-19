@@ -231,6 +231,7 @@ Dashboards need a human looking. **Alerting rules** evaluate PromQL continuously
 - `expr` is ordinary PromQL. The alert is **pending** while it is true and **firing** once it has stayed true for the whole `for` duration, so a single slow scrape does not wake anyone.
 - `labels.severity` says how urgent it is. Here `page` means a person should act now; `ticket` means look at it during working hours.
 - `annotations` are the human-readable message, and can include the value: `{{ $value | humanizeDuration }}`.
+- `runbook_url` points to the alert's section of `docs/runbook.md`: what the alert means, what to check first and how to fix it. An alert that pages someone at 3 a.m. without saying what to do next is half an alert. A test checks that every rule has a runbook section.
 
 | Alert | Fires when | Severity |
 |---|---|---|

@@ -277,6 +277,7 @@
 <li><code>expr</code> is ordinary PromQL. The alert is <strong>pending</strong> while it is true and <strong>firing</strong> once it has stayed true for the whole <code>for</code> duration, so a single slow scrape does not wake anyone.</li>
 <li><code>labels.severity</code> says how urgent it is. Here <code>page</code> means a person should act now; <code>ticket</code> means look at it during working hours.</li>
 <li><code>annotations</code> are the human-readable message, and can include the value: <code>{{ $value | humanizeDuration }}</code>.</li>
+<li><code>runbook_url</code> points to the alert&rsquo;s section of <code>docs/runbook.md</code>: what the alert means, what to check first and how to fix it. An alert that pages someone at 3 a.m. without saying what to do next is half an alert. A test checks that every rule has a runbook section.</li>
 </ul>
 <table>
 <thead>

@@ -24,6 +24,7 @@ tests:
           - exp_labels: { severity: page }
             exp_annotations:
               summary: Scoring p95 latency is above the 100 ms target
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#scoringlatencyhigh
               description: "p95 is 242.5ms over the last 5 minutes."
 
   - name: fast scoring does not alert
@@ -56,6 +57,7 @@ tests:
           - exp_labels: { severity: page }
             exp_annotations:
               summary: No scoring pod has a champion model loaded
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#championmodelmissing
               description: Check the MLflow registry and the champion alias.
       - eval_time: 6m
         alertname: PipelineStalled
@@ -63,6 +65,7 @@ tests:
           - exp_labels: { severity: page }
             exp_annotations:
               summary: Transactions are produced but none are being scored
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#pipelinestalled
               description: Check the Kafka bridge and the scoring service.
       - eval_time: 8m
         alertname: ScoringErrorRateHigh
@@ -70,4 +73,5 @@ tests:
           - exp_labels: { severity: page }
             exp_annotations:
               summary: More than 1% of scoring requests are failing
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#scoringerrorratehigh
               description: "100% of requests failed (no model, feature store down, or rejected)."
