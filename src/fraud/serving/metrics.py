@@ -32,3 +32,8 @@ SHADOW_SCORE_DELTA = Histogram(
 MODEL_INFO = Gauge(
     "fraud_model_info", "Loaded model version per role", ["role", "version"], multiprocess_mode="livemax"
 )
+EVENT_AGE = Histogram(
+    "fraud_event_age_seconds",
+    "Time from the transaction's event time to its scoring: queueing in Kafka plus the bridge",
+    buckets=(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0, 300.0),
+)

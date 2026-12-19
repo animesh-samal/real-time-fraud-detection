@@ -326,6 +326,15 @@
           },
           "expr": "histogram_quantile(0.95, sum(rate(fraud_feature_fetch_seconds_bucket[1m])) by (le))",
           "legendFormat": "feature fetch p95"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum(rate(fraud_event_age_seconds_bucket[1m])) by (le))",
+          "legendFormat": "event age p95 (event to decision)"
         }
       ],
       "fieldConfig": {

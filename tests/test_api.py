@@ -138,3 +138,17 @@ def test_api_key_is_enforced_only_when_configured(client, monkeypatch):
     ok = client.post("/score", json=TX, headers={"Authorization": "Bearer s3cret"})
     assert ok.status_code == 200
     assert client.get("/healthz").status_code == 200  # probes never need the key
+
+
+def test_event_age_is_recorded_for_live_events(client):
+    import time
+
+    def count():
+        text = client.get("/metrics").text
+        line = next((x for x in text.splitlines() if x.startswith("fraud_event_age_seconds_count")), "x 0")
+        return float(line.split()[1])
+
+    before = count()
+    client.post("/score", json={**TX, "ts": time.time() - 0.2})
+    client.post("/score", json=TX)  # historical replay timestamp: not an event age
+    assert count() == before + 1

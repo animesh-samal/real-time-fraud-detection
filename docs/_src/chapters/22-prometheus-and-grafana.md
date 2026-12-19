@@ -205,7 +205,7 @@ The first file creates the Prometheus data source; `access: proxy` means Grafana
 | Flagged as fraud (champion) | fraud predictions ÷ all champion predictions | ML behaviour |
 | Champion / challenger disagreement | disagreements ÷ comparisons | ML behaviour |
 | Throughput | scored, produced (`producer_events_total`), bridged (`bridge_events_total`), and errors (`status!="ok"`) | traffic, errors |
-| Service latency | p50, p95, p99 of the service, plus p95 of the Redis fetch | latency, saturation |
+| Service latency | p50, p95, p99 of the service, p95 of the Redis fetch, and p95 event age (event time to decision, so Kafka and bridge queueing show up too) | latency, saturation |
 | Fraud rate by model | the flag rate, `by (role)` | ML behaviour |
 | Shadow disagreement rate | overall and split by champion decision | ML behaviour |
 | Inference latency p95 | `by (le, role)` | latency |

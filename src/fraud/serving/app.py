@@ -155,6 +155,9 @@ def create_app(feature_store: FeatureStore | None = None, model_store: ModelStor
 
         m.REQUESTS.labels(status="ok").inc()
         m.LATENCY.observe(time.perf_counter() - t0)
+        age = time.time() - tx.ts
+        if 0 <= age < 86_400:  # replays of historical event times would only add noise
+            m.EVENT_AGE.observe(age)
         return ScoreResponse(
             tx_id=tx.tx_id,
             score=s,
