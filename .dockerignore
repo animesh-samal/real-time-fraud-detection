@@ -10,3 +10,7 @@ loadtest
 .pytest_cache
 .ruff_cache
 .venv
+docs
+site
+tests
+scripts
