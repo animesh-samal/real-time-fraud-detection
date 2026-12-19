@@ -22,22 +22,47 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    name: test (python ${{ matrix.python }})
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: ${{ matrix.python }}
           cache: pip
       - run: pip install -e ".[serving,training,producer,dev]"
       - run: ruff check src tests
+      - run: ruff format --check src tests
       - run: pytest -q
-      - name: Validate deployment manifests
+
+  manifests:
+    runs-on: ubuntu-latest
+    env:
+      KUBECONFORM_VERSION: v0.8.0
+      PROMETHEUS_VERSION: 3.5.0
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install kubeconform and promtool
         run: |
-          kubectl kustomize k8s > /dev/null
-          docker compose config -q
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz \
+            | tar xz -C /usr/local/bin kubeconform
+          curl -sSL https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz \
+            | tar xz --strip-components=1 -C /usr/local/bin prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool
+      - name: Kubernetes manifests (render and validate against the API schema)
+        run: kubectl kustomize k8s | kubeconform -strict -summary -kubernetes-version 1.33.0 -
+      - name: Prometheus config, alert rules and rule unit tests
+        run: |
+          promtool check config --syntax-only monitoring/prometheus/prometheus.yml
+          promtool check rules monitoring/prometheus/alerts.yml
+          cd monitoring/prometheus && promtool test rules alerts.test.yml
+      - name: Compose file
+        run: docker compose config -q
 
   images:
-    needs: test
+    needs: [test, manifests]
     runs-on: ubuntu-latest
     permissions:
       contents: read

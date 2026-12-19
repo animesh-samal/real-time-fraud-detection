@@ -1,0 +1,73 @@
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+
+tests:
+  - name: slow scoring pages after 5 minutes
+    interval: 1m
+    input_series:
+      # Every request lands in the 0.25 s bucket: p95 is well over 100 ms.
+      - series: 'fraud_score_latency_seconds_bucket{le="0.1"}'
+        values: "0x15"
+      - series: 'fraud_score_latency_seconds_bucket{le="0.25"}'
+        values: "0+600x15"
+      - series: 'fraud_score_latency_seconds_bucket{le="+Inf"}'
+        values: "0+600x15"
+      - series: 'fraud_model_info{role="champion",version="3"}'
+        values: "1x15"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ScoringLatencyHigh
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: ScoringLatencyHigh
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: Scoring p95 latency is above the 100 ms target
+              description: "p95 is 242.5ms over the last 5 minutes."
+
+  - name: fast scoring does not alert
+    interval: 1m
+    input_series:
+      - series: 'fraud_score_latency_seconds_bucket{le="0.05"}'
+        values: "0+600x15"
+      - series: 'fraud_score_latency_seconds_bucket{le="0.1"}'
+        values: "0+600x15"
+      - series: 'fraud_score_latency_seconds_bucket{le="+Inf"}'
+        values: "0+600x15"
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ScoringLatencyHigh
+        exp_alerts: []
+
+  - name: missing champion and stalled pipeline
+    interval: 1m
+    input_series:
+      - series: 'producer_events_total'
+        values: "0+12000x10"
+      - series: 'fraud_score_requests_total{status="no_model"}'
+        values: "0+12000x10"
+      - series: 'fraud_score_requests_total{status="ok"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ChampionModelMissing
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: No scoring pod has a champion model loaded
+              description: Check the MLflow registry and the champion alias.
+      - eval_time: 6m
+        alertname: PipelineStalled
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: Transactions are produced but none are being scored
+              description: Check the Kafka bridge and the scoring service.
+      - eval_time: 8m
+        alertname: ScoringErrorRateHigh
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: More than 1% of scoring requests are failing
+              description: "100% of requests returned an error (no model or feature store down)."

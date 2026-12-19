@@ -249,6 +249,15 @@
           },
           "expr": "sum(rate(fraud_score_requests_total{status!=\"ok\"}[1m]))",
           "legendFormat": "errors"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(bridge_events_total{status!=\"ok\"}[1m])) by (status)",
+          "legendFormat": "bridge {{status}}"
         }
       ],
       "fieldConfig": {
@@ -537,6 +546,45 @@
             "uid": "prometheus"
           },
           "expr": "max(fraud_model_info) by (role, version)",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {}
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Firing alerts (monitoring/prometheus/alerts.yml)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(ALERTS{alertstate=\"firing\"}) by (alertname, severity)",
           "legendFormat": "",
           "format": "table",
           "instant": true

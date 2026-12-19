@@ -1,0 +1,70 @@
+# Alerting rules for the scoring pipeline. Unit tests: monitoring/prometheus/alerts.test.yml
+# (promtool test rules). Keep k8s/prometheus.yaml in sync; tests/test_monitoring.py checks it.
+groups:
+  - name: fraud-scoring
+    rules:
+      - alert: ScoringLatencyHigh
+        expr: histogram_quantile(0.95, sum(rate(fraud_score_latency_seconds_bucket[5m])) by (le)) > 0.1
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: Scoring p95 latency is above the 100 ms target
+          description: "p95 is {{ $value | humanizeDuration }} over the last 5 minutes."
+
+      - alert: ScoringErrorRateHigh
+        expr: >
+          sum(rate(fraud_score_requests_total{status!="ok"}[5m]))
+          / sum(rate(fraud_score_requests_total[5m])) > 0.01
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: More than 1% of scoring requests are failing
+          description: "{{ $value | humanizePercentage }} of requests returned an error (no model or feature store down)."
+
+      - alert: ChampionModelMissing
+        expr: absent(fraud_model_info{role="champion"} == 1)
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: No scoring pod has a champion model loaded
+          description: Check the MLflow registry and the champion alias.
+
+      - alert: PipelineStalled
+        expr: >
+          sum(rate(producer_events_total[2m])) > 0
+          and on() sum(rate(fraud_score_requests_total{status="ok"}[2m])) == 0
+        for: 3m
+        labels: { severity: page }
+        annotations:
+          summary: Transactions are produced but none are being scored
+          description: Check the Kafka bridge and the scoring service.
+
+      - alert: FraudRateSpike
+        expr: >
+          (sum(rate(fraud_predictions_total{role="champion",decision="fraud"}[5m]))
+            / sum(rate(fraud_predictions_total{role="champion"}[5m])))
+          > 3 * (sum(rate(fraud_predictions_total{role="champion",decision="fraud"}[6h]))
+            / sum(rate(fraud_predictions_total{role="champion"}[6h])))
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: Flagged-as-fraud rate is over 3x its 6-hour baseline
+          description: Either an attack is under way or the model or its features have drifted.
+
+      - alert: ShadowDisagreementHigh
+        expr: >
+          sum(rate(fraud_shadow_disagreements_total[15m]))
+          / sum(rate(fraud_shadow_comparisons_total[15m])) > 0.05
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          summary: Challenger disagrees with the champion on more than 5% of events
+          description: Review the challenger before promoting it.
+
+      - alert: BridgeMalformedMessages
+        expr: sum(rate(bridge_events_total{status="bad_message"}[5m])) > 0
+        for: 5m
+        labels: { severity: ticket }
+        annotations:
+          summary: The Kafka bridge is skipping malformed messages
+          description: An upstream producer is writing payloads that are not transaction JSON.

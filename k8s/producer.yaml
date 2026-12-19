@@ -12,6 +12,10 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8001"
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - name: producer
           image: fraud-producer
@@ -22,6 +26,9 @@ spec:
             - { name: RATE, value: "200" }
             - { name: ROWS, value: "200000" }
             - { name: LOOP, value: "true" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
           resources:
             requests: { cpu: 100m, memory: 512Mi }
             limits: { memory: 1Gi }

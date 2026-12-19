@@ -50,6 +50,7 @@ panel("timeseries", "Throughput", [
     ("sum(rate(producer_events_total[1m]))", "produced"),
     ('sum(rate(bridge_events_total{status="ok"}[1m]))', "bridged"),
     ('sum(rate(fraud_score_requests_total{status!="ok"}[1m]))', "errors"),
+    ('sum(rate(bridge_events_total{status!="ok"}[1m])) by (status)', "bridge {{status}}"),
 ], 0, 4, 12, 8, "reqps")
 panel("timeseries", "Service latency", [
     ("histogram_quantile(0.50, sum(rate(fraud_score_latency_seconds_bucket[1m])) by (le))", "p50"),
@@ -74,6 +75,11 @@ panel("timeseries", "Score delta |challenger - champion|", [
     ("histogram_quantile(0.95, sum(rate(fraud_shadow_score_abs_delta_bucket[5m])) by (le))", "p95"),
 ], 0, 20, 12, 8)
 panel("table", "Loaded models", [("max(fraud_model_info) by (role, version)", "")], 12, 20, 12, 8,
+      transformations=[{"id": "labelsToFields", "options": {}}])
+panels[-1]["targets"][0].update({"format": "table", "instant": True})
+
+panel("table", "Firing alerts (monitoring/prometheus/alerts.yml)",
+      [('max(ALERTS{alertstate="firing"}) by (alertname, severity)', "")], 0, 28, 24, 6,
       transformations=[{"id": "labelsToFields", "options": {}}])
 panels[-1]["targets"][0].update({"format": "table", "instant": True})
 

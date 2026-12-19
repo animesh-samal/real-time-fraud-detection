@@ -3,7 +3,7 @@ import json
 
 import httpx
 
-from fraud.serving.consumer import decode, score_batch
+from fraud.serving.consumer import decode, process, score_batch
 
 
 class Msg:
@@ -44,3 +44,76 @@ def test_score_batch_keeps_successes_and_attaches_labels():
             return await score_batch(client, "http://scoring/score", events, asyncio.Semaphore(4))
 
     assert asyncio.run(go()) == [{"tx_id": "ok", "score": 0.9, "label": 1}]
+
+
+def test_transient_failures_are_retried():
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(503)
+        return httpx.Response(200, json={"tx_id": "t", "score": 0.1})
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await score_batch(client, "http://s/score", [{"tx_id": "t"}], asyncio.Semaphore(1), backoff=0)
+
+    assert asyncio.run(go()) == [{"tx_id": "t", "score": 0.1, "label": None}]
+    assert calls["n"] == 2
+
+
+def test_client_errors_are_not_retried():
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        return httpx.Response(422)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await score_batch(client, "http://s/score", [{"tx_id": "t"}], asyncio.Semaphore(1), backoff=0)
+
+    assert asyncio.run(go()) == [] and calls["n"] == 1
+
+
+class FakeProducer:
+    def __init__(self, log):
+        self.log = log
+
+    def produce(self, topic, key, value):
+        self.log.append(("produce", key))
+
+    def flush(self, timeout):
+        self.log.append(("flush",))
+
+
+class FakeConsumer:
+    def __init__(self, log):
+        self.log = log
+
+    def commit(self, asynchronous):
+        self.log.append(("commit", asynchronous))
+
+
+def test_offsets_committed_after_results_are_flushed():
+    log = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"tx_id": json.loads(request.content)["tx_id"], "score": 0.5})
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            msgs = [Msg(json.dumps({"tx_id": "a"}).encode()), Msg(b"junk", offset=1)]
+            return await process(
+                msgs, FakeConsumer(log), FakeProducer(log), client, "http://s/score", "scores", asyncio.Semaphore(2)
+            )
+
+    assert asyncio.run(go()) == 1
+    assert log == [("produce", "a"), ("flush",), ("commit", False)]
+
+
+def test_empty_poll_commits_nothing():
+    log = []
+    assert asyncio.run(process([], FakeConsumer(log), FakeProducer(log), None, "", "scores", None)) == 0
+    assert log == []

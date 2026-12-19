@@ -1,4 +1,7 @@
-"""Bridge from Kafka to the scoring API: consumes transactions, scores them, publishes results."""
+"""Bridge from Kafka to the scoring API: consumes transactions, scores them, publishes results.
+
+Delivery is at-least-once: offsets are committed after each batch is scored and published.
+"""
 
 from __future__ import annotations
 
@@ -16,20 +19,54 @@ log = logging.getLogger("scorer-bridge")
 CONSUMED = Counter("bridge_events_total", "Transactions consumed and sent for scoring", ["status"])
 
 
-async def score_batch(client: httpx.AsyncClient, url: str, events: list[dict], sem: asyncio.Semaphore) -> list[dict]:
+async def score_batch(
+    client: httpx.AsyncClient,
+    url: str,
+    events: list[dict],
+    sem: asyncio.Semaphore,
+    retries: int = 2,
+    backoff: float = 0.05,
+) -> list[dict]:
+    """Score events concurrently. Transient failures (5xx, timeouts) are retried with backoff."""
+
     async def one(ev: dict) -> dict | None:
         async with sem:
-            try:
-                r = await client.post(url, json=ev)
-                r.raise_for_status()
-                CONSUMED.labels(status="ok").inc()
-                return {**r.json(), "label": ev.get("is_fraud")}
-            except Exception as exc:
-                CONSUMED.labels(status="error").inc()
-                log.debug("score failed for %s: %s", ev.get("tx_id"), exc)
-                return None
+            for attempt in range(retries + 1):
+                try:
+                    r = await client.post(url, json=ev)
+                    if r.status_code >= 500 and attempt < retries:
+                        raise httpx.HTTPStatusError("retryable", request=r.request, response=r)
+                    r.raise_for_status()
+                    CONSUMED.labels(status="ok").inc()
+                    return {**r.json(), "label": ev.get("is_fraud")}
+                except (httpx.TransportError, httpx.HTTPStatusError) as exc:
+                    retryable = isinstance(exc, httpx.TransportError) or exc.response.status_code >= 500
+                    if retryable and attempt < retries:
+                        await asyncio.sleep(backoff * 2**attempt)
+                        continue
+                    CONSUMED.labels(status="error").inc()
+                    log.debug("score failed for %s: %s", ev.get("tx_id"), exc)
+                    return None
+            return None
 
     return [r for r in await asyncio.gather(*(one(e) for e in events)) if r is not None]
+
+
+async def process(msgs, consumer, producer, client: httpx.AsyncClient, url: str, out_topic: str, sem) -> int:
+    """Score one polled batch, publish the results, then commit the batch's offsets.
+
+    Offsets are committed only after results are handed to the producer and flushed, so a
+    crash replays the batch rather than losing it (at-least-once). Downstream consumers of
+    the scores topic deduplicate on ``tx_id``.
+    """
+    if not msgs:
+        return 0
+    results = await score_batch(client, url, decode(msgs), sem)
+    for res in results:
+        producer.produce(out_topic, key=res["tx_id"], value=json.dumps(res))
+    await asyncio.to_thread(producer.flush, 10)
+    await asyncio.to_thread(consumer.commit, asynchronous=False)
+    return len(results)
 
 
 def decode(msgs) -> list[dict]:
@@ -56,7 +93,7 @@ async def run(a) -> None:
             "bootstrap.servers": a.bootstrap,
             "group.id": a.group,
             "auto.offset.reset": "latest",
-            "enable.auto.commit": True,
+            "enable.auto.commit": False,
         }
     )
     consumer.subscribe([a.topic])
@@ -67,12 +104,7 @@ async def run(a) -> None:
         async with httpx.AsyncClient(timeout=2.0, limits=limits) as client:
             while True:
                 msgs = await asyncio.to_thread(consumer.consume, 500, 0.5)
-                events = decode(msgs)
-                if not events:
-                    continue
-                for res in await score_batch(client, a.url, events, sem):
-                    producer.produce(a.out_topic, key=res["tx_id"], value=json.dumps(res))
-                producer.poll(0)
+                await process(msgs, consumer, producer, client, a.url, a.out_topic, sem)
     finally:
         producer.flush(5)
         consumer.close()

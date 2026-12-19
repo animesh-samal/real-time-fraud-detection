@@ -12,6 +12,10 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8000"
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - name: scoring
           image: fraud-serving
@@ -22,12 +26,23 @@ spec:
             - { name: MODEL_REFRESH_SECONDS, value: "30" }
             - { name: PROMETHEUS_MULTIPROC_DIR, value: /tmp/prometheus }
           ports: [{ containerPort: 8000, name: http }]
+          startupProbe:
+            # The first model download from MLflow can take a while; don't let liveness kill it.
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
           readinessProbe:
             httpGet: { path: /readyz, port: http }
             periodSeconds: 5
           livenessProbe:
             httpGet: { path: /healthz, port: http }
             periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          lifecycle:
+            # Let the Service drop this pod from its endpoints before uvicorn stops accepting.
+            preStop: { sleep: { seconds: 5 } }
           resources:
             requests: { cpu: 500m, memory: 512Mi }
             limits: { memory: 1Gi }
@@ -44,6 +59,14 @@ spec:
   type: NodePort
   selector: { app: scoring }
   ports: [{ port: 8000, targetPort: http, nodePort: 30080 }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: scoring
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: scoring } }
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
