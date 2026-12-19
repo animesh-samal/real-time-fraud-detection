@@ -57,13 +57,36 @@ def load_paysim(path: str | Path, seed: int = 7) -> pd.DataFrame:
 
 
 def load(path: str | Path) -> pd.DataFrame:
+    """Load a public PaySim CSV, or a CSV or parquet file already in this project's schema."""
     path = Path(path)
     if path.suffix == ".parquet":
-        return pd.read_parquet(path)
+        return validate(pd.read_parquet(path), str(path))
     head = pd.read_csv(path, nrows=1)
     if "nameOrig" in head.columns:
         return load_paysim(path)
-    return pd.read_csv(path)
+    return validate(pd.read_csv(path), str(path))
+
+
+def validate(df: pd.DataFrame, source: str = "data") -> pd.DataFrame:
+    """Fail early, with a readable message, on data the pipeline cannot use."""
+    missing = [c for c in COLUMNS if c not in df.columns]
+    if missing:
+        raise ValueError(f"{source} is missing columns {missing}; expected PaySim's CSV or {COLUMNS}")
+    problems = []
+    if df["ts"].isna().any():
+        problems.append("missing timestamps")
+    if (df["amount"] < 0).any():
+        problems.append("negative amounts")
+    unknown = set(df["type"].unique()) - set(TYPE_P)
+    if unknown:
+        problems.append(f"unknown transaction types {sorted(unknown)}")
+    if not set(df["is_fraud"].unique()) <= {0, 1}:
+        problems.append("is_fraud must be 0 or 1")
+    if problems:
+        raise ValueError(f"{source}: " + "; ".join(problems))
+    if not df["ts"].is_monotonic_increasing:
+        df = df.sort_values("ts", kind="stable").reset_index(drop=True)
+    return df
 
 
 # Type mix and amount scale roughly follow the published PaySim statistics.

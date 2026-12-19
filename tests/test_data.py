@@ -54,3 +54,22 @@ def test_time_split_never_trains_on_the_future(small_df):
     assert not (train & val).any() and not (val & test).any() and (train | val | test).all()
     ts = small_df["ts"]
     assert ts[train].max() <= ts[val].min() and ts[val].max() <= ts[test].min()
+
+
+def test_load_rejects_unusable_files(tmp_path):
+    import pytest
+
+    good = paysim.generate(n=2_000, n_steps=24, seed=2)
+    path = tmp_path / "ok.parquet"
+    good.sample(frac=1.0, random_state=0).to_parquet(path)  # shuffled on purpose
+    assert paysim.load(path)["ts"].is_monotonic_increasing
+
+    bad = tmp_path / "bad.csv"
+    good.drop(columns=["name_dest"]).to_csv(bad, index=False)
+    with pytest.raises(ValueError, match="missing columns"):
+        paysim.load(bad)
+
+    weird = tmp_path / "weird.csv"
+    good.assign(type="WIRE", amount=-1.0).to_csv(weird, index=False)
+    with pytest.raises(ValueError, match="negative amounts.*unknown transaction types"):
+        paysim.load(weird)
