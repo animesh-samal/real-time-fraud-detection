@@ -1,0 +1,30 @@
+# pip install -e ".[dev]" && pre-commit install
+# Local hooks use the tool versions pinned in pyproject.toml, so commits and CI agree.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix
+        language: system
+        types: [python]
+        files: ^(src|tests)/
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format
+        language: system
+        types: [python]
+        files: ^(src|tests)/
+      - id: mypy
+        name: mypy
+        entry: mypy src
+        language: system
+        types: [python]
+        files: ^src/
+        pass_filenames: false
+      - id: dashboard
+        name: dashboard JSON is generated
+        entry: python scripts/build_dashboard.py
+        language: system
+        files: ^(scripts/build_dashboard\.py|monitoring/grafana/dashboards/fraud\.json)$
+        pass_filenames: false

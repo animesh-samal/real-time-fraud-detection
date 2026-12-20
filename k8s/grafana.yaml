@@ -17,6 +17,9 @@ spec:
             - { name: GF_AUTH_ANONYMOUS_ORG_ROLE, value: Admin }
             - { name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH, value: /var/lib/grafana/dashboards/fraud.json }
           ports: [{ containerPort: 3000 }]
+          readinessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            periodSeconds: 5
           resources:
             requests: { cpu: 100m, memory: 128Mi }
             limits: { memory: 512Mi }

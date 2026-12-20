@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "fraud"
 version = "1.0.0"
 description = "Real-time fraud detection: streaming features, LightGBM scoring, shadow deployment."
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
   "numpy>=2.0",
   "pandas>=2.2",
@@ -40,6 +40,10 @@ dev = [
   "pytest==9.2.0",
   "fakeredis==2.41.0",
   "ruff==0.17.6",
+  "pyyaml==6.0.5",
+  "mypy==2.5.0",
+  "pytest-cov==7.1.0",
+  "pre-commit==4.7.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -49,9 +53,19 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[tool.coverage.run]
+source = ["fraud"]
+# Needs a Spark runtime; covered by tests/test_spark_job.py in its own CI job.
+omit = ["*/fraud/streaming/feature_job.py"]
+
 [tool.ruff]
 line-length = 120
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

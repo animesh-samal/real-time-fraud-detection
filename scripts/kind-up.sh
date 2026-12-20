@@ -8,6 +8,15 @@ IMAGES=(fraud-serving fraud-training fraud-producer fraud-spark fraud-mlflow)
 
 kind get clusters | grep -qx "$CLUSTER" || kind create cluster --config k8s/kind-config.yaml
 
+# The HorizontalPodAutoscaler needs CPU metrics. Managed clusters ship metrics-server; kind
+# does not, and its kubelets use self-signed certificates, hence --kubelet-insecure-tls.
+METRICS_SERVER_VERSION=${METRICS_SERVER_VERSION:-v0.9.2}
+if ! kubectl -n kube-system get deploy metrics-server >/dev/null 2>&1; then
+  kubectl apply -f "https://github.com/kubernetes-sigs/metrics-server/releases/download/${METRICS_SERVER_VERSION}/components.yaml"
+  kubectl -n kube-system patch deployment metrics-server --type=json \
+    -p '[{"op": "add", "path": "/spec/template/spec/containers/0/args/-", "value": "--kubelet-insecure-tls"}]'
+fi
+
 docker build -f docker/python.Dockerfile --build-arg EXTRAS=serving -t fraud-serving:dev .
 docker build -f docker/python.Dockerfile --build-arg EXTRAS=training -t fraud-training:dev .
 docker build -f docker/python.Dockerfile --build-arg EXTRAS=producer -t fraud-producer:dev .

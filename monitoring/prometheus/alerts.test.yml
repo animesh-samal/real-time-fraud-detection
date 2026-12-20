@@ -1,0 +1,109 @@
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+
+tests:
+  - name: slow scoring pages after 5 minutes
+    interval: 1m
+    input_series:
+      # Every request lands in the 0.25 s bucket: p95 is well over 100 ms.
+      - series: 'fraud_score_latency_seconds_bucket{le="0.1"}'
+        values: "0x15"
+      - series: 'fraud_score_latency_seconds_bucket{le="0.25"}'
+        values: "0+600x15"
+      - series: 'fraud_score_latency_seconds_bucket{le="+Inf"}'
+        values: "0+600x15"
+      - series: 'fraud_model_info{role="champion",version="3"}'
+        values: "1x15"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ScoringLatencyHigh
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: ScoringLatencyHigh
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: Scoring p95 latency is above the 100 ms target
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#scoringlatencyhigh
+              description: "p95 is 242.5ms over the last 5 minutes."
+
+  - name: fast scoring does not alert
+    interval: 1m
+    input_series:
+      - series: 'fraud_score_latency_seconds_bucket{le="0.05"}'
+        values: "0+600x15"
+      - series: 'fraud_score_latency_seconds_bucket{le="0.1"}'
+        values: "0+600x15"
+      - series: 'fraud_score_latency_seconds_bucket{le="+Inf"}'
+        values: "0+600x15"
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ScoringLatencyHigh
+        exp_alerts: []
+
+  - name: missing champion and stalled pipeline
+    interval: 1m
+    input_series:
+      - series: 'producer_events_total'
+        values: "0+12000x10"
+      - series: 'fraud_score_requests_total{status="no_model"}'
+        values: "0+12000x10"
+      - series: 'fraud_score_requests_total{status="ok"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ChampionModelMissing
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: No scoring pod has a champion model loaded
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#championmodelmissing
+              description: Check the MLflow registry and the champion alias.
+      - eval_time: 6m
+        alertname: PipelineStalled
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: Transactions are produced but none are being scored
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#pipelinestalled
+              description: Check the Kafka bridge and the scoring service.
+      - eval_time: 8m
+        alertname: ScoringErrorRateHigh
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: More than 1% of scoring requests are failing
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#scoringerrorratehigh
+              description: "100% of requests failed (no model, feature store down, or rejected)."
+
+  - name: stale features page while traffic flows
+    interval: 1m
+    input_series:
+      - series: 'fraud_feature_age_seconds'
+        values: "30 60 90 150 210 270 330 390 450 510 570"
+      - series: 'fraud_score_requests_total{status="ok"}'
+        values: "0+600x10"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: FeaturesStale
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: FeaturesStale
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: Streaming features have not been updated for over 2 minutes
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#featuresstale
+              description: "Last feature write was 5m 30s ago. Every account now looks new, so velocity fraud goes undetected."
+
+  - name: stale features stay quiet without traffic
+    interval: 1m
+    input_series:
+      - series: 'fraud_feature_age_seconds'
+        values: "1000x10"
+      - series: 'fraud_score_requests_total{status="ok"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: FeaturesStale
+        exp_alerts: []

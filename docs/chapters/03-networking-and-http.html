@@ -180,7 +180,7 @@
 
 <div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/serving/consumer.py</span></div>
 
-<div class="hl"><pre><span></span><code><span class="n">events</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">value</span><span class="p">())</span> <span class="k">for</span> <span class="n">msg</span> <span class="ow">in</span> <span class="n">msgs</span> <span class="k">if</span> <span class="n">msg</span><span class="o">.</span><span class="n">error</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">]</span>
+<div class="hl"><pre><span></span><code><span class="n">ev</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">value</span><span class="p">())</span>
 </code></pre></div>
 
 <p><code>json.dumps</code> (&ldquo;dump to string&rdquo;) turns a Python dict into JSON text for Kafka. <code>json.loads</code> (&ldquo;load from string&rdquo;) turns the bytes back into a dict on the other side. Kafka itself never looks inside: to Kafka, a message is just bytes.</p>

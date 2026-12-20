@@ -27,6 +27,7 @@ data:
   prometheus.yml: |
     global:
       scrape_interval: 5s
+    rule_files: [/etc/prometheus/alerts.yml]
     scrape_configs:
       - job_name: pods
         kubernetes_sd_configs:
@@ -45,6 +46,95 @@ data:
             target_label: job
           - source_labels: [__meta_kubernetes_pod_name]
             target_label: pod
+  alerts.yml: |
+    # Alerting rules for the scoring pipeline. Unit tests: monitoring/prometheus/alerts.test.yml
+    # (promtool test rules). Keep k8s/prometheus.yaml in sync; tests/test_monitoring.py checks it.
+    groups:
+      - name: fraud-scoring
+        rules:
+          - alert: ScoringLatencyHigh
+            expr: histogram_quantile(0.95, sum(rate(fraud_score_latency_seconds_bucket[5m])) by (le)) > 0.1
+            for: 5m
+            labels: { severity: page }
+            annotations:
+              summary: Scoring p95 latency is above the 100 ms target
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#scoringlatencyhigh
+              description: "p95 is {{ $value | humanizeDuration }} over the last 5 minutes."
+
+          - alert: ScoringErrorRateHigh
+            expr: >
+              sum(rate(fraud_score_requests_total{status!="ok"}[5m]))
+              / sum(rate(fraud_score_requests_total[5m])) > 0.01
+            for: 5m
+            labels: { severity: page }
+            annotations:
+              summary: More than 1% of scoring requests are failing
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#scoringerrorratehigh
+              description: "{{ $value | humanizePercentage }} of requests failed (no model, feature store down, or rejected)."
+
+          - alert: ChampionModelMissing
+            expr: absent(fraud_model_info{role="champion"} == 1)
+            for: 2m
+            labels: { severity: page }
+            annotations:
+              summary: No scoring pod has a champion model loaded
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#championmodelmissing
+              description: Check the MLflow registry and the champion alias.
+
+          - alert: PipelineStalled
+            expr: >
+              sum(rate(producer_events_total[2m])) > 0
+              and on() sum(rate(fraud_score_requests_total{status="ok"}[2m])) == 0
+            for: 3m
+            labels: { severity: page }
+            annotations:
+              summary: Transactions are produced but none are being scored
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#pipelinestalled
+              description: Check the Kafka bridge and the scoring service.
+
+          - alert: FeaturesStale
+            expr: >
+              min(fraud_feature_age_seconds) > 120
+              and on() sum(rate(fraud_score_requests_total{status="ok"}[5m])) > 0
+            for: 2m
+            labels: { severity: page }
+            annotations:
+              summary: Streaming features have not been updated for over 2 minutes
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#featuresstale
+              description: "Last feature write was {{ $value | humanizeDuration }} ago. Every account now looks new, so velocity fraud goes undetected."
+
+          - alert: FraudRateSpike
+            expr: >
+              (sum(rate(fraud_predictions_total{role="champion",decision="fraud"}[5m]))
+                / sum(rate(fraud_predictions_total{role="champion"}[5m])))
+              > 3 * (sum(rate(fraud_predictions_total{role="champion",decision="fraud"}[6h]))
+                / sum(rate(fraud_predictions_total{role="champion"}[6h])))
+            for: 10m
+            labels: { severity: ticket }
+            annotations:
+              summary: Flagged-as-fraud rate is over 3x its 6-hour baseline
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#fraudratespike
+              description: Either an attack is under way or the model or its features have drifted.
+
+          - alert: ShadowDisagreementHigh
+            expr: >
+              sum(rate(fraud_shadow_disagreements_total[15m]))
+              / sum(rate(fraud_shadow_comparisons_total[15m])) > 0.05
+            for: 15m
+            labels: { severity: ticket }
+            annotations:
+              summary: Challenger disagrees with the champion on more than 5% of events
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#shadowdisagreementhigh
+              description: Review the challenger before promoting it.
+
+          - alert: BridgeMalformedMessages
+            expr: sum(rate(bridge_events_total{status="bad_message"}[5m])) > 0
+            for: 5m
+            labels: { severity: ticket }
+            annotations:
+              summary: The Kafka bridge is skipping malformed messages
+              runbook_url: https://github.com/animesh-samal/real-time-fraud-detection/blob/main/docs/runbook.md#bridgemalformedmessages
+              description: An upstream producer is writing payloads that are not transaction JSON.
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -62,6 +152,9 @@ spec:
           image: prom/prometheus:v3.5.0
           args: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=2d"]
           ports: [{ containerPort: 9090 }]
+          readinessProbe:
+            httpGet: { path: /-/ready, port: 9090 }
+            periodSeconds: 5
           resources:
             requests: { cpu: 100m, memory: 256Mi }
             limits: { memory: 1Gi }

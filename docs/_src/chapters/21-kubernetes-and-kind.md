@@ -3,7 +3,7 @@ title: Kubernetes and kind
 part: 5
 subtitle: Declaring what you want, and letting a control loop make it so
 minutes: 65
-learn: explain why orchestration exists and the declarative control-loop idea; name the cluster components; read Pods, Deployments, Services, ConfigMaps, Jobs, probes, resources and HorizontalPodAutoscalers in our manifests; compute the HPA's scaling decision; use Kustomize and kind; run and inspect the platform with kubectl
+learn: explain why orchestration exists and the declarative control-loop idea; name the cluster components; read Pods, Deployments, Services, ConfigMaps, Jobs, probes, resources, security contexts, disruption budgets and HorizontalPodAutoscalers in our manifests; compute the HPA's scaling decision; use Kustomize and kind; run and inspect the platform with kubectl
 ---
 
 ## From one machine to many
@@ -116,15 +116,25 @@ A **ConfigMap** holds configuration as key-value pairs, separate from images. `e
 ### Probes
 
 ```yaml file=k8s/scoring.yaml
+startupProbe:
+  httpGet: { path: /healthz, port: http }
+  periodSeconds: 5
+  failureThreshold: 60
 readinessProbe:
   httpGet: { path: /readyz, port: http }
   periodSeconds: 5
 livenessProbe:
   httpGet: { path: /healthz, port: http }
   periodSeconds: 10
+lifecycle:
+  preStop: { sleep: { seconds: 5 } }
 ```
 
 The kubelet calls these endpoints (Chapter 17). A failing **readiness** probe removes the pod from its Service's endpoints, so it receives no traffic, without restarting it. A failing **liveness** probe restarts the container. A newly started pod receives traffic only once `/readyz` passes, that is, once its champion model is loaded and Redis answers. That is what makes rolling updates seamless.
+
+The **startup** probe runs first and holds off the other two until it passes. The service loads its models from MLflow before it answers any request, and on a cold registry that can take a while; without a startup probe, the liveness probe could kill the container mid-download and loop forever. Here the pod gets up to 60 × 5 = 300 seconds to start.
+
+The **preStop** hook runs when the pod is told to stop. Removing a pod from the Service's endpoints and sending it SIGTERM happen at the same moment, in parallel, so for a second or two other components may still route requests to a process that is shutting down. Sleeping 5 seconds before the shutdown starts lets the endpoint removal win the race: no failed requests during a rolling update.
 
 ### Resources
 
@@ -136,6 +146,35 @@ resources:
 
 - **Requests** are what the scheduler reserves: half a CPU (`500m` = 500 millicores) and 512 MiB of memory. A node with less free capacity will not get the pod.
 - **Limits** are hard caps. Exceeding the memory limit kills the container (OOMKilled). There is deliberately **no CPU limit**: CPU limits cause throttling, which shows up as latency spikes, so many teams set CPU requests only.
+
+### Security context
+
+```yaml file=k8s/scoring.yaml
+securityContext:            # pod level
+  runAsNonRoot: true
+  runAsUser: 10001
+  seccompProfile: { type: RuntimeDefault }
+...
+securityContext:            # container level
+  allowPrivilegeEscalation: false
+  capabilities: { drop: [ALL] }
+```
+
+The Dockerfile already switches to an unprivileged user (Chapter 20); the security context makes Kubernetes *enforce* it. `runAsNonRoot` refuses to start the container as root, `allowPrivilegeEscalation: false` blocks setuid tricks, dropping all Linux **capabilities** removes the fine-grained root powers a web service never needs, and the `RuntimeDefault` **seccomp** profile filters dangerous system calls. If the service were ever compromised, the attacker would land in a much smaller box. These settings meet the Kubernetes "restricted" Pod Security Standard.
+
+### Disruption budgets
+
+```yaml file=k8s/scoring.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: scoring
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: scoring } }
+```
+
+Probes protect against *failures*. A **PodDisruptionBudget** protects against *voluntary disruptions*: an operator draining a node for an upgrade, or the cluster autoscaler removing one. Kubernetes will not evict a scoring pod if that would leave fewer than one running, so a node drain waits until a replacement is ready elsewhere.
 
 ### Volumes
 
@@ -206,8 +245,8 @@ With 2 pods at 140% of their request: ceil(2 × 140 / 70) = **4 pods**. Why 70% 
 
 [[sim:k8s]]
 
-:::warn kind needs metrics-server for the HPA
-The HPA reads CPU usage from the **metrics-server** add-on, which managed clouds install by default but kind does not. Without it, `kubectl get hpa` shows `<unknown>` and the HPA never scales. Install it with the manifest from the metrics-server GitHub releases and add the `--kubelet-insecure-tls` argument for kind. Everything else in the platform works without it.
+:::note kind needs metrics-server for the HPA
+The HPA reads CPU usage from the **metrics-server** add-on, which managed clouds install by default but kind does not. Without it, `kubectl get hpa` shows `<unknown>` and the HPA never scales. `scripts/kind-up.sh` installs it for you, pinned to a release, and adds the `--kubelet-insecure-tls` argument because kind's kubelets use self-signed certificates. Never use that flag on a real cluster.
 :::
 
 ### Recreate versus rolling

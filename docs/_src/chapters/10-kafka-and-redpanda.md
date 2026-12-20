@@ -138,9 +138,9 @@ Callbacks only fire when you call `producer.poll()`, which the loop does every 1
 if rate > 0:
     ahead = (i + 1) / rate - (time.perf_counter() - start)
     if ahead > 0:
-        time.sleep(ahead)
+        stop.wait(ahead)  # an interruptible sleep: SIGTERM ends it at once
 ```
-After sending message `i`, the producer *should* be at time `(i + 1) / rate` seconds since `start`. If it is ahead of schedule, it sleeps the difference. This keeps a steady average rate without drifting, because it compares with the start time rather than sleeping a fixed amount after each message.
+After sending message `i`, the producer *should* be at time `(i + 1) / rate` seconds since `start`. If it is ahead of schedule, it sleeps the difference. `stop` is a `threading.Event`; `stop.wait(ahead)` sleeps like `time.sleep` but returns early when shutdown is signalled. This keeps a steady average rate without drifting, because it compares with the start time rather than sleeping a fixed amount after each message.
 :::
 
 ## Consumers and consumer groups
@@ -153,24 +153,43 @@ consumer = Consumer(
         "bootstrap.servers": a.bootstrap,
         "group.id": a.group,
         "auto.offset.reset": "latest",
-        "enable.auto.commit": True,
+        "enable.auto.commit": False,
     }
 )
 consumer.subscribe([a.topic])
 ...
 msgs = await asyncio.to_thread(consumer.consume, 500, 0.5)
+await process(msgs, consumer, producer, client, url, out_topic, sem, batch_size)
 ```
 
 - **`group.id`**: consumers with the same group id form a **consumer group** and **share** the topic's partitions: each partition is assigned to exactly one member. Run two bridge processes with the same group id and they split the six partitions three and three. Run a second program with a *different* group id and it gets its own complete copy of the stream. That is how Spark and the bridge both read every transaction: they are in different groups.
-- **Committed offsets**: the group periodically saves, in Kafka itself, the offset it has processed up to in each partition. After a restart, consumers resume from there. `enable.auto.commit: True` commits automatically every few seconds.
+- **Committed offsets**: the group periodically saves, in Kafka itself, the offset it has processed up to in each partition. After a restart, consumers resume from there. `enable.auto.commit: True` would commit automatically every few seconds; the bridge turns it off and commits itself (see below).
 - **`auto.offset.reset: latest`**: if the group has no committed offset yet (first start), begin from the end of the log, that is, only new events. `earliest` would start from the beginning.
 - **`consume(500, 0.5)`**: fetch up to 500 messages, waiting at most 0.5 seconds. Batching again.
 - **Lag**: the difference between the newest offset in a partition and the group's committed offset. Lag is the single most important health metric of a streaming system: growing lag means consumers cannot keep up.
 
 When a consumer joins or leaves a group (or crashes and stops sending heartbeats), the group **rebalances**: partitions are reassigned among the remaining members. During a rebalance, consumption pauses briefly.
 
-:::warn Auto-commit and at-least-once
-With auto-commit, offsets are committed on a timer, independently of whether your code finished processing. If the bridge crashes after scoring some events but before the next commit, those events are consumed again after restart: at-least-once delivery. Scoring a payment twice is harmless here (idempotent, Chapter 9), so auto-commit is fine. If double-processing were harmful, you would disable auto-commit and call `consumer.commit()` yourself after the work is done.
+:::warn Committing after the work: at-least-once
+With auto-commit, offsets are committed on a timer, independently of whether your code finished processing. If the bridge crashed after the timer committed a batch but before its scores were published, those events would never be scored: they are lost. So the bridge disables auto-commit and commits each batch only after its results are handed to the producer and flushed:
+
+```python file=src/fraud/serving/consumer.py
+events = decode(msgs)
+if batch_size > 1:
+    results = await score_chunks(client, url, events, sem, batch_size)
+else:
+    results = await score_batch(client, url, events, sem)
+for res in results:
+    producer.produce(out_topic, key=res["tx_id"], value=json.dumps(res))
+await asyncio.to_thread(producer.flush, 10)
+await asyncio.to_thread(commit, consumer)
+```
+
+`score_chunks` sends the events to `/score/batch` in groups of 100, roughly ten times the throughput of one request per event. `commit` is a small wrapper around `consumer.commit(asynchronous=False)` that ignores the harmless "nothing to commit" error.
+
+A crash now means the batch is consumed again after restart: **at-least-once** delivery. Scoring a payment twice is harmless (idempotent, Chapter 9), and readers of the `scores` topic deduplicate on `tx_id`. Two smaller safeguards sit next to it: transient scoring failures (5xx, timeouts) are retried with exponential backoff, and a message that is not valid transaction JSON is skipped and counted (`bridge_events_total{status="bad_message"}`) instead of crashing the loop. A single bad message that crashes a consumer on every restart is called a **poison pill**.
+
+Shutdown is handled the same careful way. Kubernetes stops a pod by sending SIGTERM and, 30 seconds later, SIGKILL. The bridge turns SIGTERM into an `asyncio.Event` (`loop.add_signal_handler(signal.SIGTERM, stop.set)`); the loop finishes the batch in flight, commits it, flushes the producer and calls `consumer.close()`, which tells the group it is leaving so its partitions move to another member immediately rather than after a session timeout. The producer does the same with a `threading.Event`, and even its rate-limiting sleep is `stop.wait(...)`, so it wakes up the moment the signal arrives.
 :::
 
 ## How Spark reads Kafka

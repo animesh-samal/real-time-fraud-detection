@@ -12,6 +12,10 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8002"
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - name: bridge
           image: fraud-serving
@@ -19,6 +23,9 @@ spec:
           command: ["python", "-m", "fraud.serving.consumer"]
           envFrom: [{ configMapRef: { name: fraud-config } }]
           env: [{ name: SCORING_URL, value: http://scoring:8000/score }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
           resources:
             requests: { cpu: 200m, memory: 256Mi }
             limits: { memory: 512Mi }

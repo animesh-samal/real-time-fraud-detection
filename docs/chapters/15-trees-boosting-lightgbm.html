@@ -156,7 +156,7 @@
 <h3 id="predicting-and-saving">Predicting and saving</h3>
 <div class="codefile"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>src/fraud/training/train.py</span></div>
 
-<div class="hl"><pre><span></span><code><span class="n">p_val</span> <span class="o">=</span> <span class="n">booster</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">va</span><span class="p">],</span> <span class="n">num_iteration</span><span class="o">=</span><span class="n">booster</span><span class="o">.</span><span class="n">best_iteration</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code><span class="n">p_val</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">booster</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">va</span><span class="p">],</span> <span class="n">num_iteration</span><span class="o">=</span><span class="n">booster</span><span class="o">.</span><span class="n">best_iteration</span><span class="p">))</span>
 </code></pre></div>
 
 <p><code>predict</code> returns probabilities (because the objective is binary), using only the trees up to the best iteration. The model is saved as a plain text file listing every tree&rsquo;s splits and leaf values:</p>

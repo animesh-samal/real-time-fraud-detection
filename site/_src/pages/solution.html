@@ -71,6 +71,8 @@ desc: Technical solution brief for Cardinel, written for architects and engineer
 <p class="lead">One JSON request per transaction. The response carries everything an audit trail needs.</p>
 <table style="margin-top:16px"><tbody>
 <tr><td><code>POST /score</code></td><td class="muted">Score one transaction</td></tr>
+<tr><td><code>POST /score?explain=true</code></td><td class="muted">Also return the top risk drivers</td></tr>
+<tr><td><code>POST /score/batch</code></td><td class="muted">Score up to 1,000 transactions in one call</td></tr>
 <tr><td><code>GET /models</code></td><td class="muted">Live model versions and thresholds</td></tr>
 <tr><td><code>GET /healthz</code>, <code>/readyz</code></td><td class="muted">Liveness and readiness probes</td></tr>
 <tr><td><code>GET /metrics</code></td><td class="muted">Prometheus metrics</td></tr>
@@ -84,7 +86,10 @@ desc: Technical solution brief for Cardinel, written for architects and engineer
 
 200 OK
 { "tx_id": "t1", "score": 0.97, "is_fraud": true,
-  "threshold": 0.41, "model_version": "7" }</pre>
+  "threshold": 0.41, "model_version": "7",
+  "reasons": [
+    { "feature": "orig_balance_error", "contribution": 3.11 },
+    ... ] }</pre>
 <p class="note">Example values. Account identifiers can be pseudonymised before they reach Cardinel; no card number is required.</p>
 </div>
 </div></section>
@@ -117,8 +122,9 @@ desc: Technical solution brief for Cardinel, written for architects and engineer
 <tr><td>Packaging</td><td>Five container images (serving, training, producer, streaming, registry), all running as non-root users</td></tr>
 <tr><td>Orchestration</td><td>Kustomize manifests for every component; tested locally with kind</td></tr>
 <tr><td>Scaling</td><td>Scoring runs 2 to 6 replicas under a CPU-based autoscaler (target 70%)</td></tr>
-<tr><td>Health</td><td>Liveness and readiness probes; readiness waits for models and the feature store</td></tr>
-<tr><td>CI/CD</td><td>Lint, unit tests, manifest validation, image builds to a registry, gated model registration</td></tr>
+<tr><td>Health</td><td>Startup, liveness and readiness probes; readiness waits for models and the feature store; a drain on shutdown and a disruption budget keep rollouts and node maintenance error-free</td></tr>
+<tr><td>Security</td><td>Non-root pods with privilege escalation blocked and all Linux capabilities dropped</td></tr>
+<tr><td>CI/CD</td><td>Lint, type checks and unit tests on two Python versions, Kubernetes schema validation, alert-rule tests, a container smoke test with a p95 latency gate, image builds to a registry, gated model registration</td></tr>
 </tbody></table>
 </div></section>
 
@@ -131,6 +137,7 @@ desc: Technical solution brief for Cardinel, written for architects and engineer
 <div class="card"><h3>Fraud rate</h3><p>Predictions by model and decision, and the score distribution.</p></div>
 <div class="card"><h3>Champion vs challenger</h3><p>Comparisons, disagreements, score delta and live model versions.</p></div>
 </div>
+<p style="margin-top:20px">Eight alert rules ship with it: the 100 ms latency target, error rate, a missing champion model, a stalled pipeline, stale streaming features, a fraud-rate spike, high shadow disagreement and malformed input. Each rule has unit tests that run on every change and links to an on-call runbook entry with first checks and fixes.</p>
 </div></section>
 
 <section id="performance"><div class="wrap">

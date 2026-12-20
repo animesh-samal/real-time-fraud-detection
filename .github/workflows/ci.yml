@@ -14,6 +14,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older, now irrelevant runs. Runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   PYTHON_VERSION: "3.12"
   MLFLOW_DISABLE_TELEMETRY: "true"
@@ -22,22 +27,104 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    name: test (python ${{ matrix.python }})
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[serving,training,producer,dev]"
+      - run: ruff check src tests
+      - run: ruff format --check src tests
+      - run: mypy src
+      - run: pytest -q --cov --cov-report=term --cov-fail-under=85
+
+  manifests:
+    runs-on: ubuntu-latest
+    env:
+      KUBECONFORM_VERSION: v0.8.0
+      PROMETHEUS_VERSION: 3.5.0
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install kubeconform and promtool
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz \
+            | tar xz -C /usr/local/bin kubeconform
+          curl -sSL https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz \
+            | tar xz --strip-components=1 -C /usr/local/bin prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool
+      - name: Kubernetes manifests (render and validate against the API schema)
+        run: kubectl kustomize k8s | kubeconform -strict -summary -kubernetes-version 1.33.0 -
+      - name: Prometheus config, alert rules, rule unit tests and dashboard queries
+        run: |
+          promtool check config --syntax-only monitoring/prometheus/prometheus.yml
+          promtool check rules monitoring/prometheus/alerts.yml
+          (cd monitoring/prometheus && promtool test rules alerts.test.yml)
+          python3 scripts/dashboard_queries.py > /tmp/dashboard-rules.yml
+          promtool check rules /tmp/dashboard-rules.yml
+      - name: Compose file
+        run: docker compose config -q
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Generated files are up to date (dashboard, field guide HTML, sales site)
+        run: |
+          pip install -q markdown==3.11.4 pygments==2.21.0
+          python scripts/build_dashboard.py
+          python docs/_src/build.py
+          python site/_src/build.py
+          git diff --exit-code --stat || { echo "Rebuild and commit the generated files listed above."; exit 1; }
+
+  spark:
+    # Runs the streaming job's own transformations on a batch DataFrame and checks that
+    # the resulting Redis buckets give exactly the offline training features.
+    needs: test
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -e ".[serving,training,producer,dev]"
-      - run: ruff check src tests
-      - run: pytest -q
-      - name: Validate deployment manifests
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -e ".[streaming,dev]" pyspark==4.0.1
+      - run: python -c "import pyspark; print(pyspark.__version__)"
+      - run: pytest -q tests/test_spark_job.py tests/test_redis_sink.py
+
+  smoke:
+    # Boot the real serving image with Redis and a freshly trained model, score a transaction,
+    # then hold 200 events/s for 20 s with k6 and fail if p95 latency reaches 100 ms.
+    needs: test
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -e ".[training]"
+      - name: Install k6
         run: |
-          kubectl kustomize k8s > /dev/null
-          docker compose config -q
+          curl -sSL https://github.com/grafana/k6/releases/download/v${K6_VERSION}/k6-v${K6_VERSION}-linux-amd64.tar.gz \
+            | tar xz --strip-components=1 -C /usr/local/bin k6-v${K6_VERSION}-linux-amd64/k6
+        env:
+          K6_VERSION: 1.2.0
+      - run: ./scripts/smoke_test.sh
 
   images:
-    needs: test
+    needs: [test, manifests, smoke, spark]
     runs-on: ubuntu-latest
     permissions:
       contents: read

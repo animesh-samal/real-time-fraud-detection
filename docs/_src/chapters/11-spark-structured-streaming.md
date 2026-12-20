@@ -130,12 +130,23 @@ raw = (
     .option("failOnDataLoss", "false")
     .load()
 )
-tx = raw.select(F.from_json(F.col("value").cast("string"), SCHEMA).alias("t")).select("t.*")
-tx = tx.withColumn("event_time", F.col("ts").cast("timestamp")).withWatermark("event_time", WATERMARK)
+return parse_transactions(raw)
+
+def parse_transactions(raw: DataFrame) -> DataFrame:
+    tx = raw.select(F.from_json(F.col("value").cast("string"), SCHEMA).alias("t")).select("t.*")
+    tx = tx.where(
+        F.col("ts").isNotNull()
+        & F.col("amount").isNotNull()
+        & F.col("name_orig").isNotNull()
+        & F.col("name_dest").isNotNull()
+    )
+    tx = tx.withColumn("event_time", F.col("ts").cast("timestamp")).withWatermark("event_time", WATERMARK)
 ```
 
 - `readStream` (not `read`) makes an unbounded, streaming DataFrame. The Kafka source gives columns `key`, `value`, `topic`, `partition`, `offset`, `timestamp`.
 - `F.col("value").cast("string")` turns bytes into text; `F.from_json(..., SCHEMA)` parses it into a struct column; `.alias("t")` names it; `select("t.*")` expands the struct's fields into top-level columns.
+- `from_json` never raises on bad input: a message that is not valid JSON, or lacks a field, becomes a row of nulls. The `where` drops those rows. Without it, one malformed message would reach the Redis writer with a null account, fail the whole micro-batch, and stop the query on every restart: a **poison pill** (Chapter 10). `&` combines column conditions; Python's `and` does not work on Spark columns.
+- Parsing lives in its own function that takes *any* DataFrame with a `value` column, streaming or not. That is what makes it testable (below).
 - `F.col("ts").cast("timestamp")` converts epoch seconds into a proper timestamp column, which windows need.
 - `withWatermark("event_time", "10 minutes")`: the watermark from Chapter 9.
 
@@ -223,6 +234,12 @@ Streaming aggregations keep state per group (here, per role, account and bucket 
 ### Packaging the Kafka connector
 
 Spark does not include its Kafka connector by default. Normally you pass `--packages org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.1` to `spark-submit`, which downloads the jars at startup. The Dockerfile instead downloads them once, at image build time, and copies them into Spark's jar folder, so containers start without network access and always with the same versions. "Resolve dependencies at build time, not run time" is a good general rule for containers.
+
+## Testing a streaming job without Kafka
+
+Most DataFrame code does not care whether its input is streaming. `tests/test_spark_job.py` exploits that: it builds an ordinary batch DataFrame of JSON `value`s from synthetic transactions, adds two malformed messages, and runs the job's own `parse_transactions` and `bucket_aggregates` on it. It writes the resulting buckets through the real Redis writer into an in-memory Redis, reads 300 transactions' features back through the scoring service's `FeatureStore`, and checks that every one of the 21 features equals what `offline_features` computed for training.
+
+That closes the loop that Chapter 14's skew test leaves open. Chapter 14 proves the online *folding* of buckets matches training; this test proves the *Spark aggregation* that produces those buckets does too. It needs Java and pyspark, so the main test job skips it and CI runs it in a dedicated `spark` job (Chapter 23).
 
 ## Watching it run: the Spark UI
 

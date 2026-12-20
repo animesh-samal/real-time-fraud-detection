@@ -27,7 +27,7 @@ const Q=[
 ['For risk and compliance',[
 ['Does transaction data leave our environment?','No. Cardinel is self-hosted and makes no external calls at runtime.'],
 ['Does Cardinel need card numbers or personal data?','No. It uses amounts, balances, transaction type, time and stable account identifiers, which can be pseudonymised before ingest.'],
-['Can we explain a decision?','Each decision records the model version and threshold, and each model links to its training run and evaluation. Per-decision reason codes are on the roadmap.'],
+['Can we explain a decision?','Each decision records the model version and threshold, and each model links to its training run and evaluation. On request, the API also returns the top features that drove the score (SHAP contributions). Plain-language reason codes are on the roadmap.'],
 ['Is Cardinel certified?','Not yet. Cardinel holds no SOC 2 or ISO 27001 certification. Because it runs inside your environment, it falls under your existing controls, and we provide architecture and control documentation for vendor review.'],
 ['How do you prevent label leakage?','A transaction only sees aggregates from time buckets that closed before it, models are tested on later time periods than they trained on, and the threshold is set on validation data before the test.']]]];
 document.getElementById('faq').innerHTML=Q.map(([g,items])=>`<h2 style="margin-top:40px">${g}</h2>`+items.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')).join('');

@@ -91,7 +91,7 @@ The data generator draws millions of random numbers. It uses NumPy's modern rand
 ```python file=src/fraud/paysim.py
 rng = np.random.default_rng(seed)
 types = rng.choice(list(TYPE_P), size=n_legit, p=np.array(list(TYPE_P.values())) / sum(TYPE_P.values()))
-amount = np.round(np.exp(rng.normal(mu, 1.0)), 2)
+amount: np.ndarray = np.asarray(np.round(np.exp(rng.normal(mu, 1.0)), 2))
 activity = rng.pareto(1.5, n_customers) + 1
 ```
 

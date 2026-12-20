@@ -14,7 +14,7 @@ Run every snippet. Reading code teaches you to recognise it; typing it teaches y
 
 ## A short history
 
-Guido van Rossum started Python as a holiday project in December 1989 and released it in 1991. He named it after the comedy group Monty Python, not the snake. Python's guiding philosophy, which you can read by typing `import this` in a Python shell, includes lines like *"Readability counts"* and *"There should be one, and preferably only one, obvious way to do it."* Python 3, released in 2008, cleaned up the language; this project requires Python 3.11 or newer (see `requires-python` in `pyproject.toml`).
+Guido van Rossum started Python as a holiday project in December 1989 and released it in 1991. He named it after the comedy group Monty Python, not the snake. Python's guiding philosophy, which you can read by typing `import this` in a Python shell, includes lines like *"Readability counts"* and *"There should be one, and preferably only one, obvious way to do it."* Python 3, released in 2008, cleaned up the language; this project requires Python 3.12 or newer (see `requires-python` in `pyproject.toml`).
 
 Python became the language of data and machine learning because of its libraries: NumPy, pandas, scikit-learn, LightGBM, PySpark, FastAPI. The language is slow on its own, but those libraries run their heavy work in fast compiled code. Python is the glue, and it is very good glue.
 
@@ -273,7 +273,7 @@ for role in ROLES:                    # "orig", "dest"
 Comprehensions can filter with `if`, and come in dict and set flavours too:
 
 ```python file=src/fraud/serving/consumer.py
-events = [json.loads(msg.value()) for msg in msgs if msg.error() is None]
+return [r for r in await asyncio.gather(*(one(e) for e in events)) if r is not None]
 ```
 
 ```python file=src/fraud/features.py
@@ -323,10 +323,11 @@ try:
     buckets = await request.app.state.features.fetch(event)
 except Exception as exc:
     m.REQUESTS.labels(status="feature_error").inc()
-    raise HTTPException(503, f"feature store unavailable: {exc}") from exc
+    log.warning("feature fetch failed for %s: %s", tx.tx_id, exc)
+    raise HTTPException(503, "feature store unavailable") from exc
 ```
 
-Read it as: *try* to fetch features; *if anything goes wrong*, count the failure in a metric, then raise a different, more meaningful exception that FastAPI turns into an HTTP 503 response. `raise ... from exc` chains the two, so the original cause still appears in logs.
+Read it as: *try* to fetch features; *if anything goes wrong*, count the failure in a metric, log the cause, then raise a different, more meaningful exception that FastAPI turns into an HTTP 503 response. `raise ... from exc` chains the two, so the original cause still appears in tracebacks. The caller sees only "feature store unavailable": error messages sent to clients should not reveal internal hostnames or library details.
 
 The other direction, raising your own:
 
@@ -377,11 +378,11 @@ The first runs the module's `main()`. The second imports it and calls a function
 In an `if`, Python treats empty containers, `0`, `0.0`, `""` and `None` as false, and almost everything else as true:
 
 ```python file=src/fraud/serving/consumer.py
-if not events:
-    continue
+if not msgs:
+    return 0
 ```
 
-"If the list of events is empty, skip to the next loop iteration." And a one-line `if`, the **conditional expression**:
+"If the poll returned no messages, there is nothing to do: return straight away." And a one-line `if`, the **conditional expression**:
 
 ```python file=src/fraud/features.py
 avg = total / cnt if cnt > 0 else 0.0

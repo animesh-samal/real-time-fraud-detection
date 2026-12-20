@@ -145,7 +145,7 @@ producer.produce(topic, key=rec["name_orig"], value=json.dumps(rec), on_delivery
 ```
 
 ```python file=src/fraud/serving/consumer.py
-events = [json.loads(msg.value()) for msg in msgs if msg.error() is None]
+ev = json.loads(msg.value())
 ```
 
 `json.dumps` ("dump to string") turns a Python dict into JSON text for Kafka. `json.loads` ("load from string") turns the bytes back into a dict on the other side. Kafka itself never looks inside: to Kafka, a message is just bytes.

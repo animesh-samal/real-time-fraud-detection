@@ -101,13 +101,16 @@ export default function () {
   tx.name_orig = `${tx.name_orig}.k6.${__VU}.${__ITER}`;
   tx.name_dest = `${tx.name_dest}.k6.${__VU}.${__ITER}`;
   const res = http.post(`${BASE_URL}/score`, JSON.stringify(tx), {
-    headers: { "Content-Type": "application/json" },
+    headers: Object.assign(
+      { "Content-Type": "application/json" },
+      __ENV.SCORING_API_KEY ? { Authorization: `Bearer ${__ENV.SCORING_API_KEY}` } : {},
+    ),
   });
   check(res, { "status 200": (r) => r.status === 200 });
 }
 ```
 
-Each iteration copies a random payload (`Object.assign({}, ...)` is a shallow copy, like Python's `dict(...)`), stamps it with the current time, and gives it unique account names. The comment in the script explains why: replaying 20,000 payloads at 500 per second would make the same accounts appear thousands of times, turning everyone into a high-velocity outlier. This test measures serving latency, not model behaviour. `SharedArray` loads `payloads.json` once and shares it read-only across all VUs to save memory. The backtick strings `` `k6-${__VU}` `` are JavaScript's template literals, the equivalent of Python f-strings.
+Each iteration copies a random payload (`Object.assign({}, ...)` is a shallow copy, like Python's `dict(...)`), stamps it with the current time, and gives it unique account names. The comment in the script explains why: replaying 20,000 payloads at 500 per second would make the same accounts appear thousands of times, turning everyone into a high-velocity outlier. This test measures serving latency, not model behaviour. `SharedArray` loads `payloads.json` once and shares it read-only across all VUs to save memory. The backtick strings `` `k6-${__VU}` `` are JavaScript's template literals, the equivalent of Python f-strings. The `headers` expression adds an `Authorization` header only when `SCORING_API_KEY` is set, mirroring the API's optional key (Chapter 17).
 
 ## Where the time goes
 
@@ -118,6 +121,21 @@ Inside the service, three histograms split the latency (Chapter 22 shows them in
 - `fraud_score_latency_seconds`: the whole handler.
 
 k6 measures from outside, so its numbers also include HTTP parsing, the network and, crucially, **waiting for a free worker**. When k6's p95 is 48 ms but the handler's own p95 is a few milliseconds, the difference is queueing. To improve it you add capacity (more workers or replicas) or reduce work per request; micro-optimising the handler would barely help.
+
+## Batching: fewer, bigger requests
+
+For a single payment, an HTTP round trip, JSON parsing and a one-row model call are tiny. Multiply them by every event in a stream and the fixed costs dominate. `POST /score/batch` takes up to 1,000 transactions and does the work once: one Redis pipeline fetches every event's buckets, `np.vstack` builds one feature matrix, and LightGBM scores all rows in one vectorised call. The bridge sends chunks of `SCORING_BATCH_SIZE` events (100 by default).
+
+Measured on one 4 vCPU host, with one uvicorn worker, a local Redis and the client on the same machine (no Kafka or Spark), scoring 10,000 events with 64 requests in flight:
+
+| Mode | Throughput |
+|---|---|
+| One request per event | 454 events/s |
+| Batches of 100 | 4,386 events/s |
+
+About ten times more events per second from the same CPU. The trade-off is latency per event: an event waits for its batch to fill and be scored together. For a stream consumer that is fine, since it already reads Kafka in batches of up to 500. A payment terminal waiting on one decision should still call `/score`, which is why both endpoints exist.
+
+If a batch is rejected because one event is invalid, the bridge re-sends that chunk one event at a time, so the bad event costs only itself.
 
 ## Try it on the platform
 
