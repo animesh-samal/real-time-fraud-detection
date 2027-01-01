@@ -1,5 +1,5 @@
 # One image definition for the Python services; EXTRAS selects the dependency set.
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 ARG EXTRAS=serving
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     MLFLOW_DISABLE_TELEMETRY=true DO_NOT_TRACK=true MLFLOW_DISABLE_AGENT_HINT=1 GIT_PYTHON_REFRESH=quiet
